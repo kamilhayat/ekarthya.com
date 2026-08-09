@@ -1,0 +1,107 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { loginSchema, LoginFormData } from '@/server/schemas';
+import { signIn, getSession } from 'next-auth/react';
+import { Mail, Lock, ArrowRight } from 'lucide-react';
+import PrimaryInput from '@/components/forms/PrimaryInput';
+import SubmitButton from '@/components/misc/SubmitButton';
+import { toast } from 'sonner';
+
+interface SignInFormProps {
+  onSuccess?: () => void;
+}
+
+export default function SignInForm({ onSuccess }: SignInFormProps) {
+  const router = useRouter();
+
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
+
+  const handleSignInSubmit = async (data: LoginFormData) => {
+    try {
+      const res = await signIn('credentials', {
+        email: data.email,
+        password: data.password,
+        redirect: false,
+      });
+
+      if (res?.error) {
+        toast.error('Invalid email or password');
+      } else {
+        toast.success('Welcome back! Signed in successfully.');
+
+        if (onSuccess) {
+          onSuccess();
+        } else {
+          // Fetch session role to redirect admin directly to /admin
+          const session = await getSession();
+          const role = (session?.user as any)?.role;
+
+          if (role === 'admin') {
+            router.push('/admin');
+          } else {
+            router.push('/');
+          }
+          router.refresh();
+        }
+      }
+    } catch (err: any) {
+      toast.error('Failed to sign in. Please try again.');
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(handleSignInSubmit)} className='space-y-4'>
+      <PrimaryInput
+        control={control}
+        name='email'
+        label='Email Address'
+        icon={Mail}
+        type='email'
+        required
+        placeholder='ananya@gmail.com'
+      />
+
+      <div className='space-y-1'>
+        <PrimaryInput
+          control={control}
+          name='password'
+          label='Password'
+          icon={Lock}
+          type='password'
+          required
+          placeholder='••••••••'
+        />
+        <div className='flex justify-end pt-1'>
+          <Link
+            href='#'
+            className='text-xs font-semibold text-[#D9777F] hover:underline'
+          >
+            Forgot Password?
+          </Link>
+        </div>
+      </div>
+
+      <div className='pt-2'>
+        <SubmitButton
+          text='Sign In to Account'
+          isLoading={isSubmitting}
+          icon={ArrowRight}
+        />
+      </div>
+    </form>
+  );
+}

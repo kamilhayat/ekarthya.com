@@ -1,0 +1,152 @@
+'use server';
+
+import connectToDatabase from '@/server/mongoose';
+import User, { UserRole } from '@/server/models/user.model';
+import { addressSchema, AddressFormData } from '@/server/schemas';
+import { buildMongoQuery, CommonFilterParams } from '@/lib/mongoQueryBuilder';
+import {
+  toPlainObject,
+  handleServerError,
+  AppError,
+  StatusCodes,
+} from '@/lib/actionHelpers';
+import { PaginatedResponse } from '@/types/pagination';
+import bcrypt from 'bcryptjs';
+
+export interface UserFilterParams extends CommonFilterParams {
+  role?: string;
+}
+
+export async function createUser(userData: {
+  name: string;
+  email: string;
+  password?: string;
+  phone?: string;
+  role?: UserRole;
+}) {
+  try {
+    await connectToDatabase();
+
+    const emailLower = userData.email.toLowerCase();
+    const existingUser = await User.findOne({ email: emailLower });
+    if (existingUser) {
+      throw new AppError(
+        'User already exists with this email address',
+        StatusCodes.CONFLICT,
+      );
+    }
+
+    let hashedPassword = undefined;
+    if (userData.password) {
+      const salt = await bcrypt.genSalt(12);
+      hashedPassword = await bcrypt.hash(userData.password, salt);
+    }
+
+    const newUser = await User.create({
+      name: userData.name,
+      email: emailLower,
+      password: hashedPassword,
+      phone: userData.phone,
+      role: userData.role || 'customer',
+      addresses: [],
+    });
+
+    const userObj = newUser.toObject();
+    delete userObj.password;
+
+    return toPlainObject(userObj);
+  } catch (error) {
+    handleServerError(error, 'Failed to create user');
+  }
+}
+
+export async function signInUser(loginData: {
+  email: string;
+  password?: string;
+}) {
+  try {
+    await connectToDatabase();
+    const emailLower = loginData.email.toLowerCase();
+    const user = await User.findOne({ email: emailLower }).select('+password');
+
+    if (!user || !user.password) {
+      throw new AppError('Invalid email or password', StatusCodes.UNAUTHORIZED);
+    }
+
+    if (loginData.password) {
+      const isMatch = await bcrypt.compare(loginData.password, user.password);
+      if (!isMatch) {
+        throw new AppError(
+          'Invalid email or password',
+          StatusCodes.UNAUTHORIZED,
+        );
+      }
+    }
+
+    const userObj = user.toObject();
+    delete userObj.password;
+
+    return toPlainObject(userObj);
+  } catch (error) {
+    handleServerError(error, 'Failed to sign in');
+  }
+}
+
+export async function getUserByEmail(email: string) {
+  try {
+    await connectToDatabase();
+    const user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) return null;
+    return toPlainObject(user);
+  } catch (error) {
+    handleServerError(error, 'Failed to fetch user');
+  }
+}
+
+export async function getAllUsers(
+  filters?: UserFilterParams,
+): Promise<PaginatedResponse<any>> {
+  try {
+    await connectToDatabase();
+
+    const { query, page, limit, skip } = buildMongoQuery(filters, [
+      'name',
+      'email',
+    ]);
+
+    const totalCount = await User.countDocuments(query);
+    const users = await User.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    const totalPages = Math.ceil(totalCount / limit) || 1;
+
+    return {
+      data: toPlainObject(users),
+      totalCount,
+      totalPages,
+      page,
+      limit,
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to fetch users');
+  }
+}
+
+export async function updateUserRole(userId: string, newRole: UserRole) {
+  try {
+    await connectToDatabase();
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { role: newRole },
+      { new: true },
+    );
+    if (!updatedUser) {
+      throw new AppError('User not found', StatusCodes.NOT_FOUND);
+    }
+    return toPlainObject(updatedUser);
+  } catch (error) {
+    handleServerError(error, 'Failed to update user role');
+  }
+}

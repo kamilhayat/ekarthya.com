@@ -1,0 +1,15 @@
+export const QUERY_KEYS = {
+  users: (filters?: Record<string, any>) => ['users', filters] as const,
+  userById: (id: string) => ['users', id] as const,
+  userAddresses: (email: string) => ['user-addresses', email] as const,
+  categories: (filters?: Record<string, any>) => ['categories', filters] as const,
+  categoryById: (id: string) => ['categories', id] as const,
+  products: (filters?: Record<string, any>) => ['products', filters] as const,
+  productById: (id: string) => ['products', id] as const,
+  orders: (filters?: Record<string, any>) => ['orders', filters] as const,
+  coupons: (filters?: Record<string, any>) => ['coupons', filters] as const,
+  couponById: (id: string) => ['coupons', id] as const,
+  storeSettings: () => ['store-settings'] as const,
+  wishlist: () => ['wishlist'] as const,
+  addresses: () => ['addresses'] as const,
+} as const;
