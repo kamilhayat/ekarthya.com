@@ -5,7 +5,7 @@ import RoleGuard from '@/components/auth/RoleGuard';
 
 export default function DashboardFooter() {
   return (
-    <footer className='h-16 bg-white border-t border-gray-200 px-4 sm:px-6 flex items-center justify-between text-xs text-gray-500 mt-auto shrink-0 shadow-xs'>
+    <footer className='h-14 bg-white border-t border-gray-200 px-4 sm:px-6 flex items-center justify-between text-xs text-gray-500 mt-auto shrink-0 shadow-xs'>
       <div className='flex items-center gap-2.5'>
         <div className='w-8 h-8 rounded-xl bg-[#0F382C] text-[#D4AF37] flex items-center justify-center shrink-0 shadow-xs'>
           <Flower2 className='w-4 h-4' />

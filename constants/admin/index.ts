@@ -10,6 +10,7 @@ import {
   Heart,
   MapPin,
   Star,
+  Mail,
   LucideIcon,
 } from 'lucide-react';
 import { UserRole } from '@/server/models/user.model';
@@ -64,6 +65,12 @@ export const ADMIN_SIDEBAR_GROUPS: SidebarGroup[] = [
         name: 'Coupons',
         href: '/admin/coupons',
         icon: Tag,
+        role: 'admin',
+      },
+      {
+        name: 'Newsletters',
+        href: '/admin/newsletters',
+        icon: Mail,
         role: 'admin',
       },
       {

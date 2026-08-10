@@ -12,4 +12,5 @@ export const QUERY_KEYS = {
   storeSettings: () => ['store-settings'] as const,
   wishlist: () => ['wishlist'] as const,
   addresses: () => ['addresses'] as const,
+  newsletters: (filters?: Record<string, any>) => ['newsletters', filters] as const,
 } as const;

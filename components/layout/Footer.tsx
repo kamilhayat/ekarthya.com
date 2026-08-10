@@ -1,116 +1,169 @@
-import Link from "next/link";
-import { Flower2, Heart, Truck, ShieldCheck, Phone, Mail, MapPin } from "lucide-react";
-import { FOOTER_NAV_LINKS, FOOTER_CATEGORIES, SITE_CONFIG } from "@/constants";
+'use client';
+
+import Link from 'next/link';
+import {
+  Flower2,
+  Heart,
+  Truck,
+  ShieldCheck,
+  Phone,
+  Mail,
+  MapPin,
+  ArrowRight,
+  Award,
+} from 'lucide-react';
+import { FOOTER_NAV_LINKS, FOOTER_CATEGORIES, SITE_CONFIG } from '@/constants';
+import NewsletterCard from '@/components/layout/NewsletterCard';
+
+const VALUE_PILLARS = [
+  {
+    icon: Truck,
+    iconBg: 'bg-rose-50',
+    iconColor: 'text-[#D9777F]',
+    title: 'Same Day Delivery',
+    description: 'Fresh arrangements delivered.',
+  },
+  {
+    icon: Heart,
+    iconBg: 'bg-amber-50',
+    iconColor: 'text-[#D4AF37]',
+    title: '100% Artisan Handmade',
+    description: 'Preserved flora & craft kits.',
+  },
+  {
+    icon: ShieldCheck,
+    iconBg: 'bg-emerald-50',
+    iconColor: 'text-emerald-700',
+    title: 'Live Order Tracking',
+    description: 'Real-time status updates.',
+  },
+  {
+    icon: Award,
+    iconBg: 'bg-amber-50',
+    iconColor: 'text-amber-600',
+    title: 'Luxury Quality',
+    description: 'Premium preserved floral art.',
+  },
+];
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0F382C] text-white pt-16 pb-12 mt-24 border-t border-emerald-900/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Value Proposition Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-12 border-b border-emerald-800/60 mb-12">
-          <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 backdrop-blur-sm border border-emerald-700/30">
-            <div className="p-3 rounded-xl bg-[#D9777F]/20 text-[#D9777F]">
-              <Truck className="w-6 h-6" />
-            </div>
-            <div>
-              <h4 className="font-serif text-lg font-semibold">Same Day Flower Delivery</h4>
-              <p className="text-xs text-emerald-200/80">Fresh handcrafted arrangements delivered with care.</p>
-            </div>
-          </div>
+    <footer className='bg-[#FFF5F6] text-gray-800 pt-8 pb-8 mt-12 border-t border-pink-200/60 relative overflow-hidden'>
+      <div className='absolute top-0 right-0 w-80 h-80 bg-pink-200/40 rounded-full blur-3xl pointer-events-none' />
+      <div className='absolute bottom-0 left-0 w-80 h-80 bg-amber-100/50 rounded-full blur-3xl pointer-events-none' />
 
-          <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 backdrop-blur-sm border border-emerald-700/30">
-            <div className="p-3 rounded-xl bg-[#D4AF37]/20 text-[#D4AF37]">
-              <Heart className="w-6 h-6" />
-            </div>
-            <div>
-              <h4 className="font-serif text-lg font-semibold">Handmade DIY Crafts</h4>
-              <p className="text-xs text-emerald-200/80">100% artisan handcrafted kits & preserved flora.</p>
-            </div>
-          </div>
+      <div className='max-w-7xl mx-auto px-4 sm:px-6  relative z-10 space-y-10'>
+        <NewsletterCard />
 
-          <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 backdrop-blur-sm border border-emerald-700/30">
-            <div className="p-3 rounded-xl bg-[#8A9A86]/20 text-[#8A9A86]">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <h4 className="font-serif text-lg font-semibold">Live Order Tracking</h4>
-              <p className="text-xs text-emerald-200/80">Real-time status updates from arrangement to delivery.</p>
-            </div>
-          </div>
+        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pb-8 border-b border-pink-200/50'>
+          {VALUE_PILLARS.map((pillar, index) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={index}
+                className='flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-pink-100/70 shadow-2xs'
+              >
+                <div className={`p-2.5 rounded-xl ${pillar.iconBg} ${pillar.iconColor} shrink-0`}>
+                  <Icon className='w-5 h-5' />
+                </div>
+                <div>
+                  <h4 className='font-serif text-sm font-bold text-gray-900'>{pillar.title}</h4>
+                  <p className='text-[11px] text-gray-500 mt-0.5'>{pillar.description}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        {/* Footer Navigation Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-          
-          {/* Brand Info */}
-          <div className="space-y-4 md:col-span-1">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#D9777F] flex items-center justify-center text-white">
-                <Flower2 className="w-5 h-5" />
+        <div className='grid grid-cols-1 md:grid-cols-12 gap-8'>
+          <div className='md:col-span-5 space-y-4'>
+            <Link href='/' className='inline-flex items-center gap-2.5 group'>
+              <div className='w-10 h-10 rounded-2xl bg-[#0F382C] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform'>
+                <Flower2 className='w-5 h-5 text-[#D4AF37]' />
               </div>
-              <span className="font-serif text-2xl font-bold tracking-wide">
-                {SITE_CONFIG.siteName}
-              </span>
-            </div>
-            <p className="text-sm text-emerald-100/70 leading-relaxed">
-              Crafting unforgettable botanical moments and bespoke handmade treasures for your loved ones.
+              <div className='flex flex-col'>
+                <span className='font-serif text-2xl font-bold tracking-tight text-[#0F382C] leading-none'>
+                  Blossom <span className='text-[#D9777F] font-normal'>&</span> DIY
+                </span>
+                <span className='text-[9px] tracking-widest uppercase text-gray-400 font-bold mt-1'>
+                  Botanical Studio
+                </span>
+              </div>
+            </Link>
+
+            <p className='text-xs sm:text-sm text-gray-600 leading-relaxed max-w-sm'>
+              Crafting bespoke botanical arrangements, preserved floral cloches, and artisanal handmade DIY kits with love.
             </p>
+
+            <div className='space-y-2 pt-1 text-xs text-gray-600 font-medium'>
+              <div className='flex items-center gap-2.5'>
+                <MapPin className='w-4 h-4 text-[#D9777F] shrink-0' />
+                <span>{SITE_CONFIG.contact.address}</span>
+              </div>
+              <div className='flex items-center gap-2.5'>
+                <Phone className='w-4 h-4 text-[#D9777F] shrink-0' />
+                <span>{SITE_CONFIG.contact.phone}</span>
+              </div>
+              <div className='flex items-center gap-2.5'>
+                <Mail className='w-4 h-4 text-[#D9777F] shrink-0' />
+                <span>{SITE_CONFIG.contact.email}</span>
+              </div>
+            </div>
           </div>
 
-          {/* Quick Links from Constants */}
-          <div>
-            <h5 className="font-serif text-lg font-semibold text-[#D4AF37] mb-4">Quick Navigation</h5>
-            <ul className="space-y-2.5 text-sm text-emerald-100/80">
+          <div className='md:col-span-3 space-y-3'>
+            <h5 className='font-serif text-sm font-bold text-[#0F382C] uppercase tracking-wider'>
+              Quick Navigation
+            </h5>
+            <ul className='space-y-2 text-xs sm:text-sm text-gray-600 font-medium'>
               {FOOTER_NAV_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="hover:text-[#D9777F] transition-colors">
-                    {link.name}
+                  <Link
+                    href={link.href}
+                    className='hover:text-[#D9777F] transition-colors flex items-center gap-1.5 group'
+                  >
+                    <ArrowRight className='w-3 h-3 text-[#D9777F] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all' />
+                    <span>{link.name}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Categories from Constants */}
-          <div>
-            <h5 className="font-serif text-lg font-semibold text-[#D4AF37] mb-4">Categories</h5>
-            <ul className="space-y-2.5 text-sm text-emerald-100/80">
+          <div className='md:col-span-4 space-y-3'>
+            <h5 className='font-serif text-sm font-bold text-[#0F382C] uppercase tracking-wider'>
+              Botanical Collections
+            </h5>
+            <ul className='space-y-2 text-xs sm:text-sm text-gray-600 font-medium'>
               {FOOTER_CATEGORIES.map((cat) => (
-                <li key={cat}>{cat}</li>
+                <li key={cat}>
+                  <Link
+                    href='/products'
+                    className='hover:text-[#D9777F] transition-colors flex items-center gap-1.5 group'
+                  >
+                    <ArrowRight className='w-3 h-3 text-[#D9777F] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all' />
+                    <span>{cat}</span>
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
-
-          {/* Contact Details from Constants */}
-          <div>
-            <h5 className="font-serif text-lg font-semibold text-[#D4AF37] mb-4">Studio Contact</h5>
-            <ul className="space-y-3 text-sm text-emerald-100/80">
-              <li className="flex items-center gap-3">
-                <MapPin className="w-4 h-4 text-[#D9777F]" />
-                <span>{SITE_CONFIG.contact.address}</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-[#D9777F]" />
-                <span>{SITE_CONFIG.contact.phone}</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-[#D9777F]" />
-                <span>{SITE_CONFIG.contact.email}</span>
-              </li>
-            </ul>
-          </div>
-
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-12 mt-12 border-t border-emerald-900 flex flex-col md:flex-row items-center justify-between text-xs text-emerald-200/60 gap-4">
+        <div className='pt-6 border-t border-pink-200/50 flex flex-col md:flex-row items-center justify-between text-xs text-gray-500 gap-3'>
           <p>© {new Date().getFullYear()} {SITE_CONFIG.siteName}. All rights reserved.</p>
-          <p className="flex items-center gap-1">
-            Crafted with <Heart className="w-3.5 h-3.5 text-[#D9777F] fill-[#D9777F]" /> for floral & handmade lovers.
+          <p className='flex items-center gap-1 font-medium text-xs text-gray-600'>
+            <span>Designed & Developed by</span>
+            <a
+              href='https://kamilhayat.info'
+              target='_blank'
+              rel='noreferrer'
+              className='font-bold text-[#0F382C] hover:text-[#D9777F] hover:underline transition-colors flex items-center gap-1'
+            >
+              Kamil Hayat
+            </a>
           </p>
         </div>
-
       </div>
     </footer>
   );

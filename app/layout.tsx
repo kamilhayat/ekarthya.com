@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans, Playfair_Display } from 'next/font/google';
+import { Inter, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { Toaster } from 'sonner';
 import AuthProvider from '@/components/providers/AuthProvider';
 import QueryProvider from '@/providers/QueryProvider';
 
-const sansFont = Plus_Jakarta_Sans({
+const sansFont = Inter({
   subsets: ['latin'],
+  weight: ['300', '400', '500', '600'],
   variable: '--font-sans',
   display: 'swap',
 });
 
 const serifFont = Playfair_Display({
   subsets: ['latin'],
+  weight: ['400', '500', '600'],
   variable: '--font-serif',
   display: 'swap',
 });
@@ -35,7 +37,7 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className='font-sans antialiased selection:bg-[#D9777F] selection:text-white bg-[#FAF7F2] text-gray-900'
+        className='font-sans antialiased selection:bg-[#D9777F] selection:text-white bg-[#FAF7F2] text-gray-900 font-normal tracking-tight'
       >
         <AuthProvider>
           <QueryProvider>

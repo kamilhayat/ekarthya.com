@@ -87,7 +87,7 @@ export default function ProductCard({ rec }: ProductCardProps) {
         />
 
         {/* Soft Glass Overlay Gradient on Hover */}
-        <div className='absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none' />
+        <div className='absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none' />
 
         {/* Top Badges */}
         <div className='absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10'>

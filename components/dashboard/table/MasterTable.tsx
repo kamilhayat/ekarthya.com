@@ -24,7 +24,7 @@ export interface ServerPaginationProps {
 export interface MasterTableProps<T> {
   data: T[];
   columns: Column<T>[];
-  keyExtractor: (row: T) => string | number;
+  keyExtractor?: (row: T) => string | number;
   searchQuery?: string;
   searchKeys?: (keyof T)[];
   actions?: (row: T) => React.ReactNode;
@@ -39,9 +39,9 @@ export interface MasterTableProps<T> {
 }
 
 export default function MasterTable<T extends Record<string, any>>({
-  data,
+  data = [],
   columns,
-  keyExtractor,
+  keyExtractor = (row: T) => row._id || row.id,
   searchQuery = '',
   searchKeys,
   actions,

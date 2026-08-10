@@ -1,4 +1,5 @@
 export * from './user.action';
+export * from './newsletter.action';
 export * from './category.action';
 export * from './coupon.action';
 export * from './settings.action';

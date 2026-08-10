@@ -53,15 +53,28 @@ export default function SearchBar({ onSearch }: SearchBarProps) {
 
   return (
     <>
-      {/* Navbar Fake Input Field - triggers rich search modal on click */}
-      <div
-        onClick={() => setIsOpen(true)}
-        className='relative flex items-center w-36 sm:w-48 lg:w-64 cursor-pointer group'
-      >
-        <Search className='w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 group-hover:text-[#0F382C] transition-colors' />
-        <div className='w-full pl-9 pr-3 py-2 rounded-full bg-white/90 border border-pink-200 text-xs sm:text-sm text-gray-400 font-medium shadow-xs group-hover:border-[#0F382C]/40 group-hover:bg-white transition-all truncate select-none'>
-          Search collection...
+      {/* Search Bar Trigger Element */}
+      <div>
+        {/* Desktop Full Input Pill */}
+        <div
+          onClick={() => setIsOpen(true)}
+          className='hidden sm:flex relative items-center w-36 sm:w-48 lg:w-56 cursor-pointer group'
+        >
+          <Search className='w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 group-hover:text-[#0F382C] transition-colors' />
+          <div className='w-full pl-9 pr-3 py-2 rounded-full bg-pink-50/80 border border-pink-200/80 text-xs sm:text-sm text-gray-500 font-medium shadow-2xs group-hover:border-[#0F382C]/40 group-hover:bg-white transition-all truncate select-none'>
+            Search collection...
+          </div>
         </div>
+
+        {/* Mobile Icon-Only Button with Styled Background Pill */}
+        <button
+          type='button'
+          onClick={() => setIsOpen(true)}
+          className='sm:hidden p-2.5 rounded-2xl bg-pink-50/80 hover:bg-pink-100 text-[#0F382C] border border-pink-100 transition-all cursor-pointer flex items-center justify-center shadow-2xs'
+          title='Search'
+        >
+          <Search className='w-4.5 h-4.5' />
+        </button>
       </div>
 
       {/* Rich Search Modal Layer */}
