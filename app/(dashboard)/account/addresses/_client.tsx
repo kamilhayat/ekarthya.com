@@ -86,7 +86,7 @@ export default function AddressesClient() {
           <div className='flex items-center gap-3 py-1'>
             <div
               className={`p-2.5 rounded-xl text-white shrink-0 ${
-                isSelected ? 'bg-[#0F382C]' : 'bg-gray-400'
+                isSelected ? 'bg-primary-600' : 'bg-gray-400'
               }`}
             >
               <Icon className='w-4 h-4' />
@@ -96,7 +96,7 @@ export default function AddressesClient() {
                 <p className='font-bold text-gray-900 text-sm truncate max-w-50 sm:max-w-xs'>
                   {row.name}
                 </p>
-                <span className='px-2 py-0.5 rounded-md bg-pink-50 text-[#D9777F] text-[10px] font-extrabold border border-pink-100 uppercase tracking-wider shrink-0'>
+                <span className='px-2 py-0.5 rounded-md bg-primary-50 text-secondary-400 text-[10px] font-extrabold border border-primary-100 uppercase tracking-wider shrink-0'>
                   {row.label}
                 </span>
                 {isSelected && (
@@ -131,7 +131,7 @@ export default function AddressesClient() {
             {!isSelected && (
               <button
                 onClick={() => selectAddress(row.id)}
-                className='px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0F382C] text-white hover:bg-[#1E5041] transition-all cursor-pointer shadow-xs'
+                className='px-3 py-1.5 rounded-xl text-xs font-bold bg-primary-600 text-white hover:bg-primary-600 transition-all cursor-pointer shadow-xs'
               >
                 Set Default
               </button>
@@ -140,7 +140,7 @@ export default function AddressesClient() {
             <button
               type='button'
               onClick={() => handleOpenEditModal(row)}
-              className='p-2 rounded-xl text-gray-500 hover:text-[#0F382C] hover:bg-gray-100 transition-colors cursor-pointer'
+              className='p-2 rounded-xl text-gray-500 hover:text-primary-700 hover:bg-gray-100 transition-colors cursor-pointer'
               title='Edit Address'
             >
               <Edit2 className='w-4 h-4' />
@@ -170,9 +170,9 @@ export default function AddressesClient() {
             <button
               type='button'
               onClick={handleOpenCreateModal}
-              className='flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#1E5041] transition-all cursor-pointer shadow-sm shrink-0'
+              className='flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold hover:bg-primary-600 transition-all cursor-pointer shadow-sm shrink-0'
             >
-              <Plus className='w-4 h-4 text-[#D4AF37]' />
+              <Plus className='w-4 h-4 text-secondary-300' />
               <span>Add New Address</span>
             </button>
 
@@ -223,7 +223,7 @@ export default function AddressesClient() {
             >
               <div className='flex items-center justify-between pb-3 border-b border-gray-100'>
                 <div>
-                  <h3 className='font-serif text-xl font-bold text-[#0F382C]'>
+                  <h3 className='font-serif text-xl font-bold text-primary-700'>
                     {editingAddress ? 'Edit Shipping Address' : 'Add New Shipping Address'}
                   </h3>
                   <p className='text-xs text-gray-500 font-medium'>

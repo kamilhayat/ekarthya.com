@@ -69,11 +69,11 @@ export default function AdminNewslettersClient() {
       accessorKey: 'email',
       render: (row) => (
         <div className='flex items-center gap-3 min-w-56'>
-          <div className='w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 text-[#D9777F] flex items-center justify-center shrink-0 shadow-xs'>
+          <div className='w-9 h-9 rounded-xl bg-primary-50 border border-primary-100 text-secondary-400 flex items-center justify-center shrink-0 shadow-xs'>
             <Mail className='w-4 h-4' />
           </div>
           <div className='min-w-0'>
-            <p className='font-bold text-[#0F382C] text-sm truncate'>{row.email}</p>
+            <p className='font-bold text-primary-700 text-sm truncate'>{row.email}</p>
             <span className='text-[10px] text-gray-400 font-medium block truncate'>
               VIP Club Member
             </span>

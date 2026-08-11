@@ -61,21 +61,18 @@ export default function MobileBottomNav() {
                     key={item.name}
                     type='button'
                     onClick={() => setAccountDrawerOpen(true)}
-                    className={`flex flex-col items-center justify-center px-6 py-2 rounded-4xl active:opacity-60 transition-all duration-150 cursor-pointer ${isActive ? 'bg-[#FFF0F2]' : 'bg-transparent'
-                      }`}
+                    className={`flex flex-col items-center justify-center px-6 py-2 rounded-4xl active:opacity-60 transition-all duration-150 cursor-pointer ${
+                      isActive ? 'bg-primary-50' : 'bg-transparent'
+                    }`}
                   >
                     <div className='relative'>
                       <Icon
-                        className='w-5 h-5 transition-all duration-150'
-                        style={{ color: isActive ? '#D9777F' : '#AAAAAA' }}
-                        fill={isActive ? '#D9777F' : 'none'}
+                        className={`w-5 h-5 transition-all duration-150 ${isActive ? 'text-primary-500' : 'text-gray-400'}`}
+                        fill={isActive ? 'currentColor' : 'none'}
                         strokeWidth={isActive ? 0 : 1.8}
                       />
                     </div>
-                    <span
-                      className='text-[9px] font-semibold transition-colors duration-150'
-                      style={{ color: isActive ? '#D9777F' : '#AAAAAA' }}
-                    >
+                    <span className={`text-[9px] font-semibold transition-colors duration-150 ${isActive ? 'text-primary-500' : 'text-gray-400'}`}>
                       {item.name}
                     </span>
                   </button>
@@ -86,26 +83,23 @@ export default function MobileBottomNav() {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`flex flex-col items-center justify-center px-6 py-2 rounded-4xl active:opacity-60 transition-all duration-150 ${isActive ? 'bg-[#FFF0F2]' : 'bg-transparent'
-                    }`}
+                  className={`flex flex-col items-center justify-center px-6 py-2 rounded-4xl active:opacity-60 transition-all duration-150 ${
+                    isActive ? 'bg-primary-50' : 'bg-transparent'
+                  }`}
                 >
                   <div className='relative'>
                     <Icon
-                      className='w-5 h-5 transition-all duration-150'
-                      style={{ color: isActive ? '#D9777F' : '#AAAAAA' }}
-                      fill={isActive ? '#D9777F' : 'none'}
+                      className={`w-5 h-5 transition-all duration-150 ${isActive ? 'text-primary-500' : 'text-gray-400'}`}
+                      fill={isActive ? 'currentColor' : 'none'}
                       strokeWidth={isActive ? 0 : 1.8}
                     />
                     {typeof item.badge === 'number' && item.badge > 0 && (
-                      <span className='absolute -top-1.5 -right-2.5 min-w-4 h-4 px-0.5 rounded-full bg-[#D9777F] text-white text-[9px] font-bold flex items-center justify-center leading-none ring-2 ring-white'>
+                      <span className='absolute -top-1.5 -right-2.5 min-w-4 h-4 px-0.5 rounded-full bg-primary-500 text-white text-[9px] font-bold flex items-center justify-center leading-none ring-2 ring-white'>
                         {item.badge > 9 ? '9+' : item.badge}
                       </span>
                     )}
                   </div>
-                  <span
-                    className='text-[9px] font-semibold transition-colors duration-150'
-                    style={{ color: isActive ? '#D9777F' : '#AAAAAA' }}
-                  >
+                  <span className={`text-[9px] font-semibold transition-colors duration-150 ${isActive ? 'text-primary-500' : 'text-gray-400'}`}>
                     {item.name}
                   </span>
                 </Link>
@@ -118,20 +112,18 @@ export default function MobileBottomNav() {
       {/* Account Slide-up Drawer */}
       {accountDrawerOpen && (
         <div className='md:hidden fixed inset-0 z-50 flex flex-col justify-end'>
-          {/* Backdrop Blur overlay */}
           <div
             onClick={() => setAccountDrawerOpen(false)}
             className='fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity'
           />
 
-          {/* Drawer Sheet */}
           <div className='relative bg-white rounded-t-3xl shadow-2xl p-6 space-y-6 max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-300 z-10'>
             {/* Top Drag Indicator & Close */}
             <div className='flex items-center justify-between pb-2 border-b border-gray-100'>
               <div className='flex items-center gap-2'>
                 <div className='w-8 h-1 bg-gray-300 rounded-full mx-auto' />
-                <span className='text-xs font-bold uppercase tracking-widest text-[#0F382C] flex items-center gap-1'>
-                  <Sparkles className='w-3.5 h-3.5 text-[#D4AF37]' /> Account Menu
+                <span className='text-xs font-bold uppercase tracking-widest text-primary-600 flex items-center gap-1'>
+                  <Sparkles className='w-3.5 h-3.5 text-secondary-400' /> Account Menu
                 </span>
               </div>
               <button
@@ -145,33 +137,33 @@ export default function MobileBottomNav() {
 
             {/* Profile Info Header */}
             {session ? (
-              <div className='bg-linear-to-r from-[#0F382C] to-[#1E5041] p-4 rounded-2xl text-white flex items-center gap-3 shadow-md'>
-                <div className='w-12 h-12 rounded-full bg-[#D4AF37] text-[#0F382C] font-extrabold text-lg flex items-center justify-center shadow-inner shrink-0'>
+              <div className='bg-linear-to-r from-primary-600 to-primary-500 p-4 rounded-2xl text-white flex items-center gap-3 shadow-md'>
+                <div className='w-12 h-12 rounded-full bg-secondary-300 text-primary-700 font-extrabold text-lg flex items-center justify-center shadow-inner shrink-0'>
                   {userInitial}
                 </div>
                 <div className='overflow-hidden flex-1'>
                   <h4 className='font-serif font-bold text-base text-white truncate'>
                     {session.user?.name || 'Valued Guest'}
                   </h4>
-                  <p className='text-xs text-emerald-200 truncate font-light'>
+                  <p className='text-xs text-primary-100 truncate font-light'>
                     {session.user?.email}
                   </p>
                   {role === 'admin' && (
-                    <span className='inline-block mt-1 px-2 py-0.5 rounded-md bg-[#D4AF37] text-[#0F382C] text-[10px] font-extrabold uppercase tracking-wider'>
+                    <span className='inline-block mt-1 px-2 py-0.5 rounded-md bg-secondary-300 text-primary-700 text-[10px] font-extrabold uppercase tracking-wider'>
                       Admin Privilege
                     </span>
                   )}
                 </div>
               </div>
             ) : (
-              <div className='bg-pink-50/70 border border-pink-100 p-4 rounded-2xl text-center space-y-3'>
+              <div className='bg-primary-50/70 border border-primary-100 p-4 rounded-2xl text-center space-y-3'>
                 <p className='text-xs text-gray-600 font-medium'>
                   Sign in to track orders, save addresses & access personal offer perks!
                 </p>
                 <Link
                   href='/sign-in'
                   onClick={() => setAccountDrawerOpen(false)}
-                  className='block w-full py-2.5 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#1E5041] transition-all shadow-sm'
+                  className='block w-full py-2.5 rounded-xl bg-primary-500 text-white text-xs font-bold hover:bg-primary-600 transition-all shadow-sm'
                 >
                   Sign In / Create Account
                 </Link>
@@ -185,10 +177,10 @@ export default function MobileBottomNav() {
                   <Link
                     href='/account/my-orders'
                     onClick={() => setAccountDrawerOpen(false)}
-                    className='flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-pink-50/60 transition-all text-gray-800 group'
+                    className='flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-primary-50/60 transition-all text-gray-800 group'
                   >
                     <div className='flex items-center gap-3'>
-                      <div className='w-9 h-9 rounded-xl bg-pink-100/70 text-[#D9777F] flex items-center justify-center'>
+                      <div className='w-9 h-9 rounded-xl bg-secondary-50 text-secondary-400 flex items-center justify-center'>
                         <Package className='w-5 h-5' />
                       </div>
                       <div>
@@ -196,16 +188,16 @@ export default function MobileBottomNav() {
                         <span className='text-[10px] text-gray-500'>Track current & past orders</span>
                       </div>
                     </div>
-                    <ChevronRight className='w-4 h-4 text-gray-400 group-hover:text-[#D9777F] transition-colors' />
+                    <ChevronRight className='w-4 h-4 text-gray-400 group-hover:text-secondary-400 transition-colors' />
                   </Link>
 
                   <Link
                     href='/account/addresses'
                     onClick={() => setAccountDrawerOpen(false)}
-                    className='flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-pink-50/60 transition-all text-gray-800 group'
+                    className='flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-primary-50/60 transition-all text-gray-800 group'
                   >
                     <div className='flex items-center gap-3'>
-                      <div className='w-9 h-9 rounded-xl bg-emerald-100/70 text-[#0F382C] flex items-center justify-center'>
+                      <div className='w-9 h-9 rounded-xl bg-primary-50 text-primary-500 flex items-center justify-center'>
                         <MapPin className='w-5 h-5' />
                       </div>
                       <div>
@@ -213,16 +205,16 @@ export default function MobileBottomNav() {
                         <span className='text-[10px] text-gray-500'>Manage delivery locations</span>
                       </div>
                     </div>
-                    <ChevronRight className='w-4 h-4 text-gray-400 group-hover:text-[#0F382C] transition-colors' />
+                    <ChevronRight className='w-4 h-4 text-gray-400 group-hover:text-primary-500 transition-colors' />
                   </Link>
 
                   <Link
                     href='/account/profile'
                     onClick={() => setAccountDrawerOpen(false)}
-                    className='flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-pink-50/60 transition-all text-gray-800 group'
+                    className='flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-primary-50/60 transition-all text-gray-800 group'
                   >
                     <div className='flex items-center gap-3'>
-                      <div className='w-9 h-9 rounded-xl bg-amber-100/70 text-[#D4AF37] flex items-center justify-center'>
+                      <div className='w-9 h-9 rounded-xl bg-secondary-50 text-secondary-400 flex items-center justify-center'>
                         <Settings className='w-5 h-5' />
                       </div>
                       <div>
@@ -230,38 +222,37 @@ export default function MobileBottomNav() {
                         <span className='text-[10px] text-gray-500'>Update personal details</span>
                       </div>
                     </div>
-                    <ChevronRight className='w-4 h-4 text-gray-400 group-hover:text-[#D4AF37] transition-colors' />
+                    <ChevronRight className='w-4 h-4 text-gray-400 group-hover:text-secondary-400 transition-colors' />
                   </Link>
 
                   {role === 'admin' && (
                     <Link
                       href='/admin'
                       onClick={() => setAccountDrawerOpen(false)}
-                      className='flex items-center justify-between p-3.5 rounded-2xl bg-amber-50 border border-amber-200/60 transition-all text-gray-800 group'
+                      className='flex items-center justify-between p-3.5 rounded-2xl bg-primary-50 border border-primary-100 transition-all text-gray-800 group'
                     >
                       <div className='flex items-center gap-3'>
-                        <div className='w-9 h-9 rounded-xl bg-[#0F382C] text-[#D4AF37] flex items-center justify-center'>
+                        <div className='w-9 h-9 rounded-xl bg-primary-600 text-secondary-300 flex items-center justify-center'>
                           <Shield className='w-5 h-5' />
                         </div>
                         <div>
-                          <span className='text-xs font-extrabold block text-[#0F382C]'>Admin Dashboard</span>
-                          <span className='text-[10px] text-amber-700'>Products, orders & analytics</span>
+                          <span className='text-xs font-extrabold block text-primary-700'>Admin Dashboard</span>
+                          <span className='text-[10px] text-primary-400'>Products, orders & analytics</span>
                         </div>
                       </div>
-                      <ChevronRight className='w-4 h-4 text-[#D4AF37]' />
+                      <ChevronRight className='w-4 h-4 text-secondary-300' />
                     </Link>
                   )}
                 </>
               )}
 
-              {/* General Store Links */}
               <Link
                 href='/products'
                 onClick={() => setAccountDrawerOpen(false)}
-                className='flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-pink-50/60 transition-all text-gray-800 group'
+                className='flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 hover:bg-primary-50/60 transition-all text-gray-800 group'
               >
                 <div className='flex items-center gap-3'>
-                  <div className='w-9 h-9 rounded-xl bg-purple-100/70 text-purple-600 flex items-center justify-center'>
+                  <div className='w-9 h-9 rounded-xl bg-primary-50 text-primary-400 flex items-center justify-center'>
                     <Layers className='w-5 h-5' />
                   </div>
                   <div>

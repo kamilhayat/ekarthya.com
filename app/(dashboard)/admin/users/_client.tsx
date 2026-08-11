@@ -55,14 +55,14 @@ export default function AdminUsersClient() {
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 shadow-sm ${
                 isAdmin
-                  ? 'bg-[#0F382C] text-[#D4AF37]'
-                  : 'bg-pink-100 text-[#D9777F]'
+                  ? 'bg-primary-600 text-secondary-300'
+                  : 'bg-primary-100 text-secondary-400'
               }`}
             >
               {initial}
             </div>
             <div className='min-w-0'>
-              <p className='font-bold text-[#0F382C] truncate'>{row.name}</p>
+              <p className='font-bold text-primary-700 truncate'>{row.name}</p>
               <p className='text-gray-400 text-[11px] font-medium truncate flex items-center gap-1'>
                 <Mail className='w-3 h-3' /> {row.email}
               </p>
@@ -80,12 +80,12 @@ export default function AdminUsersClient() {
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
               isAdmin
-                ? 'bg-[#0F382C] text-[#D4AF37]'
+                ? 'bg-primary-600 text-secondary-300'
                 : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
             }`}
           >
             {isAdmin ? (
-              <ShieldCheck className='w-3.5 h-3.5 text-[#D4AF37]' />
+              <ShieldCheck className='w-3.5 h-3.5 text-secondary-300' />
             ) : (
               <User className='w-3.5 h-3.5 text-emerald-600' />
             )}
@@ -101,7 +101,7 @@ export default function AdminUsersClient() {
         const count = row.addresses?.length || 0;
         return (
           <span className='inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-xs font-semibold'>
-            <MapPin className='w-3 h-3 text-[#D9777F]' />
+            <MapPin className='w-3 h-3 text-secondary-400' />
             <span>{count} Saved</span>
           </span>
         );
@@ -191,7 +191,7 @@ export default function AdminUsersClient() {
             onClick={() => handleRoleToggle(row)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap disabled:opacity-50 ${
               row.role === 'admin'
-                ? 'bg-[#FFF0F2] text-[#D9777F] border border-pink-200 hover:bg-[#D9777F] hover:text-white'
+                ? 'bg-secondary-50 text-secondary-400 border border-secondary-200 hover:bg-secondary-400 hover:text-white'
                 : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
             }`}
           >

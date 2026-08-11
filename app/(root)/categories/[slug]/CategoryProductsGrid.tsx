@@ -8,19 +8,35 @@ import { useWishlist, useToggleWishlist } from '@/hooks/useWishlist';
 import { useSession } from 'next-auth/react';
 import { Product } from '@/types';
 import Link from 'next/link';
-import { Heart, Eye, Flame, Check, ShoppingBag, Flower2 } from 'lucide-react';
+import {
+  Heart,
+  ShoppingBag,
+  Check,
+  Flame,
+  Sparkles,
+  Tag,
+  ArrowRight,
+  Flower2,
+} from 'lucide-react';
 
 interface CategoryProductsGridProps {
   products: ProductRecord[];
   categoryName: string;
 }
 
-function CategoryProductCard({ rec, categoryName }: { rec: ProductRecord; categoryName: string }) {
+function CategoryProductCard({
+  rec,
+  categoryName,
+}: {
+  rec: ProductRecord;
+  categoryName: string;
+}) {
   const addToCart = useCartStore((state) => state.addToCart);
   const { data: wishlistItems = [] } = useWishlist();
   const toggleWishlistMutation = useToggleWishlist();
   const { data: session } = useSession();
   const [added, setAdded] = useState(false);
+  const [hovered, setHovered] = useState(false);
 
   const isLiked = wishlistItems.some((item: any) => item._id === rec._id);
 
@@ -28,6 +44,8 @@ function CategoryProductCard({ rec, categoryName }: { rec: ProductRecord; catego
     rec.images && rec.images.length > 0
       ? rec.images[0]
       : 'https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=800&q=80';
+
+  const secondImage = rec.images && rec.images.length > 1 ? rec.images[1] : null;
 
   const hasDiscount = rec.mrpPrice && rec.mrpPrice > rec.price;
   const discountPct = hasDiscount
@@ -64,112 +82,110 @@ function CategoryProductCard({ rec, categoryName }: { rec: ProductRecord; catego
   const handleWishlistToggle = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-
     if (!session) {
       window.location.href = '/sign-in';
       return;
     }
-
     toggleWishlistMutation.mutate(rec._id);
   };
 
   return (
-    <div className='group relative rounded-3xl bg-white border border-gray-100 p-3 hover:border-primary-200 shadow-2xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full overflow-hidden'>
-      {/* Product Image Container */}
-      <div className='relative w-full h-48 sm:h-52 rounded-2xl overflow-hidden bg-gray-50 shrink-0'>
+    <div
+      className='group relative bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-primary-200/60 shadow-xs hover:shadow-lg transition-all duration-500 flex flex-col'
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <div className='relative w-full aspect-[4/3] overflow-hidden bg-stone-50'>
         <img
           src={mainImage}
           alt={rec.title}
-          className='w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out'
+          className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${hovered && secondImage ? 'opacity-0 scale-105' : 'opacity-100 scale-100'
+            }`}
         />
-        {/* Badges */}
-        <div className='absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10'>
+        {secondImage && (
+          <img
+            src={secondImage}
+            alt={`${rec.title} – alternate view`}
+            className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${hovered ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+              }`}
+          />
+        )}
+
+        <div className='absolute inset-0 bg-linear-to-t from-black/30 via-transparent to-transparent pointer-events-none' />
+        <div className='absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10'>
           {isBestseller && (
-            <span className='px-2.5 py-1 rounded-full bg-gray-900/80 backdrop-blur-md text-white text-[10px] font-bold tracking-wide uppercase flex items-center gap-1 shadow-xs'>
-              <Flame className='w-3 h-3 text-secondary-500' /> Hot
+            <span className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gray-900/80 backdrop-blur-sm text-white text-[9px] font-extrabold uppercase tracking-widest shadow-sm'>
+              <Flame className='w-2.5 h-2.5 text-amber-400' />
+              Hot
             </span>
           )}
           {discountPct > 0 && (
-            <span className='px-2 py-0.5 rounded-full bg-primary-500 text-white text-[10px] font-extrabold shadow-xs'>
+            <span className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-500 text-white text-[9px] font-extrabold shadow-sm'>
+              <Tag className='w-2.5 h-2.5' />
               -{discountPct}%
             </span>
           )}
         </div>
-
-        {/* Wishlist Button */}
         <button
           type='button'
           onClick={handleWishlistToggle}
           aria-label='Save to Wishlist'
-          className='absolute top-2.5 right-2.5 w-8.5 h-8.5 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-xs hover:scale-110 active:scale-95 transition-all cursor-pointer z-10'
+          className='absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:scale-110 active:scale-95 transition-transform cursor-pointer'
         >
           <Heart
-            className={`w-4 h-4 transition-colors ${
-              isLiked
-                ? 'fill-primary-500 text-primary-500'
-                : 'text-gray-400 hover:text-primary-500'
-            }`}
+            className={`w-3.5 h-3.5 transition-colors ${isLiked ? 'fill-primary-500 text-primary-500' : 'text-gray-400 hover:text-primary-400'
+              }`}
           />
         </button>
-
-        {/* Quick View Hover Link */}
         <Link
-          href={`/products/${rec._id}`}
-          className='absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10'
+          href={`/products/${rec.slug}`}
+          className='absolute bottom-0 left-0 right-0 py-2.5 flex items-center justify-center gap-1.5 bg-white/90 backdrop-blur-sm text-[10px] font-bold text-gray-800 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-10'
         >
-          <span className='px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-xs font-bold text-gray-900 shadow-md flex items-center gap-1.5 hover:bg-white transition-all'>
-            <Eye className='w-3.5 h-3.5 text-primary-500' /> Quick View
-          </span>
+          View Details
+          <ArrowRight className='w-3 h-3 text-primary-500' />
         </Link>
       </div>
 
-      {/* Info Container */}
-      <div className='pt-3 space-y-2.5 flex-1 flex flex-col justify-between'>
-        <div className='space-y-1 min-w-0 text-left'>
-          <span className='text-[10px] font-bold uppercase tracking-wider text-primary-400 block truncate'>
-            {categoryName}
-          </span>
+      <div className='p-3.5 flex flex-col gap-2.5 flex-1'>
+        <span className='text-[9px] font-black uppercase tracking-[0.15em] text-primary-400'>
+          {categoryName}
+        </span>
 
-          <Link href={`/products/${rec._id}`} className='block group-hover:text-primary-600 transition-colors'>
-            <h3 className='font-serif text-sm sm:text-base font-bold text-gray-900 line-clamp-1 leading-snug'>
-              {rec.title}
-            </h3>
-          </Link>
-        </div>
+        <Link href={`/products/${rec._id}`}>
+          <h3 className='font-serif text-sm font-bold text-gray-900 line-clamp-2 leading-snug hover:text-primary-600 transition-colors'>
+            {rec.title}
+          </h3>
+        </Link>
 
-        {/* Price & Add Button */}
-        <div className='pt-2 flex items-center justify-between gap-2 border-t border-gray-100/80'>
+        <div className='mt-auto flex items-center justify-between gap-2 pt-2 border-t border-gray-50'>
           <div className='flex items-baseline gap-1.5'>
-            <span className='font-serif text-base font-bold text-gray-900'>
+            <span className='text-base font-black text-gray-900 font-serif'>
               {formatCurrency(rec.price)}
             </span>
             {hasDiscount && (
-              <span className='text-xs text-gray-400 line-through font-medium'>
+              <span className='text-xs font-medium text-gray-400 line-through'>
                 {formatCurrency(rec.mrpPrice!)}
               </span>
             )}
           </div>
-
           <button
             type='button'
             onClick={handleAddToCart}
             disabled={rec.stock <= 0}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-300 cursor-pointer shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed ${
-              added
-                ? 'bg-emerald-500 text-white shadow-emerald-200'
-                : 'bg-primary-50 text-primary-500 hover:bg-primary-500 hover:text-white border border-primary-100 hover:border-primary-500 hover:scale-[1.02] active:scale-[0.98]'
-            }`}
-            title='Add to Cart'
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition-all duration-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 ${added
+              ? 'bg-emerald-500 text-white'
+              : 'bg-primary-500 text-white hover:bg-primary-600 active:scale-95'
+              }`}
           >
             {added ? (
               <>
-                <Check className='w-3.5 h-3.5' />
-                <span>Added</span>
+                <Check className='w-3 h-3' />
+                Added!
               </>
             ) : (
               <>
-                <ShoppingBag className='w-3.5 h-3.5' />
-                <span>Add</span>
+                <ShoppingBag className='w-3 h-3' />
+                {rec.stock <= 0 ? 'Out of Stock' : 'Add'}
               </>
             )}
           </button>
@@ -184,19 +200,42 @@ export default function CategoryProductsGrid({
   categoryName,
 }: CategoryProductsGridProps) {
   return (
-    <section className='max-container padding-container-sm py-8 space-y-6'>
-      {products.length === 0 ? (
-        <div className='text-center py-16 bg-white rounded-3xl border border-primary-100 p-8 space-y-3 shadow-sm max-w-md mx-auto'>
-          <div className='w-12 h-12 rounded-2xl bg-primary-50 border border-primary-100 text-primary-400 flex items-center justify-center mx-auto shadow-2xs'>
-            <Flower2 className='w-6 h-6 animate-pulse' />
+    <section className='max-container padding-container-sm'>
+      <div className='flex items-center justify-between mb-4'>
+        <div className='flex items-center gap-2.5'>
+          <div className='w-7 h-7 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center'>
+            <Sparkles className='w-3.5 h-3.5 text-primary-500' />
           </div>
-          <h3 className='font-serif text-xl font-bold text-gray-900'>No Products Found</h3>
-          <p className='text-xs text-gray-500 font-medium'>
-            No items available in {categoryName} currently. Check back soon for new handcrafted arrivals!
-          </p>
+          <div>
+            <h2 className='font-serif text-base font-bold text-gray-900 leading-none'>
+              {categoryName}
+            </h2>
+            <p className='text-[10px] text-gray-400 font-semibold mt-0.5'>
+              {products.length} {products.length === 1 ? 'item' : 'items'} available
+            </p>
+          </div>
+        </div>
+      </div>
+      {products.length === 0 ? (
+        <div className='flex flex-col items-center justify-center py-20 text-center bg-white rounded-3xl border border-primary-100/80 shadow-xs space-y-4'>
+          <div className='w-16 h-16 rounded-3xl bg-primary-50 border border-primary-100 flex items-center justify-center'>
+            <Flower2 className='w-7 h-7 text-primary-300 animate-pulse' />
+          </div>
+          <div className='space-y-1'>
+            <h3 className='font-serif text-lg font-bold text-gray-800'>Nothing here yet</h3>
+            <p className='text-xs text-gray-400 font-medium max-w-xs'>
+              No items are listed under <span className='text-primary-500 font-bold'>{categoryName}</span> right now. New arrivals coming soon!
+            </p>
+          </div>
+          <Link
+            href='/products'
+            className='inline-flex items-center gap-1.5 mt-2 px-4 py-2 rounded-xl bg-primary-500 text-white text-xs font-bold hover:bg-primary-600 transition-colors'
+          >
+            Browse All Products <ArrowRight className='w-3.5 h-3.5' />
+          </Link>
         </div>
       ) : (
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
           {products.map((rec) => (
             <CategoryProductCard key={rec._id} rec={rec} categoryName={categoryName} />
           ))}

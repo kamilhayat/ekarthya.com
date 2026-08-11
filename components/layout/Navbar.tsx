@@ -9,13 +9,11 @@ import UserMenu from '@/components/layout/UserMenu';
 import AnnouncementBar from '@/components/layout/AnnouncementBar';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlist } from '@/hooks/useWishlist';
-import { useStoreSettings } from '@/hooks/useSettings';
 
 export default function Navbar() {
   const pathname = usePathname();
   const cart = useCartStore((state) => state.cart);
   const { data: wishlistItems = [] } = useWishlist();
-  const { data: storeSettings } = useStoreSettings();
 
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -45,7 +43,7 @@ export default function Navbar() {
                 <span className='font-serif text-xl sm:text-2xl font-bold tracking-tight text-primary-300 leading-none'>
                   Ekarthya
                 </span>
-                <span className='text-[9px] tracking-widest uppercase text-gray-500 font-semibold mt-1 hidden sm:block'>
+                <span className='text-[9px] tracking-widest uppercase text-gray-500 font-semibold mt-1'>
                   Handmade & DIY Crafts
                 </span>
               </div>

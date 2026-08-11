@@ -17,10 +17,10 @@ export default function ProfilePage() {
     <div className='max-w-4xl mx-auto space-y-6 pb-6'>
       {/* Profile Header Banner */}
       <div className='bg-linear-to-r from-[#0F382C] via-[#1E5041] to-[#0F382C] rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden'>
-        <div className='absolute -right-8 -bottom-8 w-40 h-40 bg-[#D4AF37]/10 rounded-full blur-2xl pointer-events-none' />
+        <div className='absolute -right-8 -bottom-8 w-40 h-40 bg-secondary-300/10 rounded-full blur-2xl pointer-events-none' />
 
         <div className='flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-10 text-center sm:text-left'>
-          <div className='w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#D4AF37] text-[#0F382C] font-serif font-extrabold text-3xl sm:text-4xl flex items-center justify-center shadow-md shrink-0 border-4 border-white/20'>
+          <div className='w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-secondary-300 text-primary-700 font-serif font-extrabold text-3xl sm:text-4xl flex items-center justify-center shadow-md shrink-0 border-4 border-white/20'>
             {userInitial}
           </div>
 
@@ -29,12 +29,12 @@ export default function ProfilePage() {
               <h1 className='font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white'>
                 {session?.user?.name || 'Valued Member'}
               </h1>
-              <span className='px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#D4AF37] text-xs font-bold uppercase tracking-wider'>
+              <span className='px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-secondary-300 text-xs font-bold uppercase tracking-wider'>
                 {role} Account
               </span>
             </div>
             <p className='text-emerald-100 text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-2 font-light'>
-              <Mail className='w-4 h-4 text-[#D4AF37]' />
+              <Mail className='w-4 h-4 text-secondary-300' />
               {session?.user?.email || 'user@example.com'}
             </p>
           </div>
@@ -47,7 +47,7 @@ export default function ProfilePage() {
           href='/account/my-orders'
           className='bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all flex items-center gap-4 group'
         >
-          <div className='w-12 h-12 rounded-xl bg-pink-50 text-[#D9777F] flex items-center justify-center group-hover:scale-110 transition-transform'>
+          <div className='w-12 h-12 rounded-xl bg-primary-50 text-secondary-400 flex items-center justify-center group-hover:scale-110 transition-transform'>
             <Package className='w-6 h-6' />
           </div>
           <div>
@@ -60,7 +60,7 @@ export default function ProfilePage() {
           href='/account/addresses'
           className='bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all flex items-center gap-4 group'
         >
-          <div className='w-12 h-12 rounded-xl bg-emerald-50 text-[#0F382C] flex items-center justify-center group-hover:scale-110 transition-transform'>
+          <div className='w-12 h-12 rounded-xl bg-emerald-50 text-primary-700 flex items-center justify-center group-hover:scale-110 transition-transform'>
             <MapPin className='w-6 h-6' />
           </div>
           <div>
@@ -73,7 +73,7 @@ export default function ProfilePage() {
           href='/account/wishlist'
           className='bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all flex items-center gap-4 group'
         >
-          <div className='w-12 h-12 rounded-xl bg-amber-50 text-[#D4AF37] flex items-center justify-center group-hover:scale-110 transition-transform'>
+          <div className='w-12 h-12 rounded-xl bg-amber-50 text-secondary-300 flex items-center justify-center group-hover:scale-110 transition-transform'>
             <Heart className='w-6 h-6' />
           </div>
           <div>
@@ -85,7 +85,7 @@ export default function ProfilePage() {
 
       {/* Account Details Card */}
       <div className='bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6'>
-        <h2 className='font-serif text-lg font-bold text-[#0F382C] border-b border-gray-100 pb-3'>
+        <h2 className='font-serif text-lg font-bold text-primary-700 border-b border-gray-100 pb-3'>
           Personal Information
         </h2>
 

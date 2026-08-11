@@ -64,7 +64,7 @@ export default function CustomerReviews() {
                 </div>
                 <Quote className='w-6 h-6 text-primary-200 group-hover:text-primary-400 transition-colors' />
               </div>
-              <p className='text-xs sm:text-sm text-gray-600 font-medium leading-relaxed italic'>
+              <p className='text-base text-gray-600 font-medium leading-relaxed italic'>
                 &ldquo;{rev.comment}&rdquo;
               </p>
             </div>

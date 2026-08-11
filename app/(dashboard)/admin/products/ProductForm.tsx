@@ -219,7 +219,7 @@ export default function ProductForm({
               <SubmitButton
                 isLoading={isPending}
                 text={isEditMode ? 'Save Changes' : 'Create Product'}
-                className='w-auto px-5 py-2 rounded-xl text-xs font-bold bg-[#0F382C] text-[#FAF7F2] hover:bg-[#144738] shadow-2xs mt-0'
+                className='w-auto px-5 py-2 rounded-xl text-xs font-bold bg-primary-500 text-white hover:bg-primary-600 shadow-2xs mt-0'
               />
             </div>
           }
@@ -237,12 +237,12 @@ export default function ProductForm({
                 type='button'
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${isActive
-                    ? 'bg-[#0F382C] text-[#FAF7F2] shadow-2xs ring-1 ring-[#0F382C]/10'
+                    ? 'bg-primary-600 text-white shadow-2xs ring-1 ring-primary-600/10'
                     : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200/80'
                   }`}
               >
                 <Icon
-                  className={`w-4 h-4 ${isActive ? 'text-[#D4AF37]' : 'text-gray-400'
+                  className={`w-4 h-4 ${isActive ? 'text-secondary-300' : 'text-gray-400'
                     }`}
                 />
                 <span>{tab.label}</span>
@@ -262,12 +262,12 @@ export default function ProductForm({
               transition={{ duration: 0.18 }}
               className='bg-white rounded-3xl border border-gray-200/80 shadow-2xs p-6 sm:p-8 space-y-5 relative overflow-hidden w-full'
             >
-              <div className='flex items-center gap-3 pb-4 border-b border-gray-100 text-[#0F382C]'>
-                <div className='w-10 h-10 rounded-2xl bg-pink-50 border border-pink-100 flex items-center justify-center font-bold text-[#D9777F] shrink-0 shadow-2xs'>
-                  <Package className='w-5 h-5 text-[#D9777F]' />
+              <div className='flex items-center gap-3 pb-4 border-b border-gray-100 text-primary-700'>
+                <div className='w-10 h-10 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center font-bold text-secondary-400 shrink-0 shadow-2xs'>
+                  <Package className='w-5 h-5 text-secondary-400' />
                 </div>
                 <div>
-                  <h3 className='font-serif text-lg font-bold text-[#0F382C]'>
+                  <h3 className='font-serif text-lg font-bold text-primary-700'>
                     General Information
                   </h3>
                   <p className='text-gray-400 text-xs font-medium'>
@@ -298,14 +298,14 @@ export default function ProductForm({
                 <div className='space-y-1.5'>
                   <div className='flex items-center justify-between'>
                     <label className='flex items-center gap-1.5 text-xs font-bold text-gray-800'>
-                      <Tag className='w-3.5 h-3.5 text-[#D9777F]' />
+                      <Tag className='w-3.5 h-3.5 text-secondary-400' />
                       <span>SKU Code</span>
                       <span className='text-red-500'>*</span>
                     </label>
                     <button
                       type='button'
                       onClick={generateAutoSku}
-                      className='text-[10px] font-extrabold text-[#D9777F] hover:text-[#b85a62] flex items-center gap-1 transition-colors cursor-pointer bg-pink-50 px-2 py-0.5 rounded-md border border-pink-100'
+                      className='text-[10px] font-extrabold text-secondary-400 hover:text-secondary-600 flex items-center gap-1 transition-colors cursor-pointer bg-primary-50 px-2 py-0.5 rounded-md border border-primary-100'
                     >
                       <Wand2 className='w-3 h-3' />
                       <span>Auto Generate</span>
@@ -340,13 +340,13 @@ export default function ProductForm({
               transition={{ duration: 0.18 }}
               className='bg-white rounded-3xl border border-gray-200/80 shadow-2xs p-6 sm:p-8 space-y-5 relative overflow-hidden w-full'
             >
-              <div className='flex items-center justify-between pb-4 border-b border-gray-100 text-[#0F382C]'>
+              <div className='flex items-center justify-between pb-4 border-b border-gray-100 text-primary-700'>
                 <div className='flex items-center gap-3'>
                   <div className='w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center font-bold text-emerald-700 shrink-0 shadow-2xs'>
                     <DollarSign className='w-5 h-5 text-emerald-700' />
                   </div>
                   <div>
-                    <h3 className='font-serif text-lg font-bold text-[#0F382C]'>
+                    <h3 className='font-serif text-lg font-bold text-primary-700'>
                       Pricing & Stock Inventory
                     </h3>
                     <p className='text-gray-400 text-xs font-medium'>
@@ -403,12 +403,12 @@ export default function ProductForm({
               transition={{ duration: 0.18 }}
               className='bg-white rounded-3xl border border-gray-200/80 shadow-2xs p-6 sm:p-8 space-y-5 relative overflow-hidden w-full'
             >
-              <div className='flex items-center gap-3 pb-4 border-b border-gray-100 text-[#0F382C]'>
-                <div className='w-10 h-10 rounded-2xl bg-pink-50 border border-pink-100 flex items-center justify-center font-bold text-[#D9777F] shrink-0 shadow-2xs'>
-                  <ImageIcon className='w-5 h-5 text-[#D9777F]' />
+              <div className='flex items-center gap-3 pb-4 border-b border-gray-100 text-primary-700'>
+                <div className='w-10 h-10 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center font-bold text-secondary-400 shrink-0 shadow-2xs'>
+                  <ImageIcon className='w-5 h-5 text-secondary-400' />
                 </div>
                 <div>
-                  <h3 className='font-serif text-lg font-bold text-[#0F382C]'>
+                  <h3 className='font-serif text-lg font-bold text-primary-700'>
                     Product Media Gallery
                   </h3>
                   <p className='text-gray-400 text-xs font-medium'>
@@ -424,13 +424,13 @@ export default function ProductForm({
                     value={imageUrlInput}
                     onChange={(e) => setImageUrlInput(e.target.value)}
                     placeholder='Paste image URL (e.g. https://images.unsplash.com/...)'
-                    className='w-full px-4 py-3 rounded-xl border border-gray-200 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#D9777F] bg-white'
+                    className='w-full px-4 py-3 rounded-xl border border-gray-200 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-400 bg-white'
                   />
                 </div>
                 <button
                   type='button'
                   onClick={addImageUrl}
-                  className='px-5 py-3 rounded-xl bg-[#0F382C] text-[#FAF7F2] hover:bg-[#144738] font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs'
+                  className='px-5 py-3 rounded-xl bg-primary-500 text-white hover:bg-primary-600 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs'
                 >
                   <Plus className='w-4 h-4' />
                   <span>Add Image</span>
@@ -472,12 +472,12 @@ export default function ProductForm({
               transition={{ duration: 0.18 }}
               className='bg-white rounded-3xl border border-gray-200/80 shadow-2xs p-6 sm:p-8 space-y-5 relative overflow-hidden w-full'
             >
-              <div className='flex items-center gap-3 pb-4 border-b border-gray-100 text-[#0F382C]'>
+              <div className='flex items-center gap-3 pb-4 border-b border-gray-100 text-primary-700'>
                 <div className='w-10 h-10 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center font-bold text-amber-600 shrink-0 shadow-2xs'>
                   <Sparkles className='w-5 h-5 text-amber-600' />
                 </div>
                 <div>
-                  <h3 className='font-serif text-lg font-bold text-[#0F382C]'>
+                  <h3 className='font-serif text-lg font-bold text-primary-700'>
                     Showcase Badges & Visibility
                   </h3>
                   <p className='text-gray-400 text-xs font-medium'>

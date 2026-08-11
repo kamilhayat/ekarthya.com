@@ -91,15 +91,15 @@ export default function AdminCategoriesClient() {
             <img
               src={row.image}
               alt={row.name}
-              className='w-10 h-10 rounded-xl object-cover border border-pink-200 shrink-0 shadow-2xs'
+              className='w-10 h-10 rounded-xl object-cover border border-secondary-200 shrink-0 shadow-2xs'
             />
           ) : (
-            <div className='w-10 h-10 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center font-bold text-[#D9777F] shrink-0 shadow-2xs'>
-              <FolderTree className='w-5 h-5 text-[#D9777F]' />
+            <div className='w-10 h-10 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center font-bold text-secondary-400 shrink-0 shadow-2xs'>
+              <FolderTree className='w-5 h-5 text-secondary-400' />
             </div>
           )}
           <div className='min-w-0 space-y-0.5'>
-            <p className='font-bold text-[#0F382C] text-xs truncate'>{row.name}</p>
+            <p className='font-bold text-primary-700 text-xs truncate'>{row.name}</p>
             <span className='font-mono text-[10px] text-gray-400 block'>
               /{row.slug}
             </span>
@@ -206,9 +206,9 @@ export default function AdminCategoriesClient() {
               <button
                 type='button'
                 onClick={openCreateModal}
-                className='flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F382C] text-[#FAF7F2] hover:bg-[#144738] text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap'
+                className='flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-500 text-white hover:bg-primary-600 text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap'
               >
-                <Plus className='w-4 h-4 text-[#D4AF37]' />
+                <Plus className='w-4 h-4 text-secondary-300' />
                 <span>Create Category</span>
               </button>
             }
@@ -236,7 +236,7 @@ export default function AdminCategoriesClient() {
             <button
               type='button'
               onClick={() => openEditModal(row)}
-              className='p-1.5 rounded-lg text-[#0F382C] bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer border border-gray-200/60 shadow-2xs'
+              className='p-1.5 rounded-lg text-primary-700 bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer border border-gray-200/60 shadow-2xs'
               title='Edit Category'
             >
               <Edit2 className='w-3.5 h-3.5' />

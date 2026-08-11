@@ -92,10 +92,10 @@ export default function CategoryFormModal({
 
   return (
     <div className='fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto custom-scrollbar'>
-      <div className='bg-white rounded-3xl border border-pink-100 shadow-2xl w-full max-w-lg p-6 space-y-5 relative my-8'>
+      <div className='bg-white rounded-3xl border border-primary-100 shadow-2xl w-full max-w-lg p-6 space-y-5 relative my-8'>
         {/* Header */}
         <div className='flex items-center justify-between border-b border-gray-100 pb-3'>
-          <div className='flex items-center gap-2 text-[#0F382C]'>
+          <div className='flex items-center gap-2 text-primary-700'>
             <Layers className='w-5 h-5 text-primary-500' />
             <h3 className='font-serif text-lg font-bold'>
               {editingCategory ? 'Edit Category' : 'Create Category'}

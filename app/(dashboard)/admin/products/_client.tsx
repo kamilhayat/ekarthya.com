@@ -101,7 +101,7 @@ export default function AdminProductsClient() {
 
         return (
           <div className='flex items-center gap-3 min-w-56'>
-            <div className='w-10 h-10 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center font-bold text-[#D9777F] shrink-0 shadow-2xs overflow-hidden'>
+            <div className='w-10 h-10 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center font-bold text-secondary-400 shrink-0 shadow-2xs overflow-hidden'>
               {thumbnail ? (
                 <img
                   src={thumbnail}
@@ -109,11 +109,11 @@ export default function AdminProductsClient() {
                   className='w-full h-full object-cover rounded-xl'
                 />
               ) : (
-                <Package className='w-5 h-5 text-[#D9777F]' />
+                <Package className='w-5 h-5 text-secondary-400' />
               )}
             </div>
             <div className='min-w-0 space-y-0.5'>
-              <p className='font-bold text-[#0F382C] truncate'>{row.title}</p>
+              <p className='font-bold text-primary-700 truncate'>{row.title}</p>
               <div className='flex items-center gap-1.5 text-[10px] font-medium text-gray-500'>
                 <span className='font-mono text-gray-400'>SKU: {row.sku}</span>
                 <span>•</span>
@@ -139,8 +139,8 @@ export default function AdminProductsClient() {
             </span>
           )}
           {row.isBestSeller && (
-            <span className='px-2 py-0.5 rounded-full bg-[#0F382C] text-[#FAF7F2] text-[10px] font-extrabold flex items-center gap-1 shadow-2xs'>
-              <Flame className='w-3 h-3 text-[#D4AF37]' />
+            <span className='px-2 py-0.5 rounded-full bg-primary-600 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-2xs'>
+              <Flame className='w-3 h-3 text-secondary-300' />
               Bestseller
             </span>
           )}
@@ -161,7 +161,7 @@ export default function AdminProductsClient() {
 
         return (
           <div className='space-y-0.5'>
-            <div className='flex items-center gap-1.5 font-extrabold text-[#0F382C] text-xs'>
+            <div className='flex items-center gap-1.5 font-extrabold text-primary-700 text-xs'>
               <span>₹{row.price}</span>
               {hasMrp && (
                 <span className='text-[10px] text-gray-400 line-through font-normal'>
@@ -306,9 +306,9 @@ export default function AdminProductsClient() {
             actions={
               <Link
                 href='/admin/products/create'
-                className='flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F382C] text-[#FAF7F2] hover:bg-[#144738] text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap'
+                className='flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-500 text-white hover:bg-primary-600 text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap'
               >
-                <Plus className='w-4 h-4 text-[#D4AF37]' />
+                <Plus className='w-4 h-4 text-secondary-200' />
                 <span>Add Product</span>
               </Link>
             }
@@ -335,7 +335,7 @@ export default function AdminProductsClient() {
           <div className='flex items-center gap-1.5'>
             <Link
               href={`/admin/products/${row._id}/edit`}
-              className='p-1.5 rounded-lg text-[#0F382C] bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer border border-gray-200/60 shadow-2xs'
+              className='p-1.5 rounded-lg text-primary-600 bg-primary-50 hover:bg-primary-100 transition-colors cursor-pointer border border-primary-100 shadow-2xs'
               title='Edit Product'
             >
               <Edit2 className='w-3.5 h-3.5' />

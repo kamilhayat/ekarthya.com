@@ -22,7 +22,7 @@ export default function SubmitButton({
   const pyClasses = className.includes('py-') ? '' : 'py-2.5';
   const pxClasses = className.includes('px-') ? '' : 'px-4';
   const roundedClasses = className.includes('rounded-') ? '' : 'rounded-xl';
-  const bgClasses = className.includes('bg-') ? '' : 'bg-[#0F382C] hover:bg-[#144738] text-[#FAF7F2]';
+  const bgClasses = className.includes('bg-') ? '' : 'bg-primary-400 hover:bg-primary-500 text-white';
 
   return (
     <button
@@ -32,9 +32,9 @@ export default function SubmitButton({
       {...props}
     >
       {isLoading ? (
-        <Loader2 className='w-4 h-4 animate-spin text-[#D4AF37]' />
+        <Loader2 className='w-4 h-4 animate-spin text-secondary-300' />
       ) : Icon ? (
-        <Icon className='w-4 h-4 text-[#D4AF37]' />
+        <Icon className='w-4 h-4 text-secondary-300' />
       ) : null}
       <span>{children || text}</span>
     </button>

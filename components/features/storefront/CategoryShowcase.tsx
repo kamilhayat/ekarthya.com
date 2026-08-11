@@ -12,8 +12,7 @@ export default function CategoryShowcase() {
     <section className='max-container padding-container-sm space-y-8'>
       <div className='text-center space-y-2 max-w-xl mx-auto'>
         <span className='px-3.5 py-1 rounded-full bg-primary-50 text-primary-500 text-[10px] font-extrabold uppercase tracking-widest border border-primary-100 inline-flex items-center gap-1.5 shadow-2xs'>
-          <Sparkles className='w-3.5 h-3.5 text-secondary-500' /> Browse By
-          Category
+          <Sparkles className='w-3.5 h-3.5 text-secondary-500' /> Shop By Collection
         </span>
         <h2 className='font-serif text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight'>
           Browse By <span className='text-primary-500 italic'>Category</span>

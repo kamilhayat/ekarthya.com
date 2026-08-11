@@ -103,11 +103,11 @@ export default function CouponFormModal({
 
   return (
     <div className='fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150'>
-      <div className='bg-white rounded-3xl border border-pink-100 shadow-2xl w-full max-w-md p-6 space-y-5 relative'>
+      <div className='bg-white rounded-3xl border border-primary-100 shadow-2xl w-full max-w-md p-6 space-y-5 relative'>
         {/* Header */}
         <div className='flex items-center justify-between border-b border-gray-100 pb-3'>
-          <div className='flex items-center gap-2 text-[#0F382C]'>
-            <Ticket className='w-5 h-5 text-[#D9777F]' />
+          <div className='flex items-center gap-2 text-primary-700'>
+            <Ticket className='w-5 h-5 text-secondary-400' />
             <h3 className='font-serif text-lg font-bold'>
               {editingCoupon ? 'Edit Coupon' : 'Create New Coupon'}
             </h3>
@@ -211,7 +211,7 @@ export default function CouponFormModal({
             <SubmitButton
               isLoading={isPending}
               text={editingCoupon ? 'Save Changes' : 'Create Coupon'}
-              className='w-auto px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0F382C] text-[#FAF7F2] hover:bg-[#144738] shadow-xs'
+              className='w-auto px-5 py-2.5 rounded-xl text-xs font-bold bg-primary-500 text-white hover:bg-primary-600 shadow-xs'
             />
           </div>
         </form>

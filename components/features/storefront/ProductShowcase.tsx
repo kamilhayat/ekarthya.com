@@ -13,6 +13,7 @@ import { Product } from '@/types';
 
 interface ProductShowcaseProps {
   products: ProductRecord[];
+  showHeader?: boolean;
 }
 
 function ProductCardItem({ rec }: { rec: ProductRecord }) {
@@ -101,7 +102,7 @@ function ProductCardItem({ rec }: { rec: ProductRecord }) {
           type='button'
           onClick={handleWishlistToggle}
           aria-label='Save to Wishlist'
-          className='absolute top-2.5 right-2.5 w-8.5 h-8.5 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-xs hover:scale-110 active:scale-95 transition-all cursor-pointer z-10'
+          className='absolute top-2.5 right-2.5 w-8.5 h-8.5 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-xs hover:scale-110 active:scale-95 transition-all cursor-pointer z-20'
         >
           <Heart
             className={`w-4 h-4 transition-colors ${isLiked
@@ -112,7 +113,7 @@ function ProductCardItem({ rec }: { rec: ProductRecord }) {
         </button>
 
         <Link
-          href={`/products/${rec._id}`}
+          href={`/products/${rec.slug}`}
           className='absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10'
         >
           <span className='px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-xs font-bold text-gray-900 shadow-md flex items-center gap-1.5 hover:bg-white transition-all'>
@@ -126,7 +127,7 @@ function ProductCardItem({ rec }: { rec: ProductRecord }) {
             {catName}
           </span>
 
-          <Link href={`/products/${rec._id}`} className='block group-hover:text-primary-600 transition-colors'>
+          <Link href={`/products/${rec.slug}`} className='block group-hover:text-primary-600 transition-colors'>
             <h3 className='font-serif text-sm sm:text-base font-bold text-gray-900 line-clamp-1 leading-snug'>
               {rec.title}
             </h3>
@@ -151,8 +152,8 @@ function ProductCardItem({ rec }: { rec: ProductRecord }) {
             onClick={handleAddToCart}
             disabled={rec.stock <= 0}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-300 cursor-pointer shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed ${added
-                ? 'bg-emerald-500 text-white shadow-emerald-200'
-                : 'bg-primary-50 text-primary-500 hover:bg-primary-500 hover:text-white border border-primary-100 hover:border-primary-500 hover:scale-[1.02] active:scale-[0.98]'
+              ? 'bg-emerald-500 text-white shadow-emerald-200'
+              : 'bg-primary-50 text-primary-500 hover:bg-primary-500 hover:text-white border border-primary-100 hover:border-primary-500 hover:scale-[1.02] active:scale-[0.98]'
               }`}
             title='Add to Cart'
           >
@@ -174,25 +175,26 @@ function ProductCardItem({ rec }: { rec: ProductRecord }) {
   );
 }
 
-export default function ProductShowcase({ products }: ProductShowcaseProps) {
+export default function ProductShowcase({ products, showHeader = false }: ProductShowcaseProps) {
   return (
     <div className=''>
       <section
         id='catalog'
         className='max-container padding-container-sm'
       >
-        {/* Section Header */}
-        <div className='flex flex-col items-center justify-center text-center gap-3 max-w-3xl mx-auto'>
-          <span className='px-3.5 py-1 rounded-full bg-primary-50 text-primary-500 text-[10px] font-extrabold uppercase tracking-widest border border-primary-100 inline-flex items-center gap-1.5 shadow-2xs'>
-            <Sparkles className='w-3.5 h-3.5 text-secondary-500' /> Ekarthya Exclusive Collection
-          </span>
-          <h2 className='font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight'>
-            Artisanal Blooms & <span className='text-primary-500 italic'>DIY Kits</span>
-          </h2>
-          <p className='text-xs sm:text-sm text-gray-500 font-medium leading-relaxed max-w-xl mx-auto'>
-            Discover handpicked fresh blooms, preserved floral cloches, and handmade DIY craft kits.
-          </p>
-        </div>
+        {showHeader && (
+          <div className='flex flex-col items-center justify-center text-center gap-3 max-w-3xl mx-auto mb-8'>
+            <span className='px-3.5 py-1 rounded-full bg-primary-50 text-primary-500 text-[10px] font-extrabold uppercase tracking-widest border border-primary-100 inline-flex items-center gap-1.5 shadow-2xs'>
+              <Sparkles className='w-3.5 h-3.5 text-secondary-500' /> Ekarthya Exclusive Collection
+            </span>
+            <h2 className='font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight'>
+              Artisanal Blooms & <span className='text-primary-500 italic'>DIY Kits</span>
+            </h2>
+            <p className='text-xs sm:text-sm text-gray-500 font-medium leading-relaxed max-w-xl mx-auto'>
+              Discover handpicked fresh blooms, preserved floral cloches, and handmade DIY craft kits.
+            </p>
+          </div>
+        )}
 
         {/* 4-Column Products Grid */}
         {products.length === 0 ? (
@@ -206,7 +208,7 @@ export default function ProductShowcase({ products }: ProductShowcaseProps) {
             </p>
           </div>
         ) : (
-          <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 pt-2'>
+          <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-6 pt-2'>
             {products.map((rec) => (
               <ProductCardItem key={rec._id} rec={rec} />
             ))}

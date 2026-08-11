@@ -42,7 +42,7 @@ export default async function StorefrontPage() {
     <>
       <HeroSection />
       <CategoryShowcase />
-      <ProductShowcase products={products} />
+      <ProductShowcase products={products} showHeader={true} />
       <StoreFeaturesRibbon />
       <section className='w-full overflow-hidden'>
         <Image

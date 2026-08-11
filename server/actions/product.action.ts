@@ -112,7 +112,9 @@ export async function getAllProducts(
 export async function getProductById(id: string) {
   try {
     await connectToDatabase();
-    const product = await Product.findById(id).populate('category', 'name slug');
+    const product = await Product.findOne({
+      $or: [{ slug: id }, ...(id.match(/^[a-f\d]{24}$/i) ? [{ _id: id }] : [])],
+    }).populate('category', 'name slug');
     if (!product) {
       throw new AppError('Product not found', StatusCodes.NOT_FOUND);
     }
@@ -121,6 +123,7 @@ export async function getProductById(id: string) {
     handleServerError(error, 'Failed to fetch product details');
   }
 }
+
 
 export async function updateProduct(
   id: string,

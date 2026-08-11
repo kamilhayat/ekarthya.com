@@ -40,14 +40,14 @@ export default function DashboardNavbar() {
         <button
           type='button'
           onClick={toggleSidebar}
-          className='w-10 h-10 rounded-xl bg-gray-100/80 text-gray-700 hover:bg-gray-200 transition-colors flex items-center justify-center cursor-pointer shrink-0'
+          className='w-10 h-10 rounded-xl bg-gray-100/80 text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors flex items-center justify-center cursor-pointer shrink-0'
           title='Toggle Sidebar'
         >
           <Menu className='w-5 h-5' />
         </button>
 
         <div className='flex items-center gap-1.5'>
-          <h1 className='font-serif text-lg sm:text-xl font-bold text-[#0F382C] truncate'>
+          <h1 className='font-serif text-lg sm:text-xl font-bold text-primary-600 truncate'>
             {userName}
           </h1>
         </div>
@@ -56,9 +56,9 @@ export default function DashboardNavbar() {
       <div className='flex items-center gap-3 sm:gap-4'>
         <Link
           href='/'
-          className='hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-[#0F382C] hover:bg-gray-50 transition-all shadow-xs cursor-pointer'
+          className='hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-primary-600 hover:bg-primary-50 hover:border-primary-200 transition-all shadow-xs cursor-pointer'
         >
-          <Home className='w-3.5 h-3.5 text-[#D9777F]' />
+          <Home className='w-3.5 h-3.5 text-secondary-400' />
           <span>View Website</span>
         </Link>
 
@@ -68,12 +68,12 @@ export default function DashboardNavbar() {
             onClick={() => setDropdownOpen((prev) => !prev)}
             className='flex items-center gap-2.5 p-1 pr-2 rounded-full hover:bg-gray-50 transition-all cursor-pointer'
           >
-            <div className='w-9 h-9 rounded-full bg-[#0F382C] text-[#D4AF37] font-bold text-xs flex items-center justify-center shadow-sm shrink-0'>
+            <div className='w-9 h-9 rounded-full bg-primary-500 text-white font-bold text-xs flex items-center justify-center shadow-sm shrink-0'>
               {userInitial}
             </div>
 
             <div className='hidden md:block text-left min-w-0 pr-1'>
-              <p className='text-xs font-bold text-[#0F382C] truncate leading-tight'>
+              <p className='text-xs font-bold text-primary-600 truncate leading-tight'>
                 {userName}
               </p>
               <RoleGuard
@@ -94,9 +94,9 @@ export default function DashboardNavbar() {
           </button>
 
           {dropdownOpen && (
-            <div className='absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl border border-pink-100 shadow-2xl z-50 p-2 space-y-1'>
-              <div className='p-3 rounded-xl bg-pink-50/60 border border-pink-100 space-y-0.5'>
-                <p className='text-xs font-bold text-[#0F382C] truncate'>
+            <div className='absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl border border-primary-100 shadow-2xl z-50 p-2 space-y-1'>
+              <div className='p-3 rounded-xl bg-primary-50/60 border border-primary-100 space-y-0.5'>
+                <p className='text-xs font-bold text-primary-700 truncate'>
                   {userName}
                 </p>
                 <p className='text-[11px] text-gray-500 truncate font-medium'>
@@ -107,9 +107,9 @@ export default function DashboardNavbar() {
               <Link
                 href='/account/my-orders'
                 onClick={() => setDropdownOpen(false)}
-                className='flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-[#0F382C] transition-colors'
+                className='flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors'
               >
-                <Package className='w-4 h-4 text-[#D9777F]' />
+                <Package className='w-4 h-4 text-secondary-400' />
                 <span>My Orders</span>
               </Link>
 
@@ -117,9 +117,9 @@ export default function DashboardNavbar() {
                 <Link
                   href='/admin'
                   onClick={() => setDropdownOpen(false)}
-                  className='flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#D4AF37] hover:bg-amber-50 transition-colors'
+                  className='flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-primary-600 hover:bg-primary-50 transition-colors'
                 >
-                  <Shield className='w-4 h-4 text-[#D4AF37]' />
+                  <Shield className='w-4 h-4 text-primary-500' />
                   <span>Admin Dashboard</span>
                 </Link>
               </RoleGuard>

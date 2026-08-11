@@ -91,11 +91,11 @@ export default function AdminCouponsClient() {
       accessorKey: 'code',
       render: (row) => (
         <div className='flex items-center gap-3 min-w-44'>
-          <div className='w-9 h-9 rounded-lg bg-pink-50 border border-pink-100 flex items-center justify-center font-bold text-[#D9777F] shrink-0 shadow-2xs'>
-            <Ticket className='w-4 h-4 text-[#D9777F]' />
+          <div className='w-9 h-9 rounded-lg bg-primary-50 border border-primary-100 flex items-center justify-center font-bold text-secondary-400 shrink-0 shadow-2xs'>
+            <Ticket className='w-4 h-4 text-secondary-400' />
           </div>
           <div className='min-w-0 space-y-0.5'>
-            <p className='font-bold text-[#0F382C] font-mono tracking-wider text-xs uppercase'>
+            <p className='font-bold text-primary-700 font-mono tracking-wider text-xs uppercase'>
               {row.code}
             </p>
             <span className='px-2 py-0.5 rounded-md bg-gray-100 text-gray-500 text-[10px] font-semibold uppercase'>
@@ -109,7 +109,7 @@ export default function AdminCouponsClient() {
       header: 'Discount Value',
       accessorKey: 'discountValue',
       render: (row) => (
-        <span className='font-extrabold text-[#0F382C] text-xs'>
+        <span className='font-extrabold text-primary-700 text-xs'>
           {row.discountType === 'percentage'
             ? `${row.discountValue}% OFF`
             : `₹${row.discountValue} OFF`}
@@ -246,9 +246,9 @@ export default function AdminCouponsClient() {
               <button
                 type='button'
                 onClick={openCreateModal}
-                className='flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F382C] text-[#FAF7F2] hover:bg-[#144738] text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap'
+                className='flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-500 text-white hover:bg-primary-600 text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap'
               >
-                <Plus className='w-4 h-4 text-[#D4AF37]' />
+                <Plus className='w-4 h-4 text-secondary-300' />
                 <span>Create Coupon</span>
               </button>
             }
@@ -276,7 +276,7 @@ export default function AdminCouponsClient() {
             <button
               type='button'
               onClick={() => openEditModal(row)}
-              className='p-1.5 rounded-lg text-[#0F382C] bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer border border-gray-200/60 shadow-2xs'
+              className='p-1.5 rounded-lg text-primary-700 bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer border border-gray-200/60 shadow-2xs'
               title='Edit Coupon'
             >
               <Edit2 className='w-3.5 h-3.5' />

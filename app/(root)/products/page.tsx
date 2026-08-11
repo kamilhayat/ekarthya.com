@@ -1,6 +1,8 @@
 import { getAllProducts } from '@/server/actions';
 import ProductShowcase from '@/components/features/storefront/ProductShowcase';
 import { Metadata } from 'next';
+import { Sparkles, Layers } from 'lucide-react';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Collection | Ekarthya Handmade & DIY Crafts',
@@ -16,7 +18,56 @@ export default async function ProductsPage() {
   const products = result?.data || [];
 
   return (
-    <div className=''>
+    <div className='bg-stone-50/40 min-h-screen'>
+      <div className='relative bg-linear-to-b from-primary-50/60 via-stone-50/40 to-white border-b border-primary-100/70 overflow-hidden'>
+        <div className='absolute inset-0 pointer-events-none opacity-[0.04]'
+          style={{
+            backgroundImage: `radial-gradient(circle at 1px 1px, #d4a0b0 1px, transparent 0)`,
+            backgroundSize: '28px 28px',
+          }}
+        />
+        <div className='max-container padding-container-sm relative z-10 space-y-4'>
+          <div className='flex items-center gap-2 text-xs font-semibold text-gray-500'>
+            <Link href='/' className='hover:text-primary-600 transition-colors'>
+              Home
+            </Link>
+            <span>/</span>
+            <span className='text-primary-600 font-bold'>All Products</span>
+          </div>
+          <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-5 bg-white/80 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-primary-100 shadow-xl'>
+            <div className='space-y-3 max-w-xl text-left'>
+              <div className='inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary-50 text-primary-600 border border-primary-100 text-[10px] font-extrabold uppercase tracking-widest shadow-2xs'>
+                <Sparkles className='w-3.5 h-3.5 text-secondary-500' />
+                Ekarthya Collection
+              </div>
+
+              <h1 className='font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight leading-tight'>
+                All Products
+              </h1>
+
+              <p className='text-xs sm:text-sm text-gray-500 font-medium leading-relaxed'>
+                Discover handpicked fresh blooms, preserved floral cloches, and handmade DIY craft kits — crafted with love.
+              </p>
+
+              <span className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200/80 text-xs font-mono font-bold text-gray-700'>
+                <Layers className='w-3.5 h-3.5 text-primary-500' />
+                {products.length} {products.length === 1 ? 'Product' : 'Products'}
+              </span>
+            </div>
+
+            <div className='hidden sm:flex flex-col gap-2 shrink-0'>
+              {['Handcrafted', 'Premium Quality', 'Fast Delivery', 'Easy Returns'].map((tag) => (
+                <span
+                  key={tag}
+                  className='px-4 py-1.5 rounded-full bg-primary-50 border border-primary-100 text-primary-600 text-[10px] font-extrabold uppercase tracking-widest text-center'
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
       <ProductShowcase products={products} />
     </div>
   );

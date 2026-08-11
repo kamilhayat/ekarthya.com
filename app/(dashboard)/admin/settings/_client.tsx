@@ -97,11 +97,11 @@ export default function AdminSettingsClient() {
           <div className='bg-white rounded-2xl border border-gray-200/80 shadow-2xs p-6 space-y-4'>
             <div className='flex items-center justify-between pb-3 border-b border-gray-100'>
               <div className='flex items-center gap-3'>
-                <div className='w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center font-bold text-[#D9777F] shrink-0 shadow-2xs'>
-                  <Store className='w-4.5 h-4.5 text-[#D9777F]' />
+                <div className='w-9 h-9 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center font-bold text-secondary-400 shrink-0 shadow-2xs'>
+                  <Store className='w-4.5 h-4.5 text-secondary-400' />
                 </div>
                 <div>
-                  <h3 className='font-serif text-base font-bold text-[#0F382C]'>
+                  <h3 className='font-serif text-base font-bold text-primary-700'>
                     Store Profile & Contact
                   </h3>
                   <p className='text-gray-400 text-[11px] font-medium'>
@@ -166,7 +166,7 @@ export default function AdminSettingsClient() {
                 <Truck className='w-4.5 h-4.5 text-emerald-700' />
               </div>
               <div>
-                <h3 className='font-serif text-base font-bold text-[#0F382C]'>
+                <h3 className='font-serif text-base font-bold text-primary-700'>
                   Shipping Rules
                 </h3>
                 <p className='text-gray-400 text-[11px] font-medium'>
@@ -197,11 +197,11 @@ export default function AdminSettingsClient() {
           {/* Card 3: Header Announcement */}
           <div className='bg-white rounded-2xl border border-gray-200/80 shadow-2xs p-6 space-y-4'>
             <div className='flex items-center gap-3 pb-3 border-b border-gray-100'>
-              <div className='w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center font-bold text-[#D9777F] shrink-0 shadow-2xs'>
-                <Megaphone className='w-4.5 h-4.5 text-[#D9777F]' />
+              <div className='w-9 h-9 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center font-bold text-secondary-400 shrink-0 shadow-2xs'>
+                <Megaphone className='w-4.5 h-4.5 text-secondary-400' />
               </div>
               <div>
-                <h3 className='font-serif text-base font-bold text-[#0F382C]'>
+                <h3 className='font-serif text-base font-bold text-primary-700'>
                   Header Announcement
                 </h3>
                 <p className='text-gray-400 text-[11px] font-medium'>
@@ -233,7 +233,7 @@ export default function AdminSettingsClient() {
                 <AlertTriangle className='w-4.5 h-4.5 text-rose-600' />
               </div>
               <div>
-                <h3 className='font-serif text-base font-bold text-[#0F382C]'>
+                <h3 className='font-serif text-base font-bold text-primary-700'>
                   Store Maintenance
                 </h3>
                 <p className='text-gray-400 text-[11px] font-medium'>
@@ -268,7 +268,7 @@ export default function AdminSettingsClient() {
           <SubmitButton
             isLoading={isPending}
             text='Save All Settings'
-            className='w-auto px-6 py-2.5 rounded-xl text-xs font-bold bg-[#0F382C] text-[#FAF7F2] hover:bg-[#144738] shadow-xs mt-0'
+            className='w-auto px-6 py-2.5 rounded-xl text-xs font-bold bg-primary-500 text-white hover:bg-primary-600 shadow-xs mt-0'
           />
         </div>
       </form>

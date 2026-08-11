@@ -10,7 +10,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className='min-h-screen flex bg-[#FAF7F2]'>
+    <div className='min-h-screen flex bg-stone-50'>
       <Sidebar />
       <div className='flex-1 flex flex-col justify-between min-w-0 min-h-screen transition-all duration-300'>
         <DashboardNavbar />

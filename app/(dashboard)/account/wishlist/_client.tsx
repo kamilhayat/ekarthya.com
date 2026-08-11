@@ -116,7 +116,7 @@ export default function WishlistClient() {
                 </p>
                 {row.isFeatured && (
                   <span className='px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold flex items-center gap-0.5 shrink-0'>
-                    <Sparkles className='w-3 h-3 text-[#D4AF37]' /> Featured
+                    <Sparkles className='w-3 h-3 text-secondary-300' /> Featured
                   </span>
                 )}
               </div>
@@ -176,7 +176,7 @@ export default function WishlistClient() {
               disabled={row.stock <= 0}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${isAdded
                   ? 'bg-emerald-500 text-white'
-                  : 'bg-[#0F382C] text-white hover:bg-[#1E5041]'
+                  : 'bg-primary-600 text-white hover:bg-primary-600'
                 }`}
             >
               {isAdded ? (
@@ -191,8 +191,8 @@ export default function WishlistClient() {
             </button>
 
             <Link
-              href={`/products/${row._id}`}
-              className='p-2 rounded-xl text-gray-500 hover:text-[#0F382C] hover:bg-gray-100 transition-colors'
+              href={`/products/${row.slug}`}
+              className='p-2 rounded-xl text-gray-500 hover:text-primary-700 hover:bg-gray-100 transition-colors'
               title='View Product'
             >
               <ExternalLink className='w-4 h-4' />

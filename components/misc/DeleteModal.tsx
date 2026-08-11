@@ -45,13 +45,13 @@ export default function DeleteModal({
             </button>
 
             {/* Glowing Icon Badge */}
-            <div className='w-14 h-14 rounded-2xl bg-rose-50 border border-rose-100 text-[#D9777F] flex items-center justify-center mx-auto shadow-xs ring-4 ring-rose-50/60 shrink-0'>
-              <AlertTriangle className='w-7 h-7 text-[#D9777F]' />
+            <div className='w-14 h-14 rounded-2xl bg-secondary-50 border border-secondary-100 flex items-center justify-center mx-auto shadow-xs ring-4 ring-secondary-50/60 shrink-0'>
+              <AlertTriangle className='w-7 h-7 text-secondary-400' />
             </div>
 
             {/* Content */}
             <div className='space-y-1.5 min-w-0'>
-              <h3 className='font-serif text-xl font-bold text-[#0F382C]'>
+              <h3 className='font-serif text-xl font-bold text-primary-300'>
                 {title}
               </h3>
               <p className='text-xs text-gray-500 font-medium leading-relaxed px-1'>
@@ -60,7 +60,7 @@ export default function DeleteModal({
                 ) : itemName ? (
                   <>
                     Are you sure you want to delete{' '}
-                    <span className='font-bold text-[#0F382C] bg-pink-50 px-2 py-0.5 rounded-md border border-pink-100/80 inline-block my-0.5'>
+                    <span className='font-bold text-primary-300 bg-secondary-50 px-2 py-0.5 rounded-md border border-secondary-100/80 inline-block my-0.5'>
                       "{itemName}"
                     </span>
                     ? This action cannot be undone.
@@ -85,7 +85,7 @@ export default function DeleteModal({
                 type='button'
                 disabled={isLoading}
                 onClick={onConfirm}
-                className='flex-1 py-2.5 px-4 rounded-xl bg-[#FFF0F2] text-[#D9777F] border border-pink-200 hover:bg-[#D9777F] hover:text-white text-xs font-bold transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-2xs'
+                className='flex-1 py-2.5 px-4 rounded-xl bg-secondary-50 text-secondary-400 border border-secondary-200 hover:bg-secondary-400 hover:text-white text-xs font-bold transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-2xs'
               >
                 {isLoading && (
                   <Loader2 className='w-4 h-4 animate-spin text-current' />
