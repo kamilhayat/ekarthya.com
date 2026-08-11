@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Flower2, Home, Info, ShoppingBag, Heart } from 'lucide-react';
+import { Flower2, Home, Info, PhoneCall, Layers, ShoppingBag, Heart } from 'lucide-react';
 import { NAV_LINKS } from '@/constants';
 import SearchBar from '@/components/misc/SearchBar';
 import UserMenu from '@/components/layout/UserMenu';
@@ -22,6 +22,8 @@ export default function Navbar() {
   const getIcon = (iconName?: string) => {
     if (iconName === 'Home') return Home;
     if (iconName === 'Info') return Info;
+    if (iconName === 'Layers') return Layers;
+    if (iconName === 'PhoneCall') return PhoneCall;
     return Flower2;
   };
 

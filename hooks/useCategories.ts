@@ -17,6 +17,7 @@ export interface CategoryRecord {
   name: string;
   slug: string;
   description?: string;
+  image?: string;
   productsCount?: number;
   isActive: boolean;
   createdAt?: string;

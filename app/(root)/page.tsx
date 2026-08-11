@@ -1,8 +1,8 @@
 import { getAllProducts } from '@/server/actions';
 import Image from 'next/image';
 import HeroSection from '@/components/features/storefront/HeroSection';
+import CategoryShowcase from '@/components/features/storefront/CategoryShowcase';
 import ProductShowcase from '@/components/features/storefront/ProductShowcase';
-import HowItWorks from '@/components/features/storefront/HowItWorks';
 import StoreFeaturesRibbon from '@/components/features/storefront/StoreFeaturesRibbon';
 import CustomerReviews from '@/components/features/storefront/CustomerReviews';
 import InstagramGallery from '@/components/features/storefront/InstagramGallery';
@@ -41,6 +41,7 @@ export default async function StorefrontPage() {
   return (
     <>
       <HeroSection />
+      <CategoryShowcase />
       <ProductShowcase products={products} />
       <StoreFeaturesRibbon />
       <section className='w-full overflow-hidden'>
