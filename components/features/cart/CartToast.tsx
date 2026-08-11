@@ -52,7 +52,7 @@ export default function CartToast() {
 
           <Link
             href='/cart'
-            className='glass-modal p-3 rounded-2xl shadow-2xl border border-pink-200/90 flex items-center gap-3 hover:scale-105 transition-all duration-300 group cursor-pointer max-w-xs'
+            className='glass-modal p-3 rounded-2xl shadow-2xl border border-primary-100/90 flex items-center gap-3 hover:scale-105 transition-all duration-300 group cursor-pointer max-w-xs'
             aria-label='View Cart Page'
           >
             <div className='flex items-center gap-3'>
@@ -61,34 +61,34 @@ export default function CartToast() {
                   <img
                     src={displayItem.image}
                     alt={displayItem.name}
-                    className='w-12 h-12 rounded-xl object-cover border border-pink-200 shadow-sm'
+                    className='w-12 h-12 rounded-xl object-cover border border-primary-100 shadow-sm'
                   />
                 ) : (
-                  <div className='w-12 h-12 rounded-xl bg-[#0F382C] text-white flex items-center justify-center'>
+                  <div className='w-12 h-12 rounded-xl bg-primary-400 text-white flex items-center justify-center'>
                     <ShoppingBag className='w-5 h-5' />
                   </div>
                 )}
-                <span className='absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#D9777F] text-white text-[10px] font-bold flex items-center justify-center shadow-md border-2 border-white'>
+                <span className='absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-primary-400 text-white text-[10px] font-bold flex items-center justify-center shadow-md border-2 border-white'>
                   {totalItems}
                 </span>
               </div>
               <div className='text-left min-w-0 pr-1'>
                 <div className='flex items-center gap-1'>
-                  <span className='text-[10px] uppercase font-bold tracking-wider text-[#D9777F]'>
+                  <span className='text-[10px] uppercase font-bold tracking-wider text-primary-400'>
                     In Your Bag
                   </span>
-                  <Sparkles className='w-3 h-3 text-[#D4AF37]' />
+                  <Sparkles className='w-3 h-3 text-secondary-500' />
                 </div>
                 <p className='text-xs font-bold text-gray-900 truncate max-w-35 leading-snug'>
                   {displayItem?.name}
                 </p>
-                <p className='text-xs font-bold text-[#0F382C] mt-0.5'>
+                <p className='text-xs font-bold text-primary-400 mt-0.5'>
                   {formatCurrency(totalAmount)}
                 </p>
               </div>
 
               {/* Action Arrow Button */}
-              <div className='p-2 rounded-xl bg-[#0F382C] text-white group-hover:bg-[#D9777F] transition-colors shadow-sm shrink-0'>
+              <div className='p-2 rounded-xl bg-primary-400 text-white group-hover:bg-primary-500 transition-colors shadow-sm shrink-0'>
                 <ArrowRight className='w-4 h-4 group-hover:translate-x-0.5 transition-transform' />
               </div>
             </div>

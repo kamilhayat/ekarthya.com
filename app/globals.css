@@ -1,23 +1,37 @@
 @import 'tailwindcss';
 
+@theme {
+  /* Primary Palette: Deep Crimson Rose */
+  --color-primary-50: #f9ebec;
+  --color-primary-100: #f4d7da;
+  --color-primary-200: #e9afb4;
+  --color-primary-300: #dd888f;
+  --color-primary-400: #d26069;
+  --color-primary-500: #c73844;
+  --color-primary-600: #9f2d36;
+  --color-primary-700: #772229;
+  --color-primary-800: #50161b;
+  --color-primary-900: #280b0e;
+  --color-primary-950: #140607;
+
+  --color-secondary-50: #fdf9f3;
+  --color-secondary-100: #f9eedf;
+  --color-secondary-200: #f3dcbc;
+  --color-secondary-300: #eac593;
+  --color-secondary-400: #e0ab69;
+  --color-secondary-500: #d4af37;
+  --color-secondary-600: #b8860b;
+  --color-secondary-700: #8c6407;
+  --color-secondary-800: #5e4303;
+  --color-secondary-900: #302201;
+  --color-secondary-950: #181100;
+}
+
 :root {
   --background: #faf7f2;
   --foreground: #222222;
   --font-serif: var(--font-serif), 'Playfair Display', Georgia, serif;
   --font-sans: var(--font-sans), 'Inter', sans-serif;
-
-  /* Botanical Luxury Palette */
-  --rose-primary: #d9777f;
-  --rose-dark: #b85059;
-  --emerald-deep: #0f382c;
-  --emerald-light: #1e5041;
-  --sage-soft: #8a9a86;
-  --cream-warm: #faf7f2;
-  --gold-accent: #d4af37;
-  --blush-pink: #fff0f2;
-  --glass-bg: rgba(255, 255, 255, 0.75);
-  --glass-border: rgba(255, 255, 255, 0.5);
-  --shadow-luxury: 0 10px 30px -5px rgba(15, 56, 44, 0.08);
 }
 
 body {
@@ -28,7 +42,6 @@ body {
   min-height: 100vh;
 }
 
-/* Custom Typography Utilities */
 .font-serif {
   font-family: var(--font-serif);
 }
@@ -37,69 +50,22 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Luxury Gradient Text */
-.text-gradient-rose {
-  background: linear-gradient(135deg, #0f382c 0%, #d9777f 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-gradient-gold {
-  background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #ffd700 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Glassmorphism Styles */
 .glass-card {
   background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(244, 215, 218, 0.6);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-}
-
-.glass-nav {
-  background: rgba(250, 247, 242, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(217, 119, 127, 0.15);
 }
 
 .glass-modal {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 25px 50px -12px rgba(15, 56, 44, 0.25);
+  border: 1px solid rgba(244, 215, 218, 0.8);
+  box-shadow: 0 25px 50px -12px rgba(119, 34, 41, 0.25);
 }
 
-/* Luxury Button Utilities */
-.btn-primary {
-  background: linear-gradient(135deg, #d9777f 0%, #c25e66 100%);
-  color: white;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 15px rgba(217, 119, 127, 0.35);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(217, 119, 127, 0.45);
-}
-
-.btn-emerald {
-  background: linear-gradient(135deg, #0f382c 0%, #1e5041 100%);
-  color: white;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 15px rgba(15, 56, 44, 0.25);
-}
-
-.btn-emerald:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(15, 56, 44, 0.35);
-}
-
-/* Custom Sleek Scrollbar Utility Class */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
 }
@@ -109,15 +75,14 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(217, 119, 127, 0.4);
+  background-color: rgba(199, 56, 68, 0.4);
   border-radius: 20px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: #d9777f;
+  background-color: #c73844;
 }
 
-/* Default Global Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -125,9 +90,19 @@ body {
   background: #faf7f2;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d9777f80;
+  background: rgba(199, 56, 68, 0.4);
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d9777f;
+  background: #c73844;
+}
+
+@layer utilities {
+  .max-container {
+    @apply mx-auto max-w-[1420px];
+  }
+
+  .padding-container-sm {
+    @apply p-6 px-4 md:px-6 lg:p-10;
+  }
 }

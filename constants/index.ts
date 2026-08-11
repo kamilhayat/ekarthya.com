@@ -11,7 +11,7 @@ export const FOOTER_NAV_LINKS: NavLink[] = [
   { name: 'Home', href: '/' },
   { name: 'About Studio', href: '/about' },
   { name: 'Floral Collection', href: '/#catalog' },
-  { name: 'Order Tracking Portal', href: '/track' },
+  { name: 'Order Tracking Portal', href: '/sign-in' },
 ];
 
 export const FOOTER_CATEGORIES = [

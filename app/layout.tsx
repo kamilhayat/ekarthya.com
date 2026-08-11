@@ -20,9 +20,9 @@ const serifFont = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: 'Blossom & DIY Craft Co. | Aesthetic Flower Bouquets & Handmade Kits',
+  title: 'Ekarthya | Handmade & DIY Crafts | Aesthetic Flower Bouquets',
   description:
-    'Order fresh botanical flower bouquets, preserved floral art, and handmade DIY kits with real-time order tracking.',
+    'Discover Ekarthya: Premium handcrafted floral bouquets, preserved botanical art, and artisanal handmade DIY craft kits.',
 };
 
 export default function RootLayout({

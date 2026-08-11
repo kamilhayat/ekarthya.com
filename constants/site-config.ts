@@ -1,17 +1,18 @@
 export const SITE_CONFIG = {
-  siteName: 'Blossom & DIY Craft Co.',
-  projectName: 'Blossom & DIY E-Commerce',
-  domainUrl: 'https://blossomdiy.com',
+  siteName: 'Ekarthya',
+  projectName: 'Ekarthya E-Commerce',
+  domainUrl: 'https://ekarthya.com',
   description:
     'Aesthetic Flower Bouquets, Preserved Floral Cloches & Handmade DIY Craft Kits',
   contact: {
-    address: 'Botanical Studio, Connaught Place, New Delhi - 110001',
-    phone: '+91 98765 43210',
-    email: 'hello@blossomdiy.com',
+    address: '',
+    phone: '+91 870 015 3815',
+    email: 'ekarthya8@gmail.com',
   },
   socialLinks: {
-    instagram: 'https://instagram.com/blossomdiycrafts',
-    facebook: 'https://facebook.com/blossomdiycrafts',
-    pinterest: 'https://pinterest.com/blossomdiycrafts',
+    instagram: 'https://www.instagram.com/ekarthya_',
+    facebook: 'https://www.facebook.com/people/ekarthya/61593270023940/',
+    pinterest:
+      'https://in.pinterest.com/ekarthya/?invite_code=7ce94c4f9b6e41c0917c7b949d3149a7&sender=1137792430767644054',
   },
 };

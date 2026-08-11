@@ -31,10 +31,11 @@ export default function UserMenu() {
     return (
       <Link
         href='/sign-in'
-        className='flex items-center gap-2 px-4 py-2 rounded-full bg-[#0F382C] text-white text-xs font-bold hover:bg-[#1E5041] transition-all shadow-md cursor-pointer'
+        className='relative inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-linear-to-r from-secondary-500 via-secondary-400 to-secondary-500 text-white font-bold text-xs tracking-wide shadow-md hover:shadow-lg hover:shadow-secondary-500/25 transition-all duration-300 group cursor-pointer overflow-hidden border border-secondary-300/40 hover:scale-[1.03] active:scale-[0.98]'
       >
-        <User className='w-3.5 h-3.5 text-[#D4AF37]' />
-        <span>Sign In</span>
+        <span className='absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
+        <User className='w-3.5 h-3.5 text-white transition-transform group-hover:scale-110' />
+        <span className='relative z-10'>Sign In</span>
       </Link>
     );
   }
@@ -48,21 +49,21 @@ export default function UserMenu() {
       <button
         type='button'
         onClick={() => setDropdownOpen((prev) => !prev)}
-        className='flex items-center gap-2 p-1.5 pr-3 rounded-full bg-white/90 border border-pink-200 text-[#0F382C] hover:bg-pink-50 transition-all cursor-pointer shadow-sm'
+        className='flex items-center gap-2 p-1.5 pr-3 rounded-full bg-white/90 border border-primary-100 text-gray-900 hover:bg-primary-50 transition-all cursor-pointer shadow-2xs'
       >
-        <div className='w-8 h-8 rounded-full bg-[#0F382C] text-[#D4AF37] font-bold text-xs flex items-center justify-center shadow-sm'>
+        <div className='w-8 h-8 rounded-full bg-primary-500 text-white font-bold text-xs flex items-center justify-center shadow-xs'>
           {userInitial}
         </div>
-        <span className='text-xs font-bold text-[#0F382C] hidden lg:inline-block max-w-25 truncate'>
+        <span className='text-xs font-bold text-gray-900 hidden lg:inline-block max-w-25 truncate'>
           {session.user?.name || 'Account'}
         </span>
         <ChevronDown className='w-3.5 h-3.5 text-gray-400' />
       </button>
 
       {dropdownOpen && (
-        <div className='absolute right-0 top-full mt-2 w-60 bg-white rounded-2xl border border-pink-100 shadow-2xl z-50 p-2 space-y-1'>
-          <div className='p-3 rounded-xl bg-pink-50/60 border border-pink-100 space-y-0.5'>
-            <p className='text-xs font-bold text-[#0F382C] truncate'>
+        <div className='absolute right-0 top-full mt-2 w-60 bg-white rounded-2xl border border-primary-100 shadow-2xl z-50 p-2 space-y-1'>
+          <div className='p-3 rounded-xl bg-primary-50 border border-primary-100 space-y-0.5'>
+            <p className='text-xs font-bold text-primary-400 truncate'>
               {session.user?.name}
             </p>
             <p className='text-[11px] text-gray-500 truncate font-medium'>
@@ -73,18 +74,18 @@ export default function UserMenu() {
           <Link
             href='/account/my-orders'
             onClick={() => setDropdownOpen(false)}
-            className='flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-[#0F382C] transition-colors'
+            className='flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-primary-400 transition-colors'
           >
-            <Package className='w-4 h-4 text-[#D9777F]' />
+            <Package className='w-4 h-4 text-primary-400' />
             <span>My Orders</span>
           </Link>
 
           <Link
             href='/account/addresses'
             onClick={() => setDropdownOpen(false)}
-            className='flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-[#0F382C] transition-colors'
+            className='flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-primary-400 transition-colors'
           >
-            <MapPin className='w-4 h-4 text-[#D9777F]' />
+            <MapPin className='w-4 h-4 text-primary-400' />
             <span>Saved Addresses</span>
           </Link>
 
@@ -92,9 +93,9 @@ export default function UserMenu() {
             <Link
               href='/admin'
               onClick={() => setDropdownOpen(false)}
-              className='flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#D4AF37] hover:bg-amber-50 transition-colors'
+              className='flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-secondary-500 hover:bg-secondary-50 transition-colors'
             >
-              <Shield className='w-4 h-4 text-[#D4AF37]' />
+              <Shield className='w-4 h-4 text-secondary-500' />
               <span>Admin Dashboard</span>
             </Link>
           )}

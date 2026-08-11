@@ -1,12 +1,37 @@
 import { getAllProducts } from '@/server/actions';
-import StorefrontClient from './_client';
+import Image from 'next/image';
 import HeroSection from '@/components/features/storefront/HeroSection';
+import ProductShowcase from '@/components/features/storefront/ProductShowcase';
+import HowItWorks from '@/components/features/storefront/HowItWorks';
+import StoreFeaturesRibbon from '@/components/features/storefront/StoreFeaturesRibbon';
+import CustomerReviews from '@/components/features/storefront/CustomerReviews';
+import InstagramGallery from '@/components/features/storefront/InstagramGallery';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Bloomify | Handcrafted Floral Boutique',
+  title: 'Ekarthya | Handmade & DIY Crafts | Aesthetic Flower Bouquets',
   description:
-    'Discover handcrafted bouquets, preserved floral arrangements, and artisanal DIY craft kits delivered to your doorstep.',
+    'Discover Ekarthya: Premium handcrafted floral bouquets, preserved botanical art, and artisanal handmade DIY craft kits.',
+  alternates: {
+    canonical: 'https://ekarthya.com',
+  },
+  openGraph: {
+    title: 'Ekarthya | Handmade & DIY Crafts',
+    description:
+      'Discover Ekarthya: Premium handcrafted floral bouquets, preserved botanical art, and artisanal handmade DIY craft kits.',
+    url: 'https://ekarthya.com',
+    siteName: 'Ekarthya',
+    images: [
+      {
+        url: '/banner.png',
+        width: 1200,
+        height: 630,
+        alt: 'Ekarthya Handmade & DIY Crafts Banner',
+      },
+    ],
+    locale: 'en_IN',
+    type: 'website',
+  },
 };
 
 export default async function StorefrontPage() {
@@ -14,9 +39,22 @@ export default async function StorefrontPage() {
   const products = result?.data || [];
 
   return (
-    <div className='space-y-16'>
+    <>
       <HeroSection />
-      <StorefrontClient products={products} />
-    </div>
+      <ProductShowcase products={products} />
+      <StoreFeaturesRibbon />
+      <section className='w-full overflow-hidden'>
+        <Image
+          src='/banner-01.png'
+          alt='Ekarthya - Made With Love, Just For You'
+          width={1920}
+          height={300}
+          className='object-contain'
+          priority
+        />
+      </section>
+      <InstagramGallery />
+      <CustomerReviews />
+    </>
   );
 }
