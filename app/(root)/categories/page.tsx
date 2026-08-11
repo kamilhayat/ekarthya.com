@@ -23,7 +23,6 @@ export default async function CategoriesPage() {
   return (
     <div className=''>
       <CategoryShowcase />
-      <ProductShowcase products={products} />
     </div>
   );
 }

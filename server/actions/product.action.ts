@@ -68,7 +68,16 @@ export async function getAllProducts(
     ]);
 
     if (filters?.category && filters.category !== 'all') {
-      query.category = filters.category;
+      if (filters.category.match(/^[0-9a-fA-F]{24}$/)) {
+        query.category = filters.category;
+      } else {
+        const catObj = await Category.findOne({ slug: filters.category });
+        if (catObj) {
+          query.category = catObj._id;
+        } else {
+          query.category = filters.category;
+        }
+      }
     }
 
     if (filters?.stockStatus && filters.stockStatus !== 'all') {

@@ -73,9 +73,9 @@ export default function R2Uploader({
       for (let i = 0; i < fileArray.length; i++) {
         const file = fileArray[i];
         const arrayBuffer = await file.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
+        const base64String = Buffer.from(arrayBuffer).toString('base64');
 
-        const res = await uploadToR2(buffer, file.name, file.type, folder);
+        const res = await uploadToR2(base64String, file.name, file.type, folder);
 
         if (res.success && res.url && res.key) {
           newResults.push({ key: res.key, url: res.url });

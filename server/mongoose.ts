@@ -1,37 +1,6 @@
 import mongoose from 'mongoose';
 import dns from 'dns';
 
-// Fix Node.js DNS SRV lookup ENOTFOUND for MongoDB Atlas
-try {
-  dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
-} catch (e) {
-  console.warn('Could not set custom DNS servers:', e);
-}
-
-// Monkey-patch dns.lookup for fallback if system DNS fails
-const originalLookup = dns.lookup;
-(dns as any).lookup = (hostname: string, options: any, callback: any) => {
-  if (typeof options === 'function') {
-    callback = options;
-    options = {};
-  }
-  return originalLookup(hostname, options, (err: any, address: any, family: any) => {
-    if (err && (err.code === 'ENOTFOUND' || err.code === 'EREFUSED')) {
-      // Retry resolution via Google Resolver
-      const resolver = new dns.Resolver();
-      resolver.setServers(['8.8.8.8', '8.8.4.4']);
-      resolver.resolve4(hostname, (resErr, addresses) => {
-        if (!resErr && addresses && addresses.length > 0) {
-          return callback(null, addresses[0], 4);
-        }
-        return callback(err, address, family);
-      });
-      return;
-    }
-    return callback(err, address, family);
-  });
-};
-
 const MONGODB_URI = process.env.MONGODB_URI;
 
 interface MongooseCache {

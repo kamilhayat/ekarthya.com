@@ -86,7 +86,7 @@ export default function Footer() {
                 categories.map((cat) => (
                   <li key={cat._id}>
                     <Link
-                      href={`/categories/${cat._id}`}
+                      href={`/categories/${cat.slug || cat._id}`}
                       className='hover:text-[#D9777F] transition-colors flex items-center gap-1.5 group'
                     >
                       <ArrowRight className='w-3 h-3 text-[#D9777F] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all' />

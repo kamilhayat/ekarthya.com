@@ -150,11 +150,10 @@ function ProductCardItem({ rec }: { rec: ProductRecord }) {
             type='button'
             onClick={handleAddToCart}
             disabled={rec.stock <= 0}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-300 cursor-pointer shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed ${
-              added
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-300 cursor-pointer shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed ${added
                 ? 'bg-emerald-500 text-white shadow-emerald-200'
                 : 'bg-primary-50 text-primary-500 hover:bg-primary-500 hover:text-white border border-primary-100 hover:border-primary-500 hover:scale-[1.02] active:scale-[0.98]'
-            }`}
+              }`}
             title='Add to Cart'
           >
             {added ? (
@@ -176,96 +175,39 @@ function ProductCardItem({ rec }: { rec: ProductRecord }) {
 }
 
 export default function ProductShowcase({ products }: ProductShowcaseProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const { data: categoriesData } = useCategories();
-
-  const categories = categoriesData?.data || [];
-
-  const filteredProducts =
-    selectedCategory === 'all'
-      ? products
-      : products.filter((p) => {
-        if (typeof p.category === 'object' && p.category !== null) {
-          return (p.category as any)._id === selectedCategory || (p.category as any).name === selectedCategory;
-        }
-        return p.category === selectedCategory;
-      });
-
   return (
     <div className=''>
       <section
         id='catalog'
         className='max-container padding-container-sm'
       >
-        <div className='flex flex-col items-center justify-center text-center gap-6 border-b border-primary-100/80 pb-8 max-w-3xl mx-auto'>
-          <div className='space-y-3 flex flex-col items-center justify-center'>
-            <span className='px-3.5 py-1 rounded-full bg-primary-50 text-primary-500 text-[10px] font-extrabold uppercase tracking-widest border border-primary-100 inline-flex items-center gap-1.5 shadow-2xs'>
-              <Sparkles className='w-3.5 h-3.5 text-secondary-500' /> Ekarthya Exclusive Collection
-            </span>
-            <h2 className='font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight'>
-              Artisanal Blooms & <span className='text-primary-500 italic'>DIY Kits</span>
-            </h2>
-            <p className='text-xs sm:text-sm text-gray-500 font-medium leading-relaxed max-w-xl mx-auto'>
-              Discover handpicked fresh blooms, preserved floral cloches, and handmade DIY craft kits.
-            </p>
-          </div>
-
-          <div className='flex items-center justify-center gap-2 flex-wrap pt-2 w-full'>
-            <button
-              type='button'
-              onClick={() => setSelectedCategory('all')}
-              className={`px-4.5 py-2 rounded-2xl text-xs font-bold transition-all duration-300 cursor-pointer flex items-center gap-2 shadow-2xs ${selectedCategory === 'all'
-                ? 'bg-primary-500 text-white shadow-md shadow-primary-500/20'
-                : 'bg-white text-gray-600 hover:text-primary-500 border border-gray-200 hover:border-primary-200'
-                }`}
-            >
-              <Layers className='w-3.5 h-3.5' />
-              <span>All Products</span>
-              <span className='px-1.5 py-0.5 rounded-full text-[10px] bg-white/20 text-current font-extrabold'>
-                {products.length}
-              </span>
-            </button>
-
-            {categories.map((cat) => {
-              const isSelected = selectedCategory === cat._id || selectedCategory === cat.name;
-
-              return (
-                <button
-                  key={cat._id}
-                  type='button'
-                  onClick={() => setSelectedCategory(cat._id)}
-                  className={`px-4.5 py-2 rounded-2xl text-xs font-bold transition-all duration-300 cursor-pointer flex items-center gap-2 shadow-2xs ${isSelected
-                    ? 'bg-primary-500 text-white shadow-md shadow-primary-500/20'
-                    : 'bg-white text-gray-600 hover:text-primary-500 border border-gray-200 hover:border-primary-200'
-                    }`}
-                >
-                  <Flower2 className='w-3.5 h-3.5' />
-                  <span>{cat.name}</span>
-                </button>
-              );
-            })}
-          </div>
+        {/* Section Header */}
+        <div className='flex flex-col items-center justify-center text-center gap-3 max-w-3xl mx-auto'>
+          <span className='px-3.5 py-1 rounded-full bg-primary-50 text-primary-500 text-[10px] font-extrabold uppercase tracking-widest border border-primary-100 inline-flex items-center gap-1.5 shadow-2xs'>
+            <Sparkles className='w-3.5 h-3.5 text-secondary-500' /> Ekarthya Exclusive Collection
+          </span>
+          <h2 className='font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight'>
+            Artisanal Blooms & <span className='text-primary-500 italic'>DIY Kits</span>
+          </h2>
+          <p className='text-xs sm:text-sm text-gray-500 font-medium leading-relaxed max-w-xl mx-auto'>
+            Discover handpicked fresh blooms, preserved floral cloches, and handmade DIY craft kits.
+          </p>
         </div>
-        {filteredProducts.length === 0 ? (
+
+        {/* 4-Column Products Grid */}
+        {products.length === 0 ? (
           <div className='text-center py-16 bg-white rounded-3xl border border-primary-100 p-8 space-y-3 shadow-sm max-w-md mx-auto'>
             <div className='w-12 h-12 rounded-2xl bg-primary-50 border border-primary-100 text-primary-400 flex items-center justify-center mx-auto shadow-2xs'>
               <Flower2 className='w-6 h-6 animate-pulse' />
             </div>
             <h3 className='font-serif text-xl font-bold text-gray-900'>No Products Found</h3>
             <p className='text-xs text-gray-500 font-medium'>
-              No items available in this category currently. Check back soon!
+              No products available currently. Check back soon for new arrivals!
             </p>
-            <button
-              type='button'
-              onClick={() => setSelectedCategory('all')}
-              className='mt-2 px-4 py-2 rounded-xl bg-primary-50 text-primary-500 font-bold text-xs hover:bg-primary-500 hover:text-white transition-all cursor-pointer inline-block'
-            >
-              View All Products
-            </button>
           </div>
         ) : (
           <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 pt-2'>
-            {filteredProducts.map((rec) => (
+            {products.map((rec) => (
               <ProductCardItem key={rec._id} rec={rec} />
             ))}
           </div>

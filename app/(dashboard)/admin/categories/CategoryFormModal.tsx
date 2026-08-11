@@ -145,7 +145,11 @@ export default function CategoryFormModal({
               <span>Category Cover Image</span>
             </label>
             <R2Uploader
-              folder='categories'
+              folder={`categories/${(watch('slug') || watch('name') || 'general')
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')}`}
               multiple={false}
               maxFiles={1}
               value={categoryImageUrl ? [categoryImageUrl] : []}

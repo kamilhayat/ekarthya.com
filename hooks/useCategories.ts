@@ -53,7 +53,7 @@ export function useCreateCategory() {
     },
     onSuccess: (newCategory) => {
       toast.success(`Category "${newCategory.name}" created successfully`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.categories() });
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to create category');
@@ -76,7 +76,7 @@ export function useUpdateCategory() {
     },
     onSuccess: (updatedCategory) => {
       toast.success(`Category "${updatedCategory.name}" updated successfully`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.categories() });
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to update category');
@@ -93,7 +93,7 @@ export function useDeleteCategory() {
     },
     onSuccess: (deletedCategory) => {
       toast.success(`Category "${deletedCategory.name}" deleted successfully`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.categories() });
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to delete category');

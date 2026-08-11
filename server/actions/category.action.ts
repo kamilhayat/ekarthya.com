@@ -94,16 +94,42 @@ export async function getAllCategories(
   }
 }
 
-export async function getCategoryById(id: string) {
+export async function getCategoryById(idOrSlug: string) {
   try {
     await connectToDatabase();
-    const category = await Category.findById(id);
-    if (!category) {
-      throw new AppError('Category not found', StatusCodes.NOT_FOUND);
+    if (!idOrSlug) return null;
+
+    let category = null;
+    if (idOrSlug.match(/^[0-9a-fA-F]{24}$/)) {
+      category = await Category.findById(idOrSlug);
     }
+    if (!category) {
+      category = await Category.findOne({
+        $or: [{ slug: idOrSlug }, { _id: idOrSlug.match(/^[0-9a-fA-F]{24}$/) ? idOrSlug : null }].filter(Boolean),
+      });
+    }
+
+    if (!category) return null;
     return toPlainObject(category);
   } catch (error) {
-    handleServerError(error, 'Failed to fetch category details');
+    console.error('getCategoryById Error:', error);
+    return null;
+  }
+}
+
+export async function getCategoryBySlug(slug: string) {
+  try {
+    await connectToDatabase();
+    if (!slug) return null;
+
+    const category = await Category.findOne({
+      $or: [{ slug }, { _id: slug.match(/^[0-9a-fA-F]{24}$/) ? slug : null }].filter(Boolean),
+    });
+    if (!category) return null;
+    return toPlainObject(category);
+  } catch (error) {
+    console.error('getCategoryBySlug Error:', error);
+    return null;
   }
 }
 

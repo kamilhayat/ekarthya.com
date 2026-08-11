@@ -87,9 +87,17 @@ export default function AdminCategoriesClient() {
       accessorKey: 'name',
       render: (row) => (
         <div className='flex items-center gap-3 min-w-44'>
-          <div className='w-9 h-9 rounded-lg bg-pink-50 border border-pink-100 flex items-center justify-center font-bold text-[#D9777F] shrink-0 shadow-2xs'>
-            <FolderTree className='w-4 h-4 text-[#D9777F]' />
-          </div>
+          {row.image ? (
+            <img
+              src={row.image}
+              alt={row.name}
+              className='w-10 h-10 rounded-xl object-cover border border-pink-200 shrink-0 shadow-2xs'
+            />
+          ) : (
+            <div className='w-10 h-10 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center font-bold text-[#D9777F] shrink-0 shadow-2xs'>
+              <FolderTree className='w-5 h-5 text-[#D9777F]' />
+            </div>
+          )}
           <div className='min-w-0 space-y-0.5'>
             <p className='font-bold text-[#0F382C] text-xs truncate'>{row.name}</p>
             <span className='font-mono text-[10px] text-gray-400 block'>
@@ -125,10 +133,10 @@ export default function AdminCategoriesClient() {
       render: (row) => {
         const dateStr = row.createdAt
           ? new Date(row.createdAt).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            })
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          })
           : 'N/A';
         return (
           <span className='text-gray-500 font-medium flex items-center gap-1.5 text-xs'>
@@ -147,11 +155,10 @@ export default function AdminCategoriesClient() {
           type='button'
           onClick={() => toggleCategoryStatus(row)}
           title='Click to toggle status'
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-            row.isActive
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${row.isActive
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100'
               : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200'
-          }`}
+            }`}
         >
           {row.isActive ? (
             <>
