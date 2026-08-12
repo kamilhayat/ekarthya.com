@@ -6,3 +6,4 @@ export * from './coupon.schema';
 export * from './settings.schema';
 export * from './login.schema';
 export * from './signup.schema';
+export * from './contact.schema';

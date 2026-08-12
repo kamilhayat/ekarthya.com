@@ -133,7 +133,7 @@ export default function ProductDetailClient({
               />
               {uiProduct.isBestseller && (
                 <span className='absolute top-4 left-4 px-3 py-1.5 rounded-full bg-[#0F382C] text-white text-xs font-bold flex items-center gap-1.5 shadow-md'>
-                  <Flame className='w-3.5 h-3.5 text-[#D4AF37]' /> Bestseller
+                  <Flame className='w-3.5 h-3.5 text-secondary-300' /> Bestseller
                 </span>
               )}
               {discountPct > 0 && (
@@ -240,7 +240,7 @@ export default function ProductDetailClient({
                       }`}
                     >
                       <span>{ribbon}</span>
-                      {isSelected && <Check className='w-3.5 h-3.5 text-[#D4AF37]' />}
+                      {isSelected && <Check className='w-3.5 h-3.5 text-secondary-300' />}
                     </button>
                   );
                 })}
@@ -270,7 +270,7 @@ export default function ProductDetailClient({
             >
               {addedToCart ? (
                 <>
-                  <Check className='w-5 h-5 text-[#D4AF37]' />
+                  <Check className='w-5 h-5 text-secondary-300' />
                   Added to Bag!
                 </>
               ) : (

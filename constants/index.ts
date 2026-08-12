@@ -3,17 +3,17 @@ export * from './site-config';
 
 export const NAV_LINKS: NavLink[] = [
   { name: 'Home', href: '/', iconName: 'Home' },
-  { name: 'About Us', href: '/about', iconName: 'Info' },
+  { name: 'About Us', href: '/about-us', iconName: 'Info' },
   { name: 'Collection', href: '/products', iconName: 'Flower2' },
-  { name: 'Contact Us', href: '/contact', iconName: 'PhoneCall' },
+  { name: 'Contact Us', href: '/contact-us', iconName: 'PhoneCall' },
 ];
 
 export const FOOTER_NAV_LINKS: NavLink[] = [
   { name: 'Home', href: '/' },
-  { name: 'About Us', href: '/about' },
+  { name: 'About Us', href: '/about-us' },
   { name: 'Categories', href: '/categories' },
   { name: 'Floral Collection', href: '/products' },
-  { name: 'Contact Us', href: '/contact' },
+  { name: 'Contact Us', href: '/contact-us' },
   { name: 'Order Tracking Portal', href: '/sign-in' },
 ];
 

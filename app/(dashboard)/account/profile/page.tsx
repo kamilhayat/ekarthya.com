@@ -59,7 +59,7 @@ export default function ProfilePage() {
 
       {/* ── Hero Banner ───────────────────────────────────────────── */}
       <div className='relative overflow-hidden rounded-3xl bg-linear-to-br from-primary-700 via-primary-600 to-primary-700 p-6 sm:p-8 text-white shadow-lg'>
-        <div className='absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none' />
+        <div className='absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] bg-size-[20px_20px] pointer-events-none' />
         <div className='absolute -right-10 -bottom-10 w-56 h-56 rounded-full bg-white/5 blur-2xl pointer-events-none' />
 
         <div className='relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6'>
