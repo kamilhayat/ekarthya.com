@@ -99,7 +99,7 @@ body {
 
 @layer utilities {
   .max-container {
-    @apply mx-auto max-w-[1420px];
+    @apply mx-auto max-w-355;
   }
 
   .padding-container-sm {

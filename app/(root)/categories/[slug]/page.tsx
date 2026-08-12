@@ -64,7 +64,7 @@ export default async function SingleCategoryPage({ params }: SingleCategoryPageP
               Categories
             </Link>
             <span>/</span>
-            <span className='text-primary-600 font-bold truncate max-w-[180px] sm:max-w-none'>
+            <span className='text-primary-600 font-bold truncate max-w-45 sm:max-w-none'>
               {category.name}
             </span>
           </div>

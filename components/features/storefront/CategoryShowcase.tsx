@@ -44,7 +44,7 @@ export default function CategoryShowcase() {
             <Link
               key={cat._id}
               href={`/categories/${cat.slug || cat._id}`}
-              className='group flex flex-col items-center text-center space-y-2.5 cursor-pointer max-w-[110px] sm:max-w-[125px]'
+              className='group flex flex-col items-center text-center space-y-2.5 cursor-pointer max-w-27.5 sm:max-w-31.25'
             >
               <div className='relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 border-2 border-primary-100 group-hover:border-primary-500 transition-all duration-300 shadow-2xs group-hover:shadow-md bg-white shrink-0 group-hover:scale-105'>
                 <div className='w-full h-full rounded-full overflow-hidden relative bg-gray-50'>
