@@ -150,3 +150,43 @@ export async function updateUserRole(userId: string, newRole: UserRole) {
     handleServerError(error, 'Failed to update user role');
   }
 }
+
+export async function changeUserPassword(
+  email: string,
+  currentPassword: string,
+  newPassword: string,
+) {
+  try {
+    await connectToDatabase();
+
+    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+    if (!user) {
+      throw new AppError('User not found', StatusCodes.NOT_FOUND);
+    }
+
+    if (!user.password) {
+      throw new AppError(
+        'Password change is not available for OAuth accounts',
+        StatusCodes.BAD_REQUEST,
+      );
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      throw new AppError('Current password is incorrect', StatusCodes.UNAUTHORIZED);
+    }
+
+    if (newPassword.length < 8) {
+      throw new AppError('New password must be at least 8 characters', StatusCodes.BAD_REQUEST);
+    }
+
+    const salt = await bcrypt.genSalt(12);
+    const hashed = await bcrypt.hash(newPassword, salt);
+
+    await User.findByIdAndUpdate(user._id, { password: hashed });
+
+    return { success: true, message: 'Password updated successfully' };
+  } catch (error) {
+    handleServerError(error, 'Failed to change password');
+  }
+}
