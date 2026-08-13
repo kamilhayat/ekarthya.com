@@ -14,6 +14,10 @@ import {
   Flame,
   Heart,
   AlertCircle,
+  AlignLeft,
+  MessageSquareText,
+  ClipboardList,
+  type LucideIcon,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useProduct } from '@/hooks/useProducts';
@@ -36,7 +40,8 @@ import { formatDistanceToNow } from 'date-fns';
 interface TabType {
   id: string;
   label: string;
-  icon: React.ReactNode;
+  icon: LucideIcon;
+  badge?: number;
 }
 
 export default function ProductDetailClient({
@@ -173,9 +178,14 @@ export default function ProductDetailClient({
   };
 
   const tabs: TabType[] = [
-    { id: 'description', label: 'Description', icon: null },
-    { id: 'reviews', label: 'Reviews', icon: null },
-    { id: 'specifications', label: 'Specifications', icon: null },
+    { id: 'description', label: 'Description', icon: AlignLeft },
+    {
+      id: 'reviews',
+      label: 'Reviews',
+      icon: MessageSquareText,
+      badge: reviewStats.reviewsCount,
+    },
+    { id: 'specifications', label: 'Specifications', icon: ClipboardList },
   ];
 
   return (
@@ -451,26 +461,71 @@ export default function ProductDetailClient({
         </div>
 
         {/* Product Tabs Section */}
-        <div className='bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden mb-12'>
+        <div className='bg-white rounded-3xl border border-gray-100/80 shadow-sm overflow-hidden mb-12'>
           {/* Tab Navigation */}
-          <div className='flex border-b border-gray-100 overflow-x-auto'>
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 min-w-max px-6 py-4 text-sm font-semibold transition-all border-b-2 ${
-                  activeTab === tab.id
-                    ? 'text-primary-600 border-b-primary-600'
-                    : 'text-gray-600 border-b-transparent hover:text-gray-900'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className='px-4 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-gray-100/70 bg-linear-to-b from-stone-50/50 to-white'>
+            <p className='text-[11px] font-bold uppercase tracking-[0.14em] text-primary-500 mb-3 px-1'>
+              Product Information
+            </p>
+            <div
+              role='tablist'
+              className='flex gap-1 p-1.5 bg-stone-100/90 rounded-2xl overflow-x-auto'
+            >
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+
+                return (
+                  <button
+                    key={tab.id}
+                    type='button'
+                    role='tab'
+                    aria-selected={isActive}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`relative flex-1 min-w-[7.5rem] flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                      isActive
+                        ? 'text-primary-700'
+                        : 'text-gray-500 hover:text-gray-800'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId='product-tab-indicator'
+                        className='absolute inset-0 bg-white rounded-xl shadow-sm border border-primary-100/70'
+                        transition={{
+                          type: 'spring',
+                          stiffness: 380,
+                          damping: 32,
+                        }}
+                      />
+                    )}
+                    <span className='relative z-10 flex items-center gap-1.5 sm:gap-2'>
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          isActive ? 'text-primary-600' : 'text-gray-400'
+                        }`}
+                      />
+                      <span>{tab.label}</span>
+                      {tab.badge !== undefined && tab.badge > 0 && (
+                        <span
+                          className={`text-[10px] font-bold min-w-[1.25rem] px-1.5 py-0.5 rounded-full leading-none ${
+                            isActive
+                              ? 'bg-primary-100 text-primary-700'
+                              : 'bg-gray-200/80 text-gray-600'
+                          }`}
+                        >
+                          {tab.badge}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Tab Content */}
-          <div className='p-8 md:p-10'>
+          <div className='p-6 sm:p-8 md:p-10'>
             <AnimatePresence mode='wait'>
               {activeTab === 'description' && (
                 <motion.div
