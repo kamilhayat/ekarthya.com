@@ -50,7 +50,15 @@ export interface ReviewableProduct {
   reviewsCount: number;
 }
 
-export function useProductReviews(productId: string) {
+export interface ReviewEligibility {
+  canReview: boolean;
+  hasReviewed: boolean;
+}
+
+export function useProductReviews(
+  productId: string,
+  initial?: { reviews: ReviewRecord[]; stats: ReviewStats },
+) {
   return useQuery({
     queryKey: QUERY_KEYS.productReviews(productId),
     queryFn: async () => {
@@ -61,10 +69,14 @@ export function useProductReviews(productId: string) {
       };
     },
     enabled: Boolean(productId),
+    initialData: initial,
   });
 }
 
-export function useUserReviewForProduct(productId: string) {
+export function useUserReviewForProduct(
+  productId: string,
+  initial?: ReviewRecord | null,
+) {
   return useQuery({
     queryKey: QUERY_KEYS.userReviewForProduct(productId),
     queryFn: async () => {
@@ -72,10 +84,14 @@ export function useUserReviewForProduct(productId: string) {
       return (res?.data ?? null) as ReviewRecord | null;
     },
     enabled: Boolean(productId),
+    initialData: initial,
   });
 }
 
-export function useCanReviewProduct(productId: string) {
+export function useCanReviewProduct(
+  productId: string,
+  initial?: ReviewEligibility,
+) {
   return useQuery({
     queryKey: QUERY_KEYS.canReviewProduct(productId),
     queryFn: async () => {
@@ -86,6 +102,7 @@ export function useCanReviewProduct(productId: string) {
       };
     },
     enabled: Boolean(productId),
+    initialData: initial,
   });
 }
 

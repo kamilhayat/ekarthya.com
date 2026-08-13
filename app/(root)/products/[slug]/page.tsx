@@ -1,11 +1,34 @@
-import ProductDetailClient from '@/components/features/productsinglepage/ProductDetails';
+import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
+import ProductDetailClient from '@/components/features/productsinglepage/ProductDetails';
+import { getProductById } from '@/server/actions';
+import {
+  getProductReviews,
+  getUserReviewForProduct,
+  canUserReviewProduct,
+} from '@/server/actions/review.action';
+import { ProductRecord } from '@/hooks/useProducts';
 
-export const metadata: Metadata = {
-  title: 'Product Details | Ekarthya Handmade & DIY Crafts',
-  description:
-    'Explore product details, personalize your bouquet, and add to cart.',
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  try {
+    const { slug } = await params;
+    const product = await getProductById(slug);
+    return {
+      title: `${product.title} | Ekarthya Handmade & DIY Crafts`,
+      description:
+        product.description ||
+        `Shop ${product.title} at Ekarthya — handcrafted with care.`,
+    };
+  } catch {
+    return {
+      title: 'Product Not Found | Ekarthya',
+    };
+  }
+}
 
 export default async function ProductDetailPage({
   params,
@@ -13,5 +36,39 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return <ProductDetailClient productSlug={slug} />;
+
+  let product: ProductRecord;
+  try {
+    product = (await getProductById(slug)) as unknown as ProductRecord;
+  } catch {
+    notFound();
+  }
+
+  if (!product?._id) {
+    notFound();
+  }
+
+  const [reviewsRes, userReviewRes, eligibilityRes] = await Promise.all([
+    getProductReviews(product._id),
+    getUserReviewForProduct(product._id),
+    canUserReviewProduct(product._id),
+  ]);
+
+  return (
+    <ProductDetailClient
+      product={product}
+      initialReviews={{
+        reviews: reviewsRes?.data ?? [],
+        stats: reviewsRes?.stats ?? {
+          avgRating: product.avgRating ?? 0,
+          reviewsCount: product.reviewsCount ?? 0,
+        },
+      }}
+      initialUserReview={userReviewRes?.data ?? null}
+      initialReviewEligibility={{
+        canReview: eligibilityRes?.canReview ?? false,
+        hasReviewed: eligibilityRes?.hasReviewed ?? false,
+      }}
+    />
+  );
 }

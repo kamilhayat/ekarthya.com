@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   ShoppingBag,
@@ -10,7 +9,6 @@ import {
   Check,
   Gift,
   Loader2,
-  Package,
   Flame,
   Heart,
   AlertCircle,
@@ -20,7 +18,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useProduct } from '@/hooks/useProducts';
+import { ProductRecord } from '@/hooks/useProducts';
 import { useCartStore } from '@/store/cartStore';
 import { formatCurrency } from '@/lib/utils';
 import { Product } from '@/types';
@@ -34,6 +32,9 @@ import {
   useProductReviews,
   useUserReviewForProduct,
   useCanReviewProduct,
+  ReviewRecord,
+  ReviewStats,
+  ReviewEligibility,
 } from '@/hooks/useReviews';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -44,99 +45,84 @@ interface TabType {
   badge?: number;
 }
 
+interface ProductDetailsClientProps {
+  product: ProductRecord;
+  initialReviews: {
+    reviews: ReviewRecord[];
+    stats: ReviewStats;
+  };
+  initialUserReview: ReviewRecord | null;
+  initialReviewEligibility: ReviewEligibility;
+}
+
 export default function ProductDetailClient({
-  productSlug,
-}: {
-  productSlug: string;
-}) {
-  const router = useRouter();
-  const { data: rec, isLoading } = useProduct(productSlug);
+  product,
+  initialReviews,
+  initialUserReview,
+  initialReviewEligibility,
+}: ProductDetailsClientProps) {
   const addToCart = useCartStore((state) => state.addToCart);
   const { data: session } = useSession();
   const { data: wishlistItems = [] } = useWishlist();
   const toggleWishlistMutation = useToggleWishlist();
-  const productDbId = rec?._id ?? '';
-  const { data: reviewsData, isLoading: reviewsLoading } =
-    useProductReviews(productDbId);
-  const { data: userReview } = useUserReviewForProduct(productDbId);
-  const { data: reviewEligibility } = useCanReviewProduct(productDbId);
 
-  const reviews = reviewsData?.reviews ?? [];
+  const { data: reviewsData, isFetching: reviewsFetching } = useProductReviews(
+    product._id,
+    initialReviews,
+  );
+  const { data: userReview } = useUserReviewForProduct(
+    product._id,
+    initialUserReview,
+  );
+  const { data: reviewEligibility } = useCanReviewProduct(
+    product._id,
+    initialReviewEligibility,
+  );
+
+  const reviews = reviewsData?.reviews ?? initialReviews.reviews;
   const displayedReviews = userReview
     ? reviews.filter((review) => review.id !== userReview.id)
     : reviews;
-  const reviewStats = reviewsData?.stats ?? {
-    avgRating: rec?.avgRating ?? 0,
-    reviewsCount: rec?.reviewsCount ?? 0,
-  };
+  const reviewStats = reviewsData?.stats ?? initialReviews.stats;
 
   const [giftNote, setGiftNote] = useState('');
   const [selectedImage, setSelectedImage] = useState(0);
   const [addedToCart, setAddedToCart] = useState(false);
   const [activeTab, setActiveTab] = useState('description');
-  const [isLiked, setIsLiked] = useState(false);
   const [quantity, setQuantity] = useState(1);
 
-  if (isLoading) {
-    return (
-      <div className='min-h-screen flex items-center justify-center bg-stone-50/40'>
-        <div className='text-center space-y-3'>
-          <Loader2 className='w-8 h-8 text-primary-600 animate-spin mx-auto' />
-          <p className='text-xs font-semibold text-gray-500'>
-            Loading product details...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!rec) {
-    return (
-      <div className='min-h-screen flex items-center justify-center text-center space-y-4 px-4 bg-stone-50/40'>
-        <div className='space-y-3'>
-          <Package className='w-12 h-12 text-gray-300 mx-auto' />
-          <h2 className='font-serif text-2xl font-bold text-gray-800'>
-            Product Not Found
-          </h2>
-          <p className='text-sm text-gray-500'>
-            This product may have been removed or is unavailable.
-          </p>
-          <Link
-            href='/products'
-            className='inline-block px-6 py-3 rounded-full bg-primary-600 text-white text-sm font-semibold mt-2 hover:bg-primary-700 transition-colors'
-          >
-            Back to Products
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const isLiked = wishlistItems.some((item) => {
+    const id = (item as { _id: unknown })._id;
+    return id != null && String(id) === product._id;
+  });
 
   const catName =
-    typeof rec.category === 'object' ? rec.category?.name : 'Botanical';
+    typeof product.category === 'object' ? product.category?.name : 'Botanical';
   const images =
-    rec.images && rec.images.length > 0
-      ? rec.images
+    product.images && product.images.length > 0
+      ? product.images
       : [
           'https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=800&q=80',
         ];
 
   const uiProduct: Product = {
-    id: rec._id,
-    name: rec.title,
+    id: product._id,
+    name: product.title,
     category: catName,
-    price: rec.price,
+    price: product.price,
     originalPrice:
-      rec.mrpPrice && rec.mrpPrice > rec.price ? rec.mrpPrice : undefined,
-    rating: rec.avgRating ?? 0,
-    reviewsCount: rec.reviewsCount ?? 0,
-    isBestseller: rec.isBestSeller || rec.isFeatured,
+      product.mrpPrice && product.mrpPrice > product.price
+        ? product.mrpPrice
+        : undefined,
+    rating: product.avgRating ?? 0,
+    reviewsCount: product.reviewsCount ?? 0,
+    isBestseller: product.isBestSeller || product.isFeatured,
     image: images[0],
     description:
-      rec.description ||
+      product.description ||
       'Handcrafted luxury floral arrangement & botanical gift.',
     includesCard: true,
-    stock: rec.stock,
+    stock: product.stock,
     ribbonOptions: [],
   };
 
@@ -157,7 +143,7 @@ export default function ProductDetailClient({
   };
 
   const increaseQuantity = () => {
-    if (quantity < rec.stock) {
+    if (quantity < product.stock) {
       setQuantity(quantity + 1);
     }
   };
@@ -173,8 +159,7 @@ export default function ProductDetailClient({
       window.location.href = '/sign-in';
       return;
     }
-    toggleWishlistMutation.mutate(rec._id);
-    setIsLiked(!isLiked);
+    toggleWishlistMutation.mutate(product._id);
   };
 
   const tabs: TabType[] = [
@@ -209,7 +194,7 @@ export default function ProductDetailClient({
             </Link>
             <span>/</span>
             <span className='text-primary-600 font-semibold line-clamp-1'>
-              {rec.title}
+              {product.title}
             </span>
           </div>
         </div>
@@ -230,7 +215,7 @@ export default function ProductDetailClient({
             >
               <img
                 src={images[selectedImage]}
-                alt={rec.title}
+                alt={product.title}
                 className='w-full h-full object-cover'
               />
 
@@ -304,7 +289,7 @@ export default function ProductDetailClient({
               </div>
 
               <h1 className='font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight'>
-                {rec.title}
+                {product.title}
               </h1>
 
               <div className='flex flex-wrap items-center gap-4 text-sm'>
@@ -323,12 +308,12 @@ export default function ProductDetailClient({
                 <span className='text-gray-300'>•</span>
                 <span
                   className={`font-semibold flex items-center gap-1 ${
-                    rec.stock > 0 ? 'text-emerald-600' : 'text-red-600'
+                    product.stock > 0 ? 'text-emerald-600' : 'text-red-600'
                   }`}
                 >
-                  {rec.stock > 0 ? (
+                  {product.stock > 0 ? (
                     <>
-                      <Check className='w-4 h-4' /> {rec.stock} in stock
+                      <Check className='w-4 h-4' /> {product.stock} in stock
                     </>
                   ) : (
                     <>
@@ -376,25 +361,25 @@ export default function ProductDetailClient({
                   value={quantity}
                   onChange={(e) => {
                     const val = parseInt(e.target.value) || 1;
-                    if (val >= 1 && val <= rec.stock) {
+                    if (val >= 1 && val <= product.stock) {
                       setQuantity(val);
                     }
                   }}
                   min='1'
-                  max={rec.stock}
+                  max={product.stock}
                   className='w-16 h-10 text-center rounded-lg border-2 border-gray-200 text-sm font-bold text-gray-800 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-400/30'
                 />
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={increaseQuantity}
-                  disabled={quantity >= rec.stock}
+                  disabled={quantity >= product.stock}
                   className='w-10 h-10 rounded-lg border-2 border-gray-200 flex items-center justify-center font-bold text-lg text-gray-700 hover:border-primary-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-white'
                 >
                   +
                 </motion.button>
                 <span className='text-xs text-gray-500 font-medium ml-2'>
-                  {rec.stock - quantity} remaining
+                  {product.stock - quantity} remaining
                 </span>
               </div>
             </div>
@@ -405,7 +390,7 @@ export default function ProductDetailClient({
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={handleAddToCart}
-                disabled={rec.stock <= 0 || addedToCart}
+                disabled={product.stock <= 0 || addedToCart}
                 className='flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-2.5 text-sm shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-primary-400 to-primary-500 text-white hover:from-primary-500 hover:to-primary-600'
               >
                 {addedToCart ? (
@@ -434,8 +419,8 @@ export default function ProductDetailClient({
               </motion.button>
 
               <ShareButton
-                title={rec.title}
-                text={`Check out ${rec.title} on Ekarthya — ${formatCurrency(uiProduct.price)}`}
+                title={product.title}
+                text={`Check out ${product.title} on Ekarthya — ${formatCurrency(uiProduct.price)}`}
               />
             </div>
 
@@ -602,7 +587,7 @@ export default function ProductDetailClient({
                   </div>
 
                   {session && reviewEligibility?.canReview && !userReview && (
-                    <ReviewForm productId={rec._id} />
+                    <ReviewForm productId={product._id} />
                   )}
 
                   {session && !reviewEligibility?.canReview && !userReview && (
@@ -627,14 +612,14 @@ export default function ProductDetailClient({
 
                   {userReview && (
                     <ReviewForm
-                      productId={rec._id}
+                      productId={product._id}
                       existingReview={userReview}
                       compact
                     />
                   )}
 
                   <div className='space-y-4 mt-6'>
-                    {reviewsLoading ? (
+                    {reviewsFetching ? (
                       <div className='flex items-center justify-center py-8'>
                         <Loader2 className='w-5 h-5 animate-spin text-primary-600' />
                       </div>
@@ -699,11 +684,11 @@ export default function ProductDetailClient({
                   <table className='w-full text-sm'>
                     <tbody className='space-y-3'>
                       {[
-                        { label: 'SKU', value: rec.sku },
+                        { label: 'SKU', value: product.sku },
                         { label: 'Category', value: catName },
                         {
                           label: 'Stock Available',
-                          value: `${rec.stock} units`,
+                          value: `${product.stock} units`,
                         },
                         { label: 'Size', value: 'Standard (12 inches)' },
                         { label: 'Type', value: 'Fresh Floral Arrangement' },
@@ -742,9 +727,9 @@ export default function ProductDetailClient({
 
         {/* Related Products Section */}
         <RelatedProducts
-          currentProductId={rec._id}
+          currentProductId={product._id}
           category={
-            typeof rec.category === 'object' ? rec.category?.slug : rec.category
+            typeof product.category === 'object' ? product.category?.slug : product.category
           }
         />
       </div>
