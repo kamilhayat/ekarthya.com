@@ -2,9 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { useCartStore } from '@/store/cartStore';
 import { useAddresses } from '@/hooks/useAddresses';
 import { useStoreSettings } from '@/hooks/useSettings';
+import { useCreateOrder } from '@/hooks/useOrders';
 import { formatCurrency } from '@/lib/utils';
 import { CheckoutFormData } from '@/server/schemas';
 import {
@@ -13,13 +16,18 @@ import {
   Plus,
   Minus,
   ArrowLeft,
-  Sparkles,
-  CheckCircle2,
   Truck,
   MapPin,
   Home,
   Briefcase,
   ChevronRight,
+  Sparkles,
+  ArrowRight,
+  Flower2,
+  Gift,
+  Palette,
+  CheckCircle2,
+  Loader2,
 } from 'lucide-react';
 import AddressModal from '@/components/features/cart/AddressModal';
 import CheckoutForm from '@/components/forms/CheckoutForm';
@@ -27,23 +35,53 @@ import CouponForm from '@/components/forms/CouponForm';
 import confetti from 'canvas-confetti';
 
 export default function CartView() {
-  const { cart, removeFromCart, updateQuantity, clearCart, fetchUserCart } = useCartStore();
+  const router = useRouter();
+  const { data: session } = useSession();
+  const { cart, removeFromCart, updateQuantity, clearCart, fetchUserCart } =
+    useCartStore();
   const { data: addresses = [] } = useAddresses();
   const { data: storeSettings } = useStoreSettings();
-  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const createOrderMutation = useCreateOrder();
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     fetchUserCart();
   }, [fetchUserCart]);
 
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
-  const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
+  const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(
+    null,
+  );
+  const [redirectCountdown, setRedirectCountdown] = useState(3);
+
+  useEffect(() => {
+    if (!placedOrderNumber) return;
+
+    setRedirectCountdown(3);
+
+    const countdownInterval = setInterval(() => {
+      setRedirectCountdown((prev) => (prev > 1 ? prev - 1 : prev));
+    }, 1000);
+
+    const redirectTimer = setTimeout(() => {
+      router.push('/account/my-orders');
+    }, 3000);
+
+    return () => {
+      clearInterval(countdownInterval);
+      clearTimeout(redirectTimer);
+    };
+  }, [placedOrderNumber, router]);
 
   // Discount State from Promo Coupon Code
-  const [appliedDiscountPercent, setAppliedDiscountPercent] = useState<number>(0);
+  const [appliedDiscountPercent, setAppliedDiscountPercent] =
+    useState<number>(0);
   const [appliedCouponCode, setAppliedCouponCode] = useState<string>('');
 
-  const selectedAddr = addresses.find((a: any) => a.id === selectedAddressId) || addresses[0];
+  const selectedAddr =
+    addresses.find((a: any) => a.id === selectedAddressId) || addresses[0];
 
   // Dynamic Shipping Fee Calculation based on Store Settings in DB
   const rawSubtotal = cart.reduce(
@@ -54,30 +92,74 @@ export default function CartView() {
 
   const freeShippingThreshold = storeSettings?.freeShippingMinAmount ?? 999;
   const standardShippingFee = storeSettings?.standardShippingFee ?? 99;
-  const isFreeShipping = rawSubtotal >= freeShippingThreshold || rawSubtotal === 0;
+  const isFreeShipping =
+    rawSubtotal >= freeShippingThreshold || rawSubtotal === 0;
   const shippingFee = isFreeShipping ? 0 : standardShippingFee;
 
-  const discountAmount = Math.round((rawSubtotal * appliedDiscountPercent) / 100);
+  const discountAmount = Math.round(
+    (rawSubtotal * appliedDiscountPercent) / 100,
+  );
   const totalAmount = Math.max(0, rawSubtotal - discountAmount + shippingFee);
 
-  const handleCheckoutSubmit = (data: CheckoutFormData) => {
+  const handleCheckoutSubmit = async (data: CheckoutFormData) => {
+    if (!session) {
+      window.location.href = '/sign-in';
+      return;
+    }
+
     if (!selectedAddr) {
       setIsAddressModalOpen(true);
       return;
     }
 
-    clearCart();
+    if (data.paymentMethod === 'online') {
+      return;
+    }
 
     try {
-      confetti({
-        particleCount: 120,
-        spread: 80,
-        origin: { y: 0.6 },
-        colors: ['#D9777F', '#0F382C', '#D4AF37', '#FFF0F2'],
+      const result = await createOrderMutation.mutateAsync({
+        items: cart.map((item) => ({
+          productId: item.id,
+          name: item.name,
+          price: item.price,
+          image: item.image || '',
+          ribbon: item.ribbon,
+          giftNote: item.giftNote || '',
+          quantity: item.quantity,
+        })),
+        shippingAddress: {
+          label: selectedAddr.label,
+          name: selectedAddr.name,
+          phone: selectedAddr.phone,
+          email: selectedAddr.email || '',
+          address: selectedAddr.address,
+          pincode: selectedAddr.pincode || '',
+          state: selectedAddr.state || '',
+        },
+        subtotal: rawSubtotal,
+        discountAmount,
+        discountCode: appliedCouponCode,
+        shippingFee,
+        totalAmount,
+        deliveryDate: data.deliveryDate || '',
+        paymentMethod: 'cod',
       });
-    } catch {}
 
-    setCreatedOrderId(`ORD-${Date.now().toString().slice(-6)}`);
+      clearCart();
+
+      try {
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ['#D9777F', '#0F382C', '#D4AF37', '#FFF0F2'],
+        });
+      } catch {}
+
+      setPlacedOrderNumber(result?.data?.orderNumber || 'Confirmed');
+    } catch {
+      // Error toast handled by mutation
+    }
   };
 
   const IconLabel =
@@ -112,48 +194,135 @@ export default function CartView() {
         )}
       </div>
 
-      {createdOrderId ? (
-        /* Success Screen */
-        <div className='max-w-md mx-auto text-center p-8 sm:p-10 rounded-3xl bg-white border border-pink-100 shadow-xl space-y-6 animate-in zoom-in-95 duration-300'>
-          <div className='w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto ring-8 ring-emerald-50/50'>
-            <CheckCircle2 className='w-8 h-8' />
+      {placedOrderNumber ? (
+        <div className='relative overflow-hidden rounded-[2rem] border border-emerald-100 bg-linear-to-br from-emerald-50/80 via-white to-[#FFF8F9] shadow-sm'>
+          <div className='pointer-events-none absolute -top-16 -right-10 h-56 w-56 rounded-full bg-emerald-200/30 blur-3xl' />
+          <div className='pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-primary-200/20 blur-3xl' />
+
+          <div className='relative px-6 py-14 sm:px-10 sm:py-16 text-center max-w-lg mx-auto space-y-6 animate-in zoom-in-95 duration-300'>
+            <div className='w-20 h-20 rounded-[1.75rem] bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto ring-8 ring-emerald-50 shadow-lg'>
+              <CheckCircle2 className='w-10 h-10' />
+            </div>
+
+            <div className='space-y-2'>
+              <span className='inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-700'>
+                Order placed
+              </span>
+              <h2 className='font-serif text-3xl font-bold text-[#0F382C]'>
+                Thank you for your order!
+              </h2>
+              <p className='text-sm font-bold text-primary-600 uppercase tracking-wider'>
+                Order #{placedOrderNumber}
+              </p>
+              <p className='text-sm text-gray-600 leading-relaxed pt-1'>
+                Your handcrafted arrangement will be prepared with care. Cash on
+                delivery — pay when it arrives.
+              </p>
+            </div>
+
+            <div className='rounded-2xl border border-gray-100 bg-white/80 px-4 py-3 text-sm text-gray-600 flex items-center justify-center gap-2'>
+              <Loader2 className='w-4 h-4 animate-spin text-primary-500' />
+              <span>
+                Redirecting to My Orders in{' '}
+                <span className='font-bold text-primary-600'>
+                  {redirectCountdown}s
+                </span>
+              </span>
+            </div>
+
+            <Link
+              href='/account/my-orders'
+              className='inline-flex items-center justify-center gap-2 rounded-2xl bg-primary-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary-500/25 transition-all hover:bg-primary-600'
+            >
+              View My Orders Now
+              <ArrowRight className='h-4 w-4 text-secondary-300' />
+            </Link>
           </div>
-          <div className='space-y-2'>
-            <h2 className='font-serif text-2xl font-bold text-[#0F382C]'>
-              Order Confirmed!
-            </h2>
-            <p className='text-xs font-bold text-[#D9777F] uppercase tracking-wider'>
-              Order Reference #{createdOrderId}
-            </p>
-            <p className='text-xs text-gray-600 leading-relaxed pt-1'>
-              Thank you for shopping with Blossom & DIY. Your handcrafted arrangement will be prepared with extreme care.
-            </p>
-          </div>
-          <Link
-            href='/'
-            className='w-full py-3.5 rounded-2xl bg-[#0F382C] text-white font-bold text-xs uppercase tracking-wider hover:bg-[#1E5041] transition-all block shadow-md'
-          >
-            Back to Home
-          </Link>
         </div>
       ) : cart.length === 0 ? (
-        /* Empty State */
-        <div className='text-center py-16 space-y-4 max-w-md mx-auto'>
-          <div className='w-20 h-20 rounded-full bg-pink-50 text-[#D9777F] flex items-center justify-center mx-auto shadow-inner'>
-            <ShoppingBag className='w-10 h-10' />
+        <div className='relative overflow-hidden rounded-[2rem] border border-pink-100/80 bg-linear-to-br from-[#FFF8F9] via-white to-[#F4FAF7] shadow-sm'>
+          <div className='pointer-events-none absolute -top-16 -right-10 h-56 w-56 rounded-full bg-[#D9777F]/10 blur-3xl' />
+          <div className='pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-[#0F382C]/8 blur-3xl' />
+
+          <div className='relative px-6 py-14 sm:px-10 sm:py-16'>
+            <div className='mx-auto flex max-w-2xl flex-col items-center text-center'>
+              <span className='mb-5 inline-flex items-center gap-1.5 rounded-full border border-pink-200/80 bg-white/80 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#D9777F] shadow-xs backdrop-blur-sm'>
+                <Sparkles className='h-3.5 w-3.5' />
+                Your bag is waiting
+              </span>
+
+              <div className='relative mb-6'>
+                <div className='absolute inset-0 scale-110 rounded-full bg-[#D9777F]/15 blur-2xl' />
+                <div className='relative flex h-24 w-24 items-center justify-center rounded-[1.75rem] border border-pink-100 bg-white shadow-lg shadow-pink-100/60'>
+                  <ShoppingBag
+                    className='h-11 w-11 text-[#D9777F]'
+                    strokeWidth={1.6}
+                  />
+                </div>
+              </div>
+
+              <h2 className='font-serif text-3xl sm:text-4xl font-bold text-[#0F382C]'>
+                Nothing in your bag yet
+              </h2>
+              <p className='mt-3 max-w-lg text-sm sm:text-base leading-relaxed text-gray-600'>
+                Start with fresh bouquets, preserved floral cloches, or handmade
+                DIY kits. Every piece is crafted to make your next celebration
+                feel special.
+              </p>
+
+              <div className='mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto'>
+                <Link
+                  href='/products'
+                  className='inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-primary-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary-500/25 transition-all hover:bg-primary-600 hover:scale-[1.02] active:scale-[0.98]'
+                >
+                  Explore Botanical Collection
+                  <ArrowRight className='h-4 w-4 text-secondary-300' />
+                </Link>
+                <Link
+                  href='/'
+                  className='inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border-2 border-pink-100 bg-white px-7 py-3.5 text-sm font-bold text-[#0F382C] transition-all hover:border-pink-200 hover:bg-pink-50/40'
+                >
+                  Back to Home
+                </Link>
+              </div>
+
+              <div className='mt-10 grid w-full max-w-xl grid-cols-1 sm:grid-cols-3 gap-3'>
+                {[
+                  {
+                    href: '/products',
+                    icon: Flower2,
+                    label: 'Fresh Bouquets',
+                    tone: 'bg-rose-50 text-rose-600 border-rose-100',
+                  },
+                  {
+                    href: '/products',
+                    icon: Gift,
+                    label: 'Gift Arrangements',
+                    tone: 'bg-amber-50 text-amber-700 border-amber-100',
+                  },
+                  {
+                    href: '/products',
+                    icon: Palette,
+                    label: 'DIY Craft Kits',
+                    tone: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                  },
+                ].map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={`group flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${item.tone}`}
+                  >
+                    <div className='rounded-xl bg-white/80 p-2 shadow-xs'>
+                      <item.icon className='h-4 w-4' />
+                    </div>
+                    <span className='text-xs font-bold leading-tight'>
+                      {item.label}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
-          <h2 className='font-serif text-2xl font-bold text-gray-800'>
-            Your bag is empty
-          </h2>
-          <p className='text-sm text-gray-500 max-w-xs mx-auto'>
-            Discover our fresh flower bouquets, preserved floral cloches, and handmade DIY craft kits.
-          </p>
-          <Link
-            href='/'
-            className='inline-flex items-center gap-2 px-8 py-4 rounded-full btn-primary text-sm font-bold shadow-md mt-2'
-          >
-            Explore Botanical Collection
-          </Link>
         </div>
       ) : (
         /* Grid Layout: Items (Left) vs Summary & Delivery Form (Right) */
@@ -183,12 +352,20 @@ export default function CartView() {
                   </div>
                   <div className='text-sm space-y-1 min-w-0 flex-1'>
                     <div className='flex items-center gap-2'>
-                      <span className='font-bold text-[#0F382C] text-base'>{selectedAddr.label}</span>
+                      <span className='font-bold text-[#0F382C] text-base'>
+                        {selectedAddr.label}
+                      </span>
                       <span className='text-gray-400'>•</span>
-                      <span className='font-semibold text-gray-900 truncate'>{selectedAddr.name}</span>
+                      <span className='font-semibold text-gray-900 truncate'>
+                        {selectedAddr.name}
+                      </span>
                     </div>
-                    <p className='text-gray-700 leading-relaxed text-xs sm:text-sm line-clamp-1'>{selectedAddr.address}</p>
-                    <p className='text-gray-500 text-xs font-medium'>Phone: {selectedAddr.phone}</p>
+                    <p className='text-gray-700 leading-relaxed text-xs sm:text-sm line-clamp-1'>
+                      {selectedAddr.address}
+                    </p>
+                    <p className='text-gray-500 text-xs font-medium'>
+                      Phone: {selectedAddr.phone}
+                    </p>
                   </div>
                 </div>
               ) : (
@@ -338,6 +515,7 @@ export default function CartView() {
               <CheckoutForm
                 totalAmount={totalAmount}
                 onSubmit={handleCheckoutSubmit}
+                isLoading={createOrderMutation.isPending}
               />
             </div>
           </div>

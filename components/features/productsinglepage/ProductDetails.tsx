@@ -13,7 +13,6 @@ import {
   Package,
   Flame,
   Heart,
-  Share2,
   ThumbsUp,
   AlertCircle,
 } from 'lucide-react';
@@ -24,8 +23,8 @@ import { formatCurrency } from '@/lib/utils';
 import { Product } from '@/types';
 import { useSession } from 'next-auth/react';
 import { useWishlist, useToggleWishlist } from '@/hooks/useWishlist';
+import ShareButton from './ShareButton';
 import RelatedProducts from './RelatedProducts';
-
 
 // Mock Reviews Data
 const MOCK_REVIEWS = [
@@ -35,7 +34,8 @@ const MOCK_REVIEWS = [
     city: 'Mumbai',
     rating: 5,
     date: '2 weeks ago',
-    comment: 'Absolutely stunning bouquet! The flowers were fresh and beautifully arranged. Exceeded my expectations!',
+    comment:
+      'Absolutely stunning bouquet! The flowers were fresh and beautifully arranged. Exceeded my expectations!',
     verified: true,
   },
   {
@@ -44,7 +44,8 @@ const MOCK_REVIEWS = [
     city: 'Delhi',
     rating: 5,
     date: '3 weeks ago',
-    comment: 'Perfect for my wife\'s birthday. The gift wrapping was elegant and the personalized message card was a nice touch.',
+    comment:
+      "Perfect for my wife's birthday. The gift wrapping was elegant and the personalized message card was a nice touch.",
     verified: true,
   },
   {
@@ -53,7 +54,8 @@ const MOCK_REVIEWS = [
     city: 'Bangalore',
     rating: 4,
     date: '1 month ago',
-    comment: 'Great quality flowers. Delivery was on time. Only minor issue with one stem, but overall very satisfied.',
+    comment:
+      'Great quality flowers. Delivery was on time. Only minor issue with one stem, but overall very satisfied.',
     verified: true,
   },
 ];
@@ -88,7 +90,9 @@ export default function ProductDetailClient({
       <div className='min-h-screen flex items-center justify-center bg-stone-50/40'>
         <div className='text-center space-y-3'>
           <Loader2 className='w-8 h-8 text-primary-600 animate-spin mx-auto' />
-          <p className='text-xs font-semibold text-gray-500'>Loading product details...</p>
+          <p className='text-xs font-semibold text-gray-500'>
+            Loading product details...
+          </p>
         </div>
       </div>
     );
@@ -99,9 +103,16 @@ export default function ProductDetailClient({
       <div className='min-h-screen flex items-center justify-center text-center space-y-4 px-4 bg-stone-50/40'>
         <div className='space-y-3'>
           <Package className='w-12 h-12 text-gray-300 mx-auto' />
-          <h2 className='font-serif text-2xl font-bold text-gray-800'>Product Not Found</h2>
-          <p className='text-sm text-gray-500'>This product may have been removed or is unavailable.</p>
-          <Link href='/products' className='inline-block px-6 py-3 rounded-full bg-primary-600 text-white text-sm font-semibold mt-2 hover:bg-primary-700 transition-colors'>
+          <h2 className='font-serif text-2xl font-bold text-gray-800'>
+            Product Not Found
+          </h2>
+          <p className='text-sm text-gray-500'>
+            This product may have been removed or is unavailable.
+          </p>
+          <Link
+            href='/products'
+            className='inline-block px-6 py-3 rounded-full bg-primary-600 text-white text-sm font-semibold mt-2 hover:bg-primary-700 transition-colors'
+          >
             Back to Products
           </Link>
         </div>
@@ -109,32 +120,41 @@ export default function ProductDetailClient({
     );
   }
 
-  const catName = typeof rec.category === 'object' ? rec.category?.name : 'Botanical';
+  const catName =
+    typeof rec.category === 'object' ? rec.category?.name : 'Botanical';
   const images =
     rec.images && rec.images.length > 0
       ? rec.images
-      : ['https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=800&q=80'];
+      : [
+          'https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=800&q=80',
+        ];
 
   const uiProduct: Product = {
     id: rec._id,
     name: rec.title,
     category: catName,
     price: rec.price,
-    originalPrice: rec.mrpPrice && rec.mrpPrice > rec.price ? rec.mrpPrice : undefined,
+    originalPrice:
+      rec.mrpPrice && rec.mrpPrice > rec.price ? rec.mrpPrice : undefined,
     rating: 4.9,
     reviewsCount: 24,
     isBestseller: rec.isBestSeller || rec.isFeatured,
     image: images[0],
-    description: rec.description || 'Handcrafted luxury floral arrangement & botanical gift.',
+    description:
+      rec.description ||
+      'Handcrafted luxury floral arrangement & botanical gift.',
     includesCard: true,
     stock: rec.stock,
-    ribbonOptions: []
+    ribbonOptions: [],
   };
 
-  const discountPct =
-    uiProduct.originalPrice
-      ? Math.round(((uiProduct.originalPrice - uiProduct.price) / uiProduct.originalPrice) * 100)
-      : 0;
+  const discountPct = uiProduct.originalPrice
+    ? Math.round(
+        ((uiProduct.originalPrice - uiProduct.price) /
+          uiProduct.originalPrice) *
+          100,
+      )
+    : 0;
 
   const handleAddToCart = () => {
     for (let i = 0; i < quantity; i++) {
@@ -177,15 +197,23 @@ export default function ProductDetailClient({
       <div className='bg-white border-b border-gray-100'>
         <div className='max-container py-4'>
           <div className='flex items-center gap-2 text-xs text-gray-500'>
-            <Link href='/' className='hover:text-primary-600 transition-colors font-medium'>
+            <Link
+              href='/'
+              className='hover:text-primary-600 transition-colors font-medium'
+            >
               Home
             </Link>
             <span>/</span>
-            <Link href='/products' className='hover:text-primary-600 transition-colors font-medium'>
+            <Link
+              href='/products'
+              className='hover:text-primary-600 transition-colors font-medium'
+            >
               Products
             </Link>
             <span>/</span>
-            <span className='text-primary-600 font-semibold line-clamp-1'>{rec.title}</span>
+            <span className='text-primary-600 font-semibold line-clamp-1'>
+              {rec.title}
+            </span>
           </div>
         </div>
       </div>
@@ -217,7 +245,8 @@ export default function ProductDetailClient({
                     animate={{ opacity: 1, x: 0 }}
                     className='px-3 py-1.5 rounded-full bg-gray-900/85 backdrop-blur-sm text-white text-xs font-bold flex items-center gap-1.5 shadow-lg'
                   >
-                    <Flame className='w-3.5 h-3.5 text-secondary-400' /> Bestseller
+                    <Flame className='w-3.5 h-3.5 text-secondary-400' />{' '}
+                    Bestseller
                   </motion.span>
                 )}
                 {discountPct > 0 && (
@@ -241,12 +270,17 @@ export default function ProductDetailClient({
                     key={idx}
                     whileHover={{ scale: 1.05 }}
                     onClick={() => setSelectedImage(idx)}
-                    className={`w-20 h-20 rounded-xl overflow-hidden border-2 shrink-0 snap-center transition-all ${selectedImage === idx
-                      ? 'border-primary-600 shadow-lg ring-2 ring-primary-200'
-                      : 'border-gray-200 hover:border-primary-300'
-                      }`}
+                    className={`w-20 h-20 rounded-xl overflow-hidden border-2 shrink-0 snap-center transition-all ${
+                      selectedImage === idx
+                        ? 'border-primary-600 shadow-lg ring-2 ring-primary-200'
+                        : 'border-gray-200 hover:border-primary-300'
+                    }`}
                   >
-                    <img src={img} alt={`View ${idx + 1}`} className='w-full h-full object-cover' />
+                    <img
+                      src={img}
+                      alt={`View ${idx + 1}`}
+                      className='w-full h-full object-cover'
+                    />
                   </motion.button>
                 ))}
               </div>
@@ -280,15 +314,21 @@ export default function ProductDetailClient({
                 <div className='flex items-center gap-1.5'>
                   <div className='flex gap-0.5'>
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className='w-4 h-4 fill-amber-400 text-amber-400' />
+                      <Star
+                        key={i}
+                        className='w-4 h-4 fill-amber-400 text-amber-400'
+                      />
                     ))}
                   </div>
                   <span className='font-bold text-gray-800'>4.9</span>
                   <span className='text-gray-500'>(24 reviews)</span>
                 </div>
                 <span className='text-gray-300'>•</span>
-                <span className={`font-semibold flex items-center gap-1 ${rec.stock > 0 ? 'text-emerald-600' : 'text-red-600'
-                  }`}>
+                <span
+                  className={`font-semibold flex items-center gap-1 ${
+                    rec.stock > 0 ? 'text-emerald-600' : 'text-red-600'
+                  }`}
+                >
                   {rec.stock > 0 ? (
                     <>
                       <Check className='w-4 h-4' /> {rec.stock} in stock
@@ -314,12 +354,16 @@ export default function ProductDetailClient({
                   </span>
                 )}
               </div>
-              <p className='text-xs text-gray-500 font-medium'>✓ Inclusive of all taxes</p>
+              <p className='text-xs text-gray-500 font-medium'>
+                ✓ Inclusive of all taxes
+              </p>
             </div>
 
             {/* Quantity Selector */}
             <div className='space-y-2'>
-              <label className='text-xs font-bold text-gray-800 uppercase tracking-wider'>Quantity</label>
+              <label className='text-xs font-bold text-gray-800 uppercase tracking-wider'>
+                Quantity
+              </label>
               <div className='flex items-center gap-3'>
                 <motion.button
                   whileHover={{ scale: 1.05 }}
@@ -352,7 +396,9 @@ export default function ProductDetailClient({
                 >
                   +
                 </motion.button>
-                <span className='text-xs text-gray-500 font-medium ml-2'>{rec.stock - quantity} remaining</span>
+                <span className='text-xs text-gray-500 font-medium ml-2'>
+                  {rec.stock - quantity} remaining
+                </span>
               </div>
             </div>
 
@@ -373,7 +419,8 @@ export default function ProductDetailClient({
                 ) : (
                   <>
                     <ShoppingBag className='w-5 h-5' />
-                    Add {quantity} to Bag · {formatCurrency(uiProduct.price * quantity)}
+                    Add {quantity} to Bag ·{' '}
+                    {formatCurrency(uiProduct.price * quantity)}
                   </>
                 )}
               </motion.button>
@@ -384,16 +431,15 @@ export default function ProductDetailClient({
                 onClick={handleWishlistToggle}
                 className='px-4 py-4 rounded-2xl border-2 border-gray-200 flex items-center justify-center hover:border-primary-300 transition-all bg-white/80 backdrop-blur-sm'
               >
-                <Heart className={`w-5 h-5 ${isLiked ? 'fill-primary-600 text-primary-600' : 'text-gray-400'}`} />
+                <Heart
+                  className={`w-5 h-5 ${isLiked ? 'fill-primary-600 text-primary-600' : 'text-gray-400'}`}
+                />
               </motion.button>
 
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className='px-4 py-4 rounded-2xl border-2 border-gray-200 flex items-center justify-center hover:border-primary-300 transition-all bg-white/80 backdrop-blur-sm'
-              >
-                <Share2 className='w-5 h-5 text-gray-600' />
-              </motion.button>
+              <ShareButton
+                title={rec.title}
+                text={`Check out ${rec.title} on Bloomify — ${formatCurrency(uiProduct.price)}`}
+              />
             </div>
 
             {/* Gift Message */}
@@ -410,7 +456,9 @@ export default function ProductDetailClient({
                 maxLength={150}
                 className='w-full p-3.5 rounded-xl border border-gray-200 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-transparent resize-none bg-white/80 backdrop-blur-sm placeholder:text-gray-400 transition-all'
               />
-              <p className='text-[10px] text-gray-400'>{giftNote.length}/150 characters</p>
+              <p className='text-[10px] text-gray-400'>
+                {giftNote.length}/150 characters
+              </p>
             </div>
           </motion.div>
         </div>
@@ -423,10 +471,11 @@ export default function ProductDetailClient({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 min-w-max px-6 py-4 text-sm font-semibold transition-all border-b-2 ${activeTab === tab.id
-                  ? 'text-primary-600 border-b-primary-600'
-                  : 'text-gray-600 border-b-transparent hover:text-gray-900'
-                  }`}
+                className={`flex-1 min-w-max px-6 py-4 text-sm font-semibold transition-all border-b-2 ${
+                  activeTab === tab.id
+                    ? 'text-primary-600 border-b-primary-600'
+                    : 'text-gray-600 border-b-transparent hover:text-gray-900'
+                }`}
               >
                 {tab.label}
               </button>
@@ -449,7 +498,9 @@ export default function ProductDetailClient({
                       {uiProduct.description}
                     </p>
                     <div className='mt-6 space-y-3'>
-                      <h3 className='font-semibold text-gray-900 text-base'>Key Features:</h3>
+                      <h3 className='font-semibold text-gray-900 text-base'>
+                        Key Features:
+                      </h3>
                       <ul className='space-y-2'>
                         {[
                           'Hand-picked, premium quality flowers',
@@ -459,7 +510,10 @@ export default function ProductDetailClient({
                           'Fresh delivery guarantee',
                           'Eco-friendly, sustainable packaging',
                         ].map((feature, idx) => (
-                          <li key={idx} className='flex items-start gap-3 text-sm text-gray-600'>
+                          <li
+                            key={idx}
+                            className='flex items-start gap-3 text-sm text-gray-600'
+                          >
                             <Check className='w-4 h-4 text-primary-600 mt-0.5 shrink-0' />
                             <span>{feature}</span>
                           </li>
@@ -480,17 +534,26 @@ export default function ProductDetailClient({
                 >
                   <div className='flex items-end justify-between'>
                     <div>
-                      <h3 className='font-semibold text-gray-900 text-lg mb-2'>Customer Reviews</h3>
-                      <p className='text-sm text-gray-500'>Real feedback from verified purchases</p>
+                      <h3 className='font-semibold text-gray-900 text-lg mb-2'>
+                        Customer Reviews
+                      </h3>
+                      <p className='text-sm text-gray-500'>
+                        Real feedback from verified purchases
+                      </p>
                     </div>
                     <div className='text-right'>
                       <p className='text-3xl font-bold text-gray-900'>4.9</p>
                       <div className='flex gap-0.5 justify-end mt-1'>
                         {[...Array(5)].map((_, i) => (
-                          <Star key={i} className='w-4 h-4 fill-amber-400 text-amber-400' />
+                          <Star
+                            key={i}
+                            className='w-4 h-4 fill-amber-400 text-amber-400'
+                          />
                         ))}
                       </div>
-                      <p className='text-xs text-gray-500 mt-1'>Based on 24 reviews</p>
+                      <p className='text-xs text-gray-500 mt-1'>
+                        Based on 24 reviews
+                      </p>
                     </div>
                   </div>
 
@@ -505,22 +568,31 @@ export default function ProductDetailClient({
                         <div className='flex items-start justify-between mb-2'>
                           <div>
                             <div className='flex items-center gap-2'>
-                              <p className='font-semibold text-gray-900 text-sm'>{review.author}</p>
+                              <p className='font-semibold text-gray-900 text-sm'>
+                                {review.author}
+                              </p>
                               {review.verified && (
                                 <span className='px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold flex items-center gap-1'>
                                   <Check className='w-3 h-3' /> Verified
                                 </span>
                               )}
                             </div>
-                            <p className='text-xs text-gray-500'>{review.city} • {review.date}</p>
+                            <p className='text-xs text-gray-500'>
+                              {review.city} • {review.date}
+                            </p>
                           </div>
                           <div className='flex gap-0.5'>
                             {[...Array(review.rating)].map((_, i) => (
-                              <Star key={i} className='w-3.5 h-3.5 fill-amber-400 text-amber-400' />
+                              <Star
+                                key={i}
+                                className='w-3.5 h-3.5 fill-amber-400 text-amber-400'
+                              />
                             ))}
                           </div>
                         </div>
-                        <p className='text-sm text-gray-700 leading-relaxed'>{review.comment}</p>
+                        <p className='text-sm text-gray-700 leading-relaxed'>
+                          {review.comment}
+                        </p>
                         <button className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:text-primary-700 transition-colors'>
                           <ThumbsUp className='w-3.5 h-3.5' /> Helpful
                         </button>
@@ -543,16 +615,35 @@ export default function ProductDetailClient({
                       {[
                         { label: 'SKU', value: rec.sku },
                         { label: 'Category', value: catName },
-                        { label: 'Stock Available', value: `${rec.stock} units` },
+                        {
+                          label: 'Stock Available',
+                          value: `${rec.stock} units`,
+                        },
                         { label: 'Size', value: 'Standard (12 inches)' },
                         { label: 'Type', value: 'Fresh Floral Arrangement' },
-                        { label: 'Shelf Life', value: '7-10 days with proper care' },
-                        { label: 'Packaging', value: 'Eco-friendly cardboard box' },
-                        { label: 'Delivery Method', value: 'Standard & Same-day available' },
+                        {
+                          label: 'Shelf Life',
+                          value: '7-10 days with proper care',
+                        },
+                        {
+                          label: 'Packaging',
+                          value: 'Eco-friendly cardboard box',
+                        },
+                        {
+                          label: 'Delivery Method',
+                          value: 'Standard & Same-day available',
+                        },
                       ].map((spec, idx) => (
-                        <tr key={idx} className='border-b border-gray-100 last:border-b-0'>
-                          <td className='py-3 text-gray-600 font-medium'>{spec.label}</td>
-                          <td className='py-3 text-gray-900 text-right'>{spec.value}</td>
+                        <tr
+                          key={idx}
+                          className='border-b border-gray-100 last:border-b-0'
+                        >
+                          <td className='py-3 text-gray-600 font-medium'>
+                            {spec.label}
+                          </td>
+                          <td className='py-3 text-gray-900 text-right'>
+                            {spec.value}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -566,7 +657,9 @@ export default function ProductDetailClient({
         {/* Related Products Section */}
         <RelatedProducts
           currentProductId={rec._id}
-          category={typeof rec.category === 'object' ? rec.category?.slug : rec.category}
+          category={
+            typeof rec.category === 'object' ? rec.category?.slug : rec.category
+          }
         />
       </div>
     </div>

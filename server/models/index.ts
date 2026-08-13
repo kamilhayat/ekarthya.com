@@ -13,5 +13,8 @@ export * from './settings.model';
 export { default as Product } from './product.model';
 export * from './product.model';
 
+export { default as Order } from './order.model';
+export * from './order.model';
+
 export { default as Newsletter } from './newsletter.model';
 export * from './newsletter.model';

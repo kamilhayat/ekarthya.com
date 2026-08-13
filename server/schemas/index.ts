@@ -1,4 +1,5 @@
 export * from './checkout.schema';
+export * from './order.schema';
 export * from './address.schema';
 export * from './product.schema';
 export * from './category.schema';

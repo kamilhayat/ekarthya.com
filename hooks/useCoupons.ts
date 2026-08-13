@@ -58,7 +58,7 @@ export function useCreateCoupon() {
     },
     onSuccess: (newCoupon) => {
       toast.success(`Coupon "${newCoupon.code}" created successfully`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.coupons() });
+      queryClient.invalidateQueries({ queryKey: ['coupons'] });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to create coupon');
@@ -81,7 +81,10 @@ export function useUpdateCoupon() {
     },
     onSuccess: (updatedCoupon) => {
       toast.success(`Coupon "${updatedCoupon.code}" updated successfully`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.coupons() });
+      queryClient.invalidateQueries({ queryKey: ['coupons'] });
+      queryClient.invalidateQueries({
+        queryKey: QUERY_KEYS.couponById(updatedCoupon._id),
+      });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to update coupon');
@@ -98,7 +101,10 @@ export function useDeleteCoupon() {
     },
     onSuccess: (deletedCoupon) => {
       toast.success(`Coupon "${deletedCoupon.code}" deleted successfully`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.coupons() });
+      queryClient.invalidateQueries({ queryKey: ['coupons'] });
+      queryClient.invalidateQueries({
+        queryKey: QUERY_KEYS.couponById(deletedCoupon._id),
+      });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to delete coupon');

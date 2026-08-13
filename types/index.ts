@@ -38,19 +38,27 @@ export interface CourierDetails {
 
 export interface Order {
   id: string;
+  orderNumber: string;
   customerName: string;
   email: string;
   phone: string;
   shippingAddress: string;
   deliveryDate: string;
   items: OrderItem[];
+  subtotal: number;
+  discountAmount?: number;
+  discountCode?: string;
+  shippingFee?: number;
   totalAmount: number;
+  paymentMethod: 'cod' | 'online';
+  paymentStatus: 'pending' | 'paid' | 'failed';
   status:
     | 'Order Placed'
     | 'Arranging'
     | 'Quality Inspected'
     | 'Out for Delivery'
-    | 'Delivered';
+    | 'Delivered'
+    | 'Cancelled';
   createdAt: string;
   courierDetails?: CourierDetails;
 }

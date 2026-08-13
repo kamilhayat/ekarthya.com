@@ -1,0 +1,344 @@
+'use server';
+
+import connectToDatabase from '@/server/mongoose';
+import Order from '@/server/models/order.model';
+import Product from '@/server/models/product.model';
+import Cart from '@/server/models/cart.model';
+import { auth } from '@/auth';
+import { createOrderSchema, CreateOrderData } from '@/server/schemas/order.schema';
+import { OrderStatus } from '@/server/models/order.model';
+import {
+  handleServerError,
+  AppError,
+  StatusCodes,
+} from '@/lib/actionHelpers';
+import { buildMongoQuery, CommonFilterParams } from '@/lib/mongoQueryBuilder';
+import { PaginatedResponse } from '@/types/pagination';
+
+export interface OrderFilterParams extends CommonFilterParams {
+  status?: string;
+  paymentMethod?: string;
+}
+
+async function requireAdmin() {
+  const session = await auth();
+  if (!session?.user) {
+    throw new AppError('Please sign in to continue', StatusCodes.UNAUTHORIZED);
+  }
+  if ((session.user as any).role !== 'admin') {
+    throw new AppError('Admin access required', StatusCodes.FORBIDDEN);
+  }
+  return session;
+}
+
+function generateOrderNumber() {
+  const timestamp = Date.now().toString().slice(-6);
+  const random = Math.floor(Math.random() * 900 + 100);
+  return `ORD-${timestamp}${random}`;
+}
+
+function formatShippingAddress(address: any) {
+  if (!address) return null;
+  return {
+    label: address.label,
+    name: address.name,
+    phone: address.phone,
+    email: address.email || '',
+    address: address.address,
+    pincode: address.pincode || '',
+    state: address.state || '',
+  };
+}
+
+function formatOrder(order: any) {
+  const user =
+    order.user && typeof order.user === 'object'
+      ? {
+          id: order.user._id?.toString?.() || order.user.id,
+          name: order.user.name,
+          email: order.user.email,
+        }
+      : undefined;
+
+  return {
+    id: order._id?.toString?.() || order.id,
+    orderNumber: order.orderNumber,
+    userId: user?.id || order.user?.toString?.() || order.user,
+    customer: user,
+    items: (order.items || []).map((item: any) => ({
+      id: item.product?.toString?.() || item.product,
+      productId: item.product?.toString?.() || item.product,
+      name: item.name,
+      price: item.price,
+      image: item.image,
+      ribbon: item.ribbon || 'Blush Pink',
+      giftNote: item.giftNote || '',
+      quantity: item.quantity,
+    })),
+    shippingAddress: formatShippingAddress(order.shippingAddress),
+    subtotal: order.subtotal,
+    discountAmount: order.discountAmount || 0,
+    discountCode: order.discountCode || '',
+    shippingFee: order.shippingFee || 0,
+    totalAmount: order.totalAmount,
+    deliveryDate: order.deliveryDate || '',
+    paymentMethod: order.paymentMethod,
+    paymentStatus: order.paymentStatus,
+    status: order.status,
+    createdAt:
+      order.createdAt instanceof Date
+        ? order.createdAt.toISOString()
+        : order.createdAt,
+    updatedAt:
+      order.updatedAt instanceof Date
+        ? order.updatedAt.toISOString()
+        : order.updatedAt,
+  };
+}
+
+export async function createOrder(data: CreateOrderData) {
+  try {
+    const session = await auth();
+    if (!session?.user) {
+      throw new AppError('Please sign in to place an order', StatusCodes.UNAUTHORIZED);
+    }
+
+    const parsed = createOrderSchema.parse(data);
+
+    if (parsed.paymentMethod === 'online') {
+      throw new AppError(
+        'Online payment is coming soon. Please use Cash on Delivery for now.',
+        StatusCodes.BAD_REQUEST,
+      );
+    }
+
+    const userId = (session.user as any).id;
+    await connectToDatabase();
+
+    for (const item of parsed.items) {
+      const product = await Product.findById(item.productId);
+      if (!product || !product.isActive) {
+        throw new AppError(
+          `"${item.name}" is no longer available`,
+          StatusCodes.BAD_REQUEST,
+        );
+      }
+      if (product.stock < item.quantity) {
+        throw new AppError(
+          `Insufficient stock for "${item.name}". Only ${product.stock} left.`,
+          StatusCodes.BAD_REQUEST,
+        );
+      }
+    }
+
+    const order = await Order.create({
+      user: userId,
+      orderNumber: generateOrderNumber(),
+      items: parsed.items.map((item) => ({
+        product: item.productId,
+        name: item.name,
+        price: item.price,
+        image: item.image,
+        ribbon: item.ribbon,
+        giftNote: item.giftNote,
+        quantity: item.quantity,
+      })),
+      shippingAddress: parsed.shippingAddress,
+      subtotal: parsed.subtotal,
+      discountAmount: parsed.discountAmount,
+      discountCode: parsed.discountCode,
+      shippingFee: parsed.shippingFee,
+      totalAmount: parsed.totalAmount,
+      deliveryDate: parsed.deliveryDate,
+      paymentMethod: parsed.paymentMethod,
+      paymentStatus: 'pending',
+      status: 'Order Placed',
+    });
+
+    for (const item of parsed.items) {
+      await Product.findByIdAndUpdate(item.productId, {
+        $inc: { stock: -item.quantity },
+      });
+    }
+
+    await Cart.findOneAndUpdate(
+      { user: userId },
+      { user: userId, items: [] },
+      { upsert: true },
+    );
+
+    return {
+      success: true,
+      data: formatOrder(order.toObject()),
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to place order');
+  }
+}
+
+export async function getUserOrders() {
+  try {
+    const session = await auth();
+    if (!session?.user) {
+      return { data: [] };
+    }
+
+    const userId = (session.user as any).id;
+    await connectToDatabase();
+
+    const orders = await Order.find({ user: userId })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return {
+      data: orders.map(formatOrder),
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to fetch orders');
+  }
+}
+
+export async function getOrderById(orderId: string) {
+  try {
+    const session = await auth();
+    if (!session?.user) {
+      throw new AppError('Please sign in to view this order', StatusCodes.UNAUTHORIZED);
+    }
+
+    const userId = (session.user as any).id;
+    const role = (session.user as any).role;
+    await connectToDatabase();
+
+    const order = await Order.findById(orderId)
+      .populate('user', 'name email')
+      .lean();
+    if (!order) {
+      throw new AppError('Order not found', StatusCodes.NOT_FOUND);
+    }
+
+    if (role !== 'admin' && order.user.toString() !== userId) {
+      throw new AppError('You do not have access to this order', StatusCodes.FORBIDDEN);
+    }
+
+    return {
+      data: formatOrder(order),
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to fetch order');
+  }
+}
+
+export async function getAllOrders(
+  filters?: OrderFilterParams,
+): Promise<PaginatedResponse<any>> {
+  try {
+    await requireAdmin();
+    await connectToDatabase();
+
+    const { query, page, limit, skip } = buildMongoQuery(filters, ['orderNumber']);
+
+    if (filters?.search && filters.search.trim()) {
+      const searchRegex = new RegExp(filters.search.trim(), 'i');
+      query.$or = [
+        { orderNumber: searchRegex },
+        { 'shippingAddress.name': searchRegex },
+        { 'shippingAddress.phone': searchRegex },
+        { 'shippingAddress.email': searchRegex },
+      ];
+    }
+
+    if (filters?.status && filters.status !== 'all') {
+      query.status = filters.status;
+    }
+
+    if (filters?.paymentMethod && filters.paymentMethod !== 'all') {
+      query.paymentMethod = filters.paymentMethod;
+    }
+
+    const totalCount = await Order.countDocuments(query);
+    const orders = await Order.find(query)
+      .populate('user', 'name email')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    const totalPages = Math.ceil(totalCount / limit) || 1;
+
+    return {
+      data: orders.map(formatOrder),
+      totalCount,
+      totalPages,
+      page,
+      limit,
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to fetch orders');
+  }
+}
+
+export async function updateOrderStatus(orderId: string, status: OrderStatus) {
+  try {
+    await requireAdmin();
+    await connectToDatabase();
+
+    const order = await Order.findById(orderId);
+    if (!order) {
+      throw new AppError('Order not found', StatusCodes.NOT_FOUND);
+    }
+
+    const previousStatus = order.status;
+    order.status = status;
+
+    if (status === 'Delivered' && order.paymentMethod === 'cod') {
+      order.paymentStatus = 'paid';
+    }
+
+    if (
+      status === 'Cancelled' &&
+      previousStatus !== 'Cancelled' &&
+      previousStatus !== 'Delivered'
+    ) {
+      for (const item of order.items) {
+        await Product.findByIdAndUpdate(item.product, {
+          $inc: { stock: item.quantity },
+        });
+      }
+    }
+
+    await order.save();
+
+    const populated = await Order.findById(orderId)
+      .populate('user', 'name email')
+      .lean();
+
+    return {
+      success: true,
+      data: formatOrder(populated),
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to update order status');
+  }
+}
+
+export async function hasUserPurchasedProduct(productId: string) {
+  try {
+    const session = await auth();
+    if (!session?.user) {
+      return { purchased: false };
+    }
+
+    const userId = (session.user as any).id;
+    await connectToDatabase();
+
+    const order = await Order.findOne({
+      user: userId,
+      status: 'Delivered',
+      'items.product': productId,
+    }).lean();
+
+    return { purchased: Boolean(order) };
+  } catch (error) {
+    handleServerError(error, 'Failed to verify purchase');
+  }
+}

@@ -1,0 +1,35 @@
+import * as z from 'zod';
+
+export const orderItemSchema = z.object({
+  productId: z.string().min(1, 'Product ID is required'),
+  name: z.string().min(1),
+  price: z.number().min(0),
+  image: z.string().optional().default(''),
+  ribbon: z.string().optional().default('Blush Pink'),
+  giftNote: z.string().optional().default(''),
+  quantity: z.number().int().min(1),
+});
+
+export const shippingAddressSchema = z.object({
+  label: z.string().min(1),
+  name: z.string().min(1),
+  phone: z.string().min(1),
+  email: z.string().optional().default(''),
+  address: z.string().min(1),
+  pincode: z.string().optional().default(''),
+  state: z.string().optional().default(''),
+});
+
+export const createOrderSchema = z.object({
+  items: z.array(orderItemSchema).min(1, 'Cart is empty'),
+  shippingAddress: shippingAddressSchema,
+  subtotal: z.number().min(0),
+  discountAmount: z.number().min(0).default(0),
+  discountCode: z.string().optional().default(''),
+  shippingFee: z.number().min(0).default(0),
+  totalAmount: z.number().min(0),
+  deliveryDate: z.string().optional().default(''),
+  paymentMethod: z.enum(['cod', 'online']),
+});
+
+export type CreateOrderData = z.infer<typeof createOrderSchema>;
