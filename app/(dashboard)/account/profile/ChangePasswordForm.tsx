@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useSession } from 'next-auth/react';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Eye, EyeOff, Lock, ShieldCheck, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { changeUserPassword } from '@/server/actions/user.action';
@@ -12,7 +12,7 @@ interface FieldState {
 }
 
 export default function ChangePasswordForm() {
-  const { data: session } = useSession();
+  const { user } = useCurrentUser();
   const [isLoading, setIsLoading] = useState(false);
 
   const [current, setCurrent] = useState<FieldState>({ value: '', show: false });
@@ -35,13 +35,13 @@ export default function ChangePasswordForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!session?.user?.email) return toast.error('Session expired. Please sign in again.');
+    if (!user?.email) return toast.error('Session expired. Please sign in again.');
     if (newPass.value !== confirm.value) return toast.error('New passwords do not match.');
     if (newPass.value.length < 8) return toast.error('Password must be at least 8 characters.');
 
     setIsLoading(true);
     try {
-      const result = await changeUserPassword(session.user.email, current.value, newPass.value);
+      const result = await changeUserPassword(user.email, current.value, newPass.value);
       if (result?.success) {
         toast.success('Password updated successfully!');
         setCurrent({ value: '', show: false });

@@ -22,7 +22,7 @@ import { ProductRecord } from '@/hooks/useProducts';
 import { useCartStore } from '@/store/cartStore';
 import { formatCurrency } from '@/lib/utils';
 import { Product } from '@/types';
-import { useSession } from 'next-auth/react';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useWishlist, useToggleWishlist } from '@/hooks/useWishlist';
 import ShareButton from './ShareButton';
 import RelatedProducts from './RelatedProducts';
@@ -62,7 +62,7 @@ export default function ProductDetailClient({
   initialReviewEligibility,
 }: ProductDetailsClientProps) {
   const addToCart = useCartStore((state) => state.addToCart);
-  const { data: session } = useSession();
+  const { isAuthenticated } = useCurrentUser();
   const { data: wishlistItems = [] } = useWishlist();
   const toggleWishlistMutation = useToggleWishlist();
 
@@ -155,7 +155,7 @@ export default function ProductDetailClient({
   };
 
   const handleWishlistToggle = async () => {
-    if (!session) {
+    if (!isAuthenticated) {
       window.location.href = '/sign-in';
       return;
     }
@@ -586,11 +586,11 @@ export default function ProductDetailClient({
                     </div>
                   </div>
 
-                  {session && reviewEligibility?.canReview && !userReview && (
+                  {isAuthenticated && reviewEligibility?.canReview && !userReview && (
                     <ReviewForm productId={product._id} />
                   )}
 
-                  {session && !reviewEligibility?.canReview && !userReview && (
+                  {isAuthenticated && !reviewEligibility?.canReview && !userReview && (
                     <div className='rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-500'>
                       {reviewEligibility?.hasReviewed
                         ? 'You have already reviewed this product.'
@@ -598,7 +598,7 @@ export default function ProductDetailClient({
                     </div>
                   )}
 
-                  {!session && (
+                  {!isAuthenticated && (
                     <div className='rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-500'>
                       <Link
                         href='/sign-in'

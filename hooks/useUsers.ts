@@ -14,6 +14,7 @@ export interface UserRecord {
   name: string;
   email: string;
   role: UserRole;
+  image?: string;
   addresses?: any[];
   createdAt?: string;
 }

@@ -1,8 +1,8 @@
 'use client';
 
-import { useSession } from 'next-auth/react';
 import { UserRole } from '@/types/user';
 import { hasRole } from '@/lib/rbac';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 interface RoleGuardProps {
   children: React.ReactNode;
@@ -15,10 +15,9 @@ export default function RoleGuard({
   allowedRoles,
   fallback = null,
 }: RoleGuardProps) {
-  const { data: session } = useSession();
-  const userRole = (session?.user as any)?.role;
+  const { user } = useCurrentUser();
 
-  if (!hasRole(userRole, allowedRoles)) {
+  if (!hasRole(user?.role, allowedRoles)) {
     return <>{fallback}</>;
   }
 

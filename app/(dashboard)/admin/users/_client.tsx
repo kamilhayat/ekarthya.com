@@ -5,6 +5,7 @@ import MasterTable, { Column } from '@/components/dashboard/table/MasterTable';
 import MasterFilter from '@/components/dashboard/table/MasterFilter';
 import HeadingBar from '@/components/dashboard/HeadingBar';
 import Select from '@/components/ui/select';
+import UserAvatar from '@/components/misc/UserAvatar';
 import { useUsers, useUpdateUserRole, UserRecord } from '@/hooks/useUsers';
 import { useTableParams } from '@/hooks/useTableParams';
 
@@ -47,20 +48,21 @@ export default function AdminUsersClient() {
       header: 'User Profile',
       accessorKey: 'name',
       render: (row) => {
-        const initial = row.name ? row.name.charAt(0).toUpperCase() : 'U';
         const isAdmin = row.role === 'admin';
 
         return (
           <div className='flex items-center gap-3 min-w-50'>
-            <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 shadow-sm ${
+            <UserAvatar
+              name={row.name}
+              image={row.image}
+              size='md'
+              className='rounded-xl shadow-sm'
+              fallbackClassName={
                 isAdmin
-                  ? 'bg-primary-600 text-secondary-300'
-                  : 'bg-primary-100 text-secondary-400'
-              }`}
-            >
-              {initial}
-            </div>
+                  ? 'rounded-xl bg-primary-600 text-secondary-300'
+                  : 'rounded-xl bg-primary-100 text-secondary-400'
+              }
+            />
             <div className='min-w-0'>
               <p className='font-bold text-primary-700 truncate'>{row.name}</p>
               <p className='text-gray-400 text-[11px] font-medium truncate flex items-center gap-1'>

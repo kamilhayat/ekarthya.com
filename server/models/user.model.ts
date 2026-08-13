@@ -20,6 +20,7 @@ export interface IUser extends Document {
   email: string;
   password?: string;
   phone?: string;
+  image?: string;
   role: UserRole;
   addresses: IAddress[];
   createdAt: Date;
@@ -74,6 +75,10 @@ const UserSchema = new Schema<IUser>(
     },
     phone: {
       type: String,
+    },
+    image: {
+      type: String,
+      trim: true,
     },
     role: {
       type: String,

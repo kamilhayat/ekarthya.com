@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { useSession, signOut } from 'next-auth/react';
+import { signOut } from 'next-auth/react';
 import {
   Menu,
   Home,
@@ -14,15 +14,16 @@ import {
 } from 'lucide-react';
 import RoleGuard from '@/components/auth/RoleGuard';
 import { useSidebarStore } from '@/store/sidebarStore';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import UserAvatar from '@/components/misc/UserAvatar';
 
 export default function DashboardNavbar() {
-  const { data: session } = useSession();
+  const { user } = useCurrentUser();
   const toggleSidebar = useSidebarStore((state) => state.toggleSidebar);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const userName = session?.user?.name || 'User';
-  const userInitial = userName.charAt(0).toUpperCase();
+  const userName = user?.name || 'User';
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -68,9 +69,7 @@ export default function DashboardNavbar() {
             onClick={() => setDropdownOpen((prev) => !prev)}
             className='flex items-center gap-2.5 p-1 pr-2 rounded-full hover:bg-gray-50 transition-all cursor-pointer'
           >
-            <div className='w-9 h-9 rounded-full bg-primary-500 text-white font-bold text-xs flex items-center justify-center shadow-sm shrink-0'>
-              {userInitial}
-            </div>
+            <UserAvatar name={userName} image={user?.image} size='md' className='shadow-sm' />
 
             <div className='hidden md:block text-left min-w-0 pr-1'>
               <p className='text-xs font-bold text-primary-600 truncate leading-tight'>
@@ -100,7 +99,7 @@ export default function DashboardNavbar() {
                   {userName}
                 </p>
                 <p className='text-[11px] text-gray-500 truncate font-medium'>
-                  {session?.user?.email}
+                  {user?.email}
                 </p>
               </div>
 

@@ -20,19 +20,16 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
-import { useSession, signOut } from 'next-auth/react';
+import { signOut } from 'next-auth/react';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import UserAvatar from '@/components/misc/UserAvatar';
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { user, isAuthenticated, isAdmin } = useCurrentUser();
   const cart = useCartStore((state) => state.cart);
   const totalItems = cart ? cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
   const [accountDrawerOpen, setAccountDrawerOpen] = useState(false);
-
-  const role = (session?.user as any)?.role;
-  const userInitial = session?.user?.name
-    ? session.user.name.charAt(0).toUpperCase()
-    : 'U';
 
   const navItems = [
     { name: 'Home', href: '/', icon: Home, isDrawerTrigger: false },
@@ -136,19 +133,23 @@ export default function MobileBottomNav() {
             </div>
 
             {/* Profile Info Header */}
-            {session ? (
+            {isAuthenticated && user ? (
               <div className='bg-linear-to-r from-primary-600 to-primary-500 p-4 rounded-2xl text-white flex items-center gap-3 shadow-md'>
-                <div className='w-12 h-12 rounded-full bg-secondary-300 text-primary-700 font-extrabold text-lg flex items-center justify-center shadow-inner shrink-0'>
-                  {userInitial}
-                </div>
+                <UserAvatar
+                  name={user.name}
+                  image={user.image}
+                  size='lg'
+                  className='shadow-inner ring-2 ring-white/30'
+                  fallbackClassName='bg-secondary-300 text-primary-700'
+                />
                 <div className='overflow-hidden flex-1'>
                   <h4 className='font-serif font-bold text-base text-white truncate'>
-                    {session.user?.name || 'Valued Guest'}
+                    {user.name || 'Valued Guest'}
                   </h4>
                   <p className='text-xs text-primary-100 truncate font-light'>
-                    {session.user?.email}
+                    {user.email}
                   </p>
-                  {role === 'admin' && (
+                  {isAdmin && (
                     <span className='inline-block mt-1 px-2 py-0.5 rounded-md bg-secondary-300 text-primary-700 text-[10px] font-extrabold uppercase tracking-wider'>
                       Admin Privilege
                     </span>
@@ -172,7 +173,7 @@ export default function MobileBottomNav() {
 
             {/* Navigation Links Group */}
             <div className='space-y-1.5'>
-              {session && (
+              {isAuthenticated && (
                 <>
                   <Link
                     href='/account/my-orders'
@@ -225,7 +226,7 @@ export default function MobileBottomNav() {
                     <ChevronRight className='w-4 h-4 text-gray-400 group-hover:text-secondary-400 transition-colors' />
                   </Link>
 
-                  {role === 'admin' && (
+                  {isAdmin && (
                     <Link
                       href='/admin'
                       onClick={() => setAccountDrawerOpen(false)}
@@ -265,7 +266,7 @@ export default function MobileBottomNav() {
             </div>
 
             {/* Logout Button */}
-            {session && (
+            {isAuthenticated && (
               <button
                 type='button'
                 onClick={() => {

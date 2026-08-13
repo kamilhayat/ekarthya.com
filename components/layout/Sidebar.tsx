@@ -3,32 +3,29 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useSession, signOut } from 'next-auth/react';
+import { signOut } from 'next-auth/react';
 import { LogOut, X } from 'lucide-react';
 import {
   ADMIN_SIDEBAR_GROUPS,
   CUSTOMER_SIDEBAR_GROUPS,
 } from '@/constants/admin';
 import { useSidebarStore } from '@/store/sidebarStore';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import UserAvatar from '@/components/misc/UserAvatar';
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { user, isAdmin } = useCurrentUser();
   const isCollapsed = useSidebarStore((state) => state.isCollapsed);
   const setCollapsed = useSidebarStore((state) => state.setCollapsed);
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
-  const userRole = ((session?.user as any)?.role || 'customer') as string;
-  const isAdmin = userRole === 'admin';
-
   const sidebarGroups = isAdmin
     ? ADMIN_SIDEBAR_GROUPS
     : CUSTOMER_SIDEBAR_GROUPS;
 
-  const userInitial = session?.user?.name
-    ? session.user.name.charAt(0).toUpperCase()
-    : 'U';
+  const userRole = user?.role ?? 'customer';
 
   useEffect(() => {
     if (window.innerWidth < 768) {
@@ -125,13 +122,16 @@ export default function Sidebar() {
   const UserFooter = ({ onSignOut }: { onSignOut?: () => void }) => (
     <div className='py-3 flex items-center justify-between px-4 border-t border-gray-100 shrink-0 bg-white'>
       <div className='flex items-center gap-2 min-w-0'>
-        <div className='w-8 h-8 rounded-lg bg-primary-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs'>
-          {userInitial}
-        </div>
+        <UserAvatar
+          name={user?.name}
+          image={user?.image}
+          size='sm'
+          className='rounded-lg shadow-xs'
+        />
         {!isCollapsed && (
           <div className='min-w-0 text-left'>
             <p className='text-xs font-bold text-primary-600 truncate leading-tight'>
-              {session?.user?.name || (isAdmin ? 'Admin' : 'Customer')}
+              {user?.name || (isAdmin ? 'Admin' : 'Customer')}
             </p>
             <p className='text-[10px] text-gray-400 capitalize font-medium truncate'>
               {userRole}
@@ -243,12 +243,15 @@ export default function Sidebar() {
 
             <div className='pt-3 border-t border-gray-100 flex items-center justify-between'>
               <div className='flex items-center gap-2.5 min-w-0'>
-                <div className='w-9 h-9 rounded-xl bg-primary-500 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm'>
-                  {userInitial}
-                </div>
+                <UserAvatar
+                  name={user?.name}
+                  image={user?.image}
+                  size='md'
+                  className='rounded-xl shadow-sm'
+                />
                 <div className='min-w-0 text-left'>
                   <p className='text-xs font-bold text-primary-600 truncate leading-tight'>
-                    {session?.user?.name || (isAdmin ? 'Admin' : 'Customer')}
+                    {user?.name || (isAdmin ? 'Admin' : 'Customer')}
                   </p>
                   <p className='text-[10px] text-gray-400 capitalize font-medium truncate'>
                     {userRole}

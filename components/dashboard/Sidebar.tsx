@@ -2,27 +2,24 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useSession, signOut } from 'next-auth/react';
+import { signOut } from 'next-auth/react';
 import { Flower2, LogOut } from 'lucide-react';
 import {
   ADMIN_SIDEBAR_GROUPS,
   CUSTOMER_SIDEBAR_GROUPS,
 } from '@/constants/admin';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import UserAvatar from '@/components/misc/UserAvatar';
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { data: session } = useSession();
-
-  const userRole = ((session?.user as any)?.role || 'customer') as string;
-  const isAdmin = userRole === 'admin';
+  const { user, isAdmin } = useCurrentUser();
 
   const sidebarGroups = isAdmin
     ? ADMIN_SIDEBAR_GROUPS
     : CUSTOMER_SIDEBAR_GROUPS;
 
-  const userInitial = session?.user?.name
-    ? session.user.name.charAt(0).toUpperCase()
-    : 'U';
+  const userRole = user?.role ?? 'customer';
 
   return (
     <aside className='w-60 bg-white border-r border-gray-200 flex flex-col justify-between h-screen sticky top-0 shrink-0 p-4 pb-0 space-y-4 shadow-sm z-30 overflow-hidden'>
@@ -94,12 +91,16 @@ export default function Sidebar() {
       <div className='h-16 flex items-center border-t border-gray-200 -mx-4 px-4 shrink-0 bg-white'>
         <div className='p-1.5 rounded-xl bg-gray-50/80 border border-gray-100 flex items-center justify-between gap-2 w-full'>
           <div className='flex items-center gap-2 min-w-0'>
-            <div className='w-8 h-8 rounded-lg bg-[#0F382C] text-[#D4AF37] font-bold text-xs flex items-center justify-center shrink-0 shadow-xs'>
-              {userInitial}
-            </div>
+            <UserAvatar
+              name={user?.name}
+              image={user?.image}
+              size='sm'
+              className='rounded-lg shadow-xs'
+              fallbackClassName='bg-[#0F382C] text-[#D4AF37]'
+            />
             <div className='min-w-0 text-left'>
               <p className='text-xs font-bold text-[#0F382C] truncate leading-tight'>
-                {session?.user?.name || (isAdmin ? 'Admin' : 'Customer')}
+                {user?.name || (isAdmin ? 'Admin' : 'Customer')}
               </p>
               <p className='text-[10px] text-gray-400 capitalize font-medium truncate'>
                 {userRole}

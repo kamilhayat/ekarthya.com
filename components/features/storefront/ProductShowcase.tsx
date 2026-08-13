@@ -8,7 +8,7 @@ import { useCategories } from '@/hooks/useCategories';
 import { formatCurrency } from '@/lib/utils';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlist, useToggleWishlist } from '@/hooks/useWishlist';
-import { useSession } from 'next-auth/react';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Product } from '@/types';
 
 interface ProductShowcaseProps {
@@ -20,7 +20,7 @@ function ProductCardItem({ rec }: { rec: ProductRecord }) {
   const addToCart = useCartStore((state) => state.addToCart);
   const { data: wishlistItems = [] } = useWishlist();
   const toggleWishlistMutation = useToggleWishlist();
-  const { data: session } = useSession();
+  const { isAuthenticated } = useCurrentUser();
   const [added, setAdded] = useState(false);
 
   const isLiked = wishlistItems.some((item: any) => item._id === rec._id);
@@ -69,7 +69,7 @@ function ProductCardItem({ rec }: { rec: ProductRecord }) {
     e.preventDefault();
     e.stopPropagation();
 
-    if (!session) {
+    if (!isAuthenticated) {
       window.location.href = '/sign-in';
       return;
     }

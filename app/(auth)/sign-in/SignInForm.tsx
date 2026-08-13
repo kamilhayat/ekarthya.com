@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, LoginFormData } from '@/server/schemas';
 import { signIn, getSession } from 'next-auth/react';
+import { parseSessionUser } from '@/hooks/useCurrentUser';
 import { Mail, Lock, ArrowRight } from 'lucide-react';
 import PrimaryInput from '@/components/forms/PrimaryInput';
 import SubmitButton from '@/components/misc/SubmitButton';
@@ -48,9 +49,9 @@ export default function SignInForm({ onSuccess }: SignInFormProps) {
         } else {
           // Fetch session role to redirect admin directly to /admin
           const session = await getSession();
-          const role = (session?.user as any)?.role;
+          const user = parseSessionUser(session);
 
-          if (role === 'admin') {
+          if (user?.role === 'admin') {
             router.push('/admin');
           } else {
             router.push('/');

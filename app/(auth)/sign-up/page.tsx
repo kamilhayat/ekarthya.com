@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { Sparkles, Flower2, Truck, Gift } from 'lucide-react';
-import { FcGoogle } from 'react-icons/fc';
 import SignUpForm from './SignUpForm';
-import { toast } from 'sonner';
 import { motion } from 'framer-motion';
+import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 
 export default function SignUpPage() {
   return (
@@ -84,14 +83,7 @@ export default function SignUpPage() {
               </span>
             </div>
 
-            <button
-              type='button'
-              onClick={() => toast.info('Google Sign-Up coming soon')}
-              className='w-full py-3 px-4 rounded-2xl border border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 transition-all font-semibold text-xs text-gray-700 flex items-center justify-center gap-2 cursor-pointer shadow-sm -mt-2'
-            >
-              <FcGoogle className='w-4 h-4' />
-              <span>Continue with Google</span>
-            </button>
+            <GoogleSignInButton label='Continue with Google' />
           </div>
 
           <p className='text-center text-xs text-gray-500 font-medium pt-1'>

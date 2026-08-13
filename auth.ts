@@ -1,11 +1,20 @@
 import NextAuth from 'next-auth';
+import Google from 'next-auth/providers/google';
 import Credentials from 'next-auth/providers/credentials';
 import connectToDatabase from '@/server/mongoose';
 import User from '@/server/models/user.model';
+import { findOrCreateOAuthUser } from '@/lib/oauthUser';
 import bcrypt from 'bcryptjs';
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  basePath: '/api/v1/auth',
+  trustHost: true,
   providers: [
+    Google({
+      clientId: process.env.AUTH_GOOGLE_ID!,
+      clientSecret: process.env.AUTH_GOOGLE_SECRET!,
+      allowDangerousEmailAccountLinking: true,
+    }),
     Credentials({
       name: 'Credentials',
       credentials: {
@@ -23,7 +32,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           email: (credentials.email as string).toLowerCase(),
         }).select('+password');
 
-        // Prevent email enumeration attack
         if (!user || !user.password) {
           throw new Error('Invalid email or password');
         }
@@ -42,24 +50,84 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           name: user.name,
           email: user.email,
           role: user.role,
+          image: user.image,
         };
       },
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async signIn({ user, account }) {
+      if (account?.provider === 'google') {
+        if (!user.email) return false;
+
+        try {
+          await findOrCreateOAuthUser({
+            email: user.email,
+            name: user.name,
+            image: user.image,
+          });
+        } catch (error) {
+          console.error('[Google OAuth] signIn callback failed:', error);
+          return false;
+        }
+      }
+
+      return true;
+    },
+    async jwt({ token, user, account }) {
+      if (account?.provider === 'google' && user?.email) {
+        try {
+          const dbUser = await findOrCreateOAuthUser({
+            email: user.email,
+            name: user.name,
+            image: user.image,
+          });
+
+          token.id = dbUser.id;
+          token.role = dbUser.role;
+          token.email = dbUser.email;
+          token.name = dbUser.name;
+          token.picture = dbUser.image;
+        } catch (error) {
+          console.error('[Google OAuth] jwt callback failed:', error);
+          throw error;
+        }
+
+        return token;
+      }
+
       if (user) {
         token.id = user.id;
-        token.role = (user as any).role || 'customer';
+        token.role = (user as { role?: string }).role || 'customer';
+        if (user.image) token.picture = user.image;
       }
+
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = token.id;
-        (session.user as any).role = token.role;
+        (session.user as { id?: string }).id = token.id as string;
+        (session.user as { role?: string }).role = token.role as string;
+        if (token.email) session.user.email = token.email as string;
+        if (token.name) session.user.name = token.name as string;
+        if (token.picture) session.user.image = token.picture as string;
       }
       return session;
+    },
+  },
+  events: {
+    async signIn({ user, account }) {
+      if (account?.provider === 'google' && user.email) {
+        try {
+          await findOrCreateOAuthUser({
+            email: user.email,
+            name: user.name,
+            image: user.image,
+          });
+        } catch (error) {
+          console.error('[Google OAuth] events.signIn sync failed:', error);
+        }
+      }
     },
   },
   pages: {

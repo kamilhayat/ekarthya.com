@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useCartStore } from '@/store/cartStore';
 import { useAddresses } from '@/hooks/useAddresses';
 import { useStoreSettings } from '@/hooks/useSettings';
@@ -36,7 +36,7 @@ import confetti from 'canvas-confetti';
 
 export default function CartView() {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { isAuthenticated } = useCurrentUser();
   const { cart, removeFromCart, updateQuantity, clearCart, fetchUserCart } =
     useCartStore();
   const { data: addresses = [] } = useAddresses();
@@ -99,7 +99,7 @@ export default function CartView() {
   const totalAmount = Math.max(0, rawSubtotal - discountAmount + shippingFee);
 
   const handleCheckoutSubmit = async (data: CheckoutFormData) => {
-    if (!session) {
+    if (!isAuthenticated) {
       window.location.href = '/sign-in';
       return;
     }

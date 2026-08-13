@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { useSession, signOut } from 'next-auth/react';
+import { signOut } from 'next-auth/react';
 import {
   User,
   LogOut,
@@ -11,9 +11,11 @@ import {
   Shield,
   ChevronDown,
 } from 'lucide-react';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import UserAvatar from '@/components/misc/UserAvatar';
 
 export default function UserMenu() {
-  const { data: session } = useSession();
+  const { user, isAuthenticated, isAdmin } = useCurrentUser();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -27,7 +29,7 @@ export default function UserMenu() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  if (!session) {
+  if (!isAuthenticated || !user) {
     return (
       <Link
         href='/sign-in'
@@ -40,10 +42,6 @@ export default function UserMenu() {
     );
   }
 
-  const userInitial = session.user?.name
-    ? session.user.name.charAt(0).toUpperCase()
-    : 'U';
-
   return (
     <div className='relative' ref={dropdownRef}>
       <button
@@ -51,11 +49,9 @@ export default function UserMenu() {
         onClick={() => setDropdownOpen((prev) => !prev)}
         className='flex items-center gap-2 p-1.5 pr-3 rounded-full bg-white/90 border border-primary-100 text-gray-900 hover:bg-primary-50 transition-all cursor-pointer shadow-2xs'
       >
-        <div className='w-8 h-8 rounded-full bg-primary-500 text-white font-bold text-xs flex items-center justify-center shadow-xs'>
-          {userInitial}
-        </div>
+        <UserAvatar name={user.name} image={user.image} size='sm' className='shadow-xs' />
         <span className='text-xs font-bold text-gray-900 hidden lg:inline-block max-w-25 truncate'>
-          {session.user?.name || 'Account'}
+          {user.name || 'Account'}
         </span>
         <ChevronDown className='w-3.5 h-3.5 text-gray-400' />
       </button>
@@ -64,10 +60,10 @@ export default function UserMenu() {
         <div className='absolute right-0 top-full mt-2 w-60 bg-white rounded-2xl border border-primary-100 shadow-2xl z-50 p-2 space-y-1'>
           <div className='p-3 rounded-xl bg-primary-50 border border-primary-100 space-y-0.5'>
             <p className='text-xs font-bold text-primary-400 truncate'>
-              {session.user?.name}
+              {user.name}
             </p>
             <p className='text-[11px] text-gray-500 truncate font-medium'>
-              {session.user?.email}
+              {user.email}
             </p>
           </div>
 
@@ -89,7 +85,7 @@ export default function UserMenu() {
             <span>Saved Addresses</span>
           </Link>
 
-          {(session.user as any)?.role === 'admin' && (
+          {isAdmin && (
             <Link
               href='/admin'
               onClick={() => setDropdownOpen(false)}
