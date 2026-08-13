@@ -22,7 +22,9 @@ export default function Sidebar() {
   const userRole = ((session?.user as any)?.role || 'customer') as string;
   const isAdmin = userRole === 'admin';
 
-  const sidebarGroups = [...ADMIN_SIDEBAR_GROUPS, ...CUSTOMER_SIDEBAR_GROUPS];
+  const sidebarGroups = isAdmin
+    ? ADMIN_SIDEBAR_GROUPS
+    : CUSTOMER_SIDEBAR_GROUPS;
 
   const userInitial = session?.user?.name
     ? session.user.name.charAt(0).toUpperCase()
