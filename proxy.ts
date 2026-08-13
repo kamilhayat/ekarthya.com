@@ -1,4 +1,5 @@
 import { auth } from '@/auth';
+import { resolvePostAuthRedirect, sanitizeCallbackUrl } from '@/lib/authRedirect';
 
 export default auth((req) => {
   const isLoggedIn = !!req.auth;
@@ -11,7 +12,10 @@ export default auth((req) => {
   const isAccountRoute = pathname.startsWith('/account');
 
   if (isAuthRoute && isLoggedIn) {
-    const targetUrl = userRole === 'admin' ? '/admin' : '/';
+    const callbackUrl = sanitizeCallbackUrl(
+      req.nextUrl.searchParams.get('callbackUrl'),
+    );
+    const targetUrl = resolvePostAuthRedirect(callbackUrl, userRole);
     return Response.redirect(new URL(targetUrl, req.nextUrl));
   }
 

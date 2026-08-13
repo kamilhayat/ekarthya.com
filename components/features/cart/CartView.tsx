@@ -33,6 +33,7 @@ import AddressModal from '@/components/features/cart/AddressModal';
 import CheckoutForm from '@/components/forms/CheckoutForm';
 import CouponForm from '@/components/forms/CouponForm';
 import confetti from 'canvas-confetti';
+import { getSignInUrl } from '@/lib/authRedirect';
 
 export default function CartView() {
   const router = useRouter();
@@ -100,7 +101,7 @@ export default function CartView() {
 
   const handleCheckoutSubmit = async (data: CheckoutFormData) => {
     if (!isAuthenticated) {
-      window.location.href = '/sign-in';
+      router.push(getSignInUrl('/cart'));
       return;
     }
 

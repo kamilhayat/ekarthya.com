@@ -4,17 +4,24 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signUpSchema, SignUpFormData } from '@/server/schemas';
+import { signIn, getSession } from 'next-auth/react';
 import { User as UserIcon, Mail, Lock, ArrowRight } from 'lucide-react';
 import PrimaryInput from '@/components/forms/PrimaryInput';
 import SubmitButton from '@/components/misc/SubmitButton';
 import { createUser } from '@/server/actions';
+import { parseSessionUser } from '@/hooks/useCurrentUser';
+import { resolvePostAuthRedirect, getSignInUrl } from '@/lib/authRedirect';
 import { toast } from 'sonner';
 
 interface SignUpFormProps {
   onSuccess?: () => void;
+  callbackUrl?: string;
 }
 
-export default function SignUpForm({ onSuccess }: SignUpFormProps) {
+export default function SignUpForm({
+  onSuccess,
+  callbackUrl = '/',
+}: SignUpFormProps) {
   const router = useRouter();
 
   const {
@@ -39,12 +46,29 @@ export default function SignUpForm({ onSuccess }: SignUpFormProps) {
         password: data.password,
       });
 
-      toast.success(`Welcome ${newUser.name}! Account created successfully.`);
+      toast.success(`Welcome ${newUser.name}! Your account is ready.`);
+
+      const res = await signIn('credentials', {
+        email: data.email,
+        password: data.password,
+        redirect: false,
+      });
+
+      if (res?.error) {
+        toast.error('Account created, but sign-in failed. Please sign in manually.');
+        router.push(getSignInUrl(callbackUrl));
+        return;
+      }
 
       if (onSuccess) {
         onSuccess();
       } else {
-        router.push('/sign-in');
+        const session = await getSession();
+        const user = parseSessionUser(session);
+        const destination = resolvePostAuthRedirect(callbackUrl, user?.role);
+
+        router.push(destination);
+        router.refresh();
       }
     } catch (err: any) {
       toast.error(err.message || 'Failed to create account. Email may already be in use.');
