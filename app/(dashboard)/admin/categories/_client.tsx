@@ -99,8 +99,8 @@ export default function AdminCategoriesClient() {
             </div>
           )}
           <div className='min-w-0 space-y-0.5'>
-            <p className='font-bold text-primary-700 text-xs truncate'>{row.name}</p>
-            <span className='font-mono text-[10px] text-gray-400 block'>
+            <p className='font-bold text-primary-700 text-sm truncate'>{row.name}</p>
+            <span className='font-mono text-xs text-gray-400 block'>
               /{row.slug}
             </span>
           </div>
@@ -111,7 +111,7 @@ export default function AdminCategoriesClient() {
       header: 'Description',
       accessorKey: 'description',
       render: (row) => (
-        <p className='text-gray-500 text-xs font-normal max-w-xs line-clamp-1 italic'>
+        <p className='text-gray-500 text-sm font-normal max-w-xs line-clamp-1 italic'>
           {row.description || 'No description provided.'}
         </p>
       ),
@@ -121,8 +121,8 @@ export default function AdminCategoriesClient() {
       accessorKey: 'productsCount',
       align: 'center',
       render: (row) => (
-        <span className='px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs font-bold font-mono inline-flex items-center gap-1.5'>
-          <Package className='w-3.5 h-3.5 text-gray-400' />
+        <span className='px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-sm font-semibold font-mono inline-flex items-center gap-1.5'>
+          <Package className='w-4 h-4 text-gray-400' />
           <span>{row.productsCount || 0} products</span>
         </span>
       ),
@@ -139,8 +139,8 @@ export default function AdminCategoriesClient() {
           })
           : 'N/A';
         return (
-          <span className='text-gray-500 font-medium flex items-center gap-1.5 text-xs'>
-            <Calendar className='w-3.5 h-3.5 text-gray-400' />
+          <span className='text-gray-500 font-medium flex items-center gap-1.5 text-sm'>
+            <Calendar className='w-4 h-4 text-gray-400' />
             <span>{dateStr}</span>
           </span>
         );
@@ -155,7 +155,7 @@ export default function AdminCategoriesClient() {
           type='button'
           onClick={() => toggleCategoryStatus(row)}
           title='Click to toggle status'
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${row.isActive
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold transition-all cursor-pointer ${row.isActive
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100'
               : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200'
             }`}

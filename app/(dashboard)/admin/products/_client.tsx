@@ -95,12 +95,13 @@ export default function AdminProductsClient() {
     {
       header: 'Product Details',
       accessorKey: 'title',
+      width: '260px',
       render: (row) => {
         const categoryName = typeof row.category === 'object' ? row.category?.name : 'Uncategorized';
         const thumbnail = row.images && row.images.length > 0 ? row.images[0] : null;
 
         return (
-          <div className='flex items-center gap-3 min-w-56'>
+          <div className='flex items-start gap-3 max-w-[260px]'>
             <div className='w-10 h-10 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center font-bold text-secondary-400 shrink-0 shadow-2xs overflow-hidden'>
               {thumbnail ? (
                 <img
@@ -112,12 +113,16 @@ export default function AdminProductsClient() {
                 <Package className='w-5 h-5 text-secondary-400' />
               )}
             </div>
-            <div className='min-w-0 space-y-0.5'>
-              <p className='font-bold text-primary-700 truncate'>{row.title}</p>
-              <div className='flex items-center gap-1.5 text-[10px] font-medium text-gray-500'>
-                <span className='font-mono text-gray-400'>SKU: {row.sku}</span>
-                <span>•</span>
-                <span className='px-1.5 py-0.2 rounded bg-gray-100 text-gray-600 font-semibold'>
+            <div className='min-w-0 flex-1'>
+              <p className='font-bold text-primary-700 text-sm line-clamp-2 leading-snug'>
+                {row.title}
+              </p>
+              <div className='flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-gray-500 mt-1'>
+                <span className='font-mono text-gray-400 truncate max-w-[110px]'>
+                  SKU: {row.sku}
+                </span>
+                <span className='text-gray-300'>•</span>
+                <span className='px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-semibold truncate max-w-[90px]'>
                   {categoryName}
                 </span>
               </div>
@@ -133,19 +138,19 @@ export default function AdminProductsClient() {
       render: (row) => (
         <div className='flex flex-col items-center justify-center gap-1 min-w-28'>
           {row.isFeatured && (
-            <span className='px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold flex items-center gap-1 shadow-2xs'>
+            <span className='px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center gap-1 shadow-2xs'>
               <Sparkles className='w-3 h-3 text-amber-600' />
               Featured
             </span>
           )}
           {row.isBestSeller && (
-            <span className='px-2 py-0.5 rounded-full bg-primary-600 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-2xs'>
+            <span className='px-2 py-0.5 rounded-full bg-primary-600 text-white text-xs font-semibold flex items-center gap-1 shadow-2xs'>
               <Flame className='w-3 h-3 text-secondary-300' />
               Bestseller
             </span>
           )}
           {!row.isFeatured && !row.isBestSeller && (
-            <span className='text-gray-400 text-xs italic'>Standard</span>
+            <span className='text-gray-400 text-sm italic'>Standard</span>
           )}
         </div>
       ),
@@ -161,16 +166,16 @@ export default function AdminProductsClient() {
 
         return (
           <div className='space-y-0.5'>
-            <div className='flex items-center gap-1.5 font-extrabold text-primary-700 text-xs'>
+            <div className='flex items-center gap-1.5 font-medium text-primary-700 text-sm'>
               <span>₹{row.price}</span>
               {hasMrp && (
-                <span className='text-[10px] text-gray-400 line-through font-normal'>
+                <span className='text-xs text-gray-400 line-through font-normal'>
                   ₹{row.mrpPrice}
                 </span>
               )}
             </div>
             {discountPct > 0 && (
-              <span className='px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold'>
+              <span className='px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-semibold'>
                 {discountPct}% OFF
               </span>
             )}
@@ -186,7 +191,7 @@ export default function AdminProductsClient() {
         const inStock = row.stock > 0;
         return (
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${inStock
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-semibold ${inStock
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
               : 'bg-rose-50 text-rose-700 border border-rose-100'
               }`}
@@ -218,8 +223,8 @@ export default function AdminProductsClient() {
           })
           : 'N/A';
         return (
-          <span className='text-gray-500 font-medium flex items-center gap-1.5 text-xs'>
-            <Calendar className='w-3.5 h-3.5 text-gray-400' />
+          <span className='text-gray-500 font-medium flex items-center gap-1.5 text-sm'>
+            <Calendar className='w-4 h-4 text-gray-400' />
             <span>{dateStr}</span>
           </span>
         );
@@ -234,7 +239,7 @@ export default function AdminProductsClient() {
           type='button'
           onClick={() => toggleProductStatus(row)}
           title='Click to toggle status'
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${row.isActive
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold transition-all cursor-pointer ${row.isActive
             ? 'bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100'
             : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200'
             }`}

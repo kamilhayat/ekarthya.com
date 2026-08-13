@@ -64,7 +64,7 @@ export function useAdminOrders(filters?: OrderFilterParams) {
 
 export function useUserOrders() {
   return useQuery<OrderRecord[]>({
-    queryKey: QUERY_KEYS.orders(),
+    queryKey: QUERY_KEYS.userOrders(),
     queryFn: async () => {
       const res = await getUserOrders();
       return res?.data || [];

@@ -268,7 +268,10 @@ export default function MasterTable<T extends Record<string, any>>({
                     {columns.map((col, cIdx) => (
                       <td
                         key={cIdx}
+                        style={col.width ? { maxWidth: col.width, width: col.width } : undefined}
                         className={`p-4 align-middle ${
+                          col.width ? 'overflow-hidden' : ''
+                        } ${
                           cIdx === 0 && !selectable ? 'pl-6' : ''
                         } ${
                           cIdx === columns.length - 1 && !actions ? 'pr-6' : ''

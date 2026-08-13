@@ -7,6 +7,7 @@ export const QUERY_KEYS = {
   products: (filters?: Record<string, any>) => ['products', filters] as const,
   productById: (id: string) => ['products', id] as const,
   orders: (filters?: Record<string, any>) => ['orders', filters] as const,
+  userOrders: () => ['orders', 'user'] as const,
   orderById: (id: string) => ['orders', id] as const,
   purchasedProduct: (productId: string) => ['purchased-product', productId] as const,
   coupons: (filters?: Record<string, any>) => ['coupons', filters] as const,

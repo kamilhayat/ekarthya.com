@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { Sparkles, Flower2, Truck, Gift } from 'lucide-react';
 import { FcGoogle } from 'react-icons/fc';
-import { FaFacebook } from 'react-icons/fa';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import SignInForm from './SignInForm';
@@ -85,25 +84,14 @@ export default function SignInPage() {
               </span>
             </div>
 
-            <div className='grid grid-cols-2 gap-3 -mt-2'>
-              <button
-                type='button'
-                onClick={() => toast.info('Google Sign-In integration ready')}
-                className='py-3 px-4 rounded-2xl border border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 transition-all font-semibold text-xs text-gray-700 flex items-center justify-center gap-2 cursor-pointer shadow-sm'
-              >
-                <FcGoogle className='w-4 h-4' />
-                <span>Google</span>
-              </button>
-
-              <button
-                type='button'
-                onClick={() => toast.info('Facebook Sign-In integration ready')}
-                className='py-3 px-4 rounded-2xl border border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 transition-all font-semibold text-xs text-gray-700 flex items-center justify-center gap-2 cursor-pointer shadow-sm'
-              >
-                <FaFacebook className='w-4 h-4 text-[#1877F2]' />
-                <span>Facebook</span>
-              </button>
-            </div>
+            <button
+              type='button'
+              onClick={() => toast.info('Google Sign-In coming soon')}
+              className='w-full py-3 px-4 rounded-2xl border border-gray-200 bg-white hover:bg-primary-50 hover:border-primary-200 transition-all font-semibold text-xs text-gray-700 flex items-center justify-center gap-2 cursor-pointer shadow-sm -mt-2'
+            >
+              <FcGoogle className='w-4 h-4' />
+              <span>Continue with Google</span>
+            </button>
           </div>
 
           <p className='text-center text-xs text-gray-500 font-medium pt-1'>

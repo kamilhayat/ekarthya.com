@@ -95,10 +95,10 @@ export default function AdminCouponsClient() {
             <Ticket className='w-4 h-4 text-secondary-400' />
           </div>
           <div className='min-w-0 space-y-0.5'>
-            <p className='font-bold text-primary-700 font-mono tracking-wider text-xs uppercase'>
+            <p className='font-bold text-primary-700 font-mono tracking-wider text-sm uppercase'>
               {row.code}
             </p>
-            <span className='px-2 py-0.5 rounded-md bg-gray-100 text-gray-500 text-[10px] font-semibold uppercase'>
+            <span className='px-2 py-0.5 rounded-md bg-gray-100 text-gray-500 text-xs font-semibold uppercase'>
               {row.discountType}
             </span>
           </div>
@@ -109,7 +109,7 @@ export default function AdminCouponsClient() {
       header: 'Discount Value',
       accessorKey: 'discountValue',
       render: (row) => (
-        <span className='font-extrabold text-primary-700 text-xs'>
+        <span className='font-medium text-primary-700 text-sm'>
           {row.discountType === 'percentage'
             ? `${row.discountValue}% OFF`
             : `₹${row.discountValue} OFF`}
@@ -120,7 +120,7 @@ export default function AdminCouponsClient() {
       header: 'Min Order Amount',
       accessorKey: 'minOrderAmount',
       render: (row) => (
-        <span className='text-gray-600 text-xs font-semibold'>
+        <span className='text-gray-600 text-sm font-medium'>
           {row.minOrderAmount ? `₹${row.minOrderAmount}` : 'No Minimum'}
         </span>
       ),
@@ -130,8 +130,8 @@ export default function AdminCouponsClient() {
       accessorKey: 'usedCount',
       align: 'center',
       render: (row) => (
-        <span className='px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs font-bold font-mono inline-flex items-center gap-1'>
-          <Hash className='w-3 h-3 text-gray-400' />
+        <span className='px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-sm font-semibold font-mono inline-flex items-center gap-1'>
+          <Hash className='w-4 h-4 text-gray-400' />
           <span>
             {row.usedCount || 0}
             {row.usageLimit ? ` / ${row.usageLimit}` : ' uses'}
@@ -144,7 +144,7 @@ export default function AdminCouponsClient() {
       accessorKey: 'expiryDate',
       render: (row) => {
         if (!row.expiryDate) {
-          return <span className='text-gray-400 italic text-xs'>Never</span>;
+          return <span className='text-gray-400 italic text-sm'>Never</span>;
         }
         const dateStr = new Date(row.expiryDate).toLocaleDateString('en-US', {
           month: 'short',
@@ -155,14 +155,14 @@ export default function AdminCouponsClient() {
 
         return (
           <span
-            className={`font-medium text-xs flex items-center gap-1.5 ${
-              isExpired ? 'text-red-500 font-bold' : 'text-gray-500'
+            className={`font-medium text-sm flex items-center gap-1.5 ${
+              isExpired ? 'text-red-500 font-semibold' : 'text-gray-500'
             }`}
           >
-            <Calendar className='w-3.5 h-3.5 text-gray-400' />
+            <Calendar className='w-4 h-4 text-gray-400' />
             <span>{dateStr}</span>
             {isExpired && (
-              <span className='px-1.5 py-0.2 rounded bg-red-100 text-red-600 text-[9px] font-bold'>
+              <span className='px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-xs font-semibold'>
                 Expired
               </span>
             )}
@@ -179,7 +179,7 @@ export default function AdminCouponsClient() {
           type='button'
           onClick={() => toggleCouponStatus(row)}
           title='Click to toggle status'
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold transition-all cursor-pointer ${
             row.isActive
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100'
               : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200'
