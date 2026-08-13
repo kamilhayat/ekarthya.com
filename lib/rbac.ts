@@ -1,4 +1,4 @@
-import { UserRole } from '@/server/models/user.model';
+import { UserRole } from '@/types/user';
 
 export function isAdmin(role?: string | null): boolean {
   return role === 'admin';
@@ -15,3 +15,5 @@ export function hasRole(
   if (!userRole) return false;
   return allowedRoles.includes(userRole as UserRole);
 }
+
+export type { UserRole };

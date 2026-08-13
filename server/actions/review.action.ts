@@ -425,3 +425,22 @@ export async function canUserReviewProduct(productId: string) {
     handleServerError(error, 'Failed to check review eligibility');
   }
 }
+
+export async function getFeaturedReviews(limit = 3) {
+  try {
+    await connectToDatabase();
+
+    const reviews = await Review.find({ rating: { $gte: 4 } })
+      .populate('user', 'name')
+      .populate('product', 'title')
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .lean();
+
+    return {
+      data: reviews.map(formatReview),
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to fetch featured reviews');
+  }
+}

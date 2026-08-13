@@ -4,7 +4,10 @@ import connectToDatabase from '@/server/mongoose';
 import Order from '@/server/models/order.model';
 import Product from '@/server/models/product.model';
 import Cart from '@/server/models/cart.model';
+import Coupon from '@/server/models/coupon.model';
 import { auth } from '@/auth';
+import { requireAdmin } from '@/lib/requireAdmin';
+import { calculateCouponDiscount } from '@/lib/couponUtils';
 import { createOrderSchema, CreateOrderData } from '@/server/schemas/order.schema';
 import { OrderStatus } from '@/server/models/order.model';
 import {
@@ -18,17 +21,6 @@ import { PaginatedResponse } from '@/types/pagination';
 export interface OrderFilterParams extends CommonFilterParams {
   status?: string;
   paymentMethod?: string;
-}
-
-async function requireAdmin() {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError('Please sign in to continue', StatusCodes.UNAUTHORIZED);
-  }
-  if ((session.user as any).role !== 'admin') {
-    throw new AppError('Admin access required', StatusCodes.FORBIDDEN);
-  }
-  return session;
 }
 
 function generateOrderNumber() {
@@ -131,6 +123,49 @@ export async function createOrder(data: CreateOrderData) {
       }
     }
 
+    if (parsed.discountCode) {
+      const coupon = await Coupon.findOne({
+        code: parsed.discountCode.toUpperCase(),
+        isActive: true,
+      });
+
+      if (!coupon) {
+        throw new AppError('Invalid or expired promo code', StatusCodes.BAD_REQUEST);
+      }
+
+      if (coupon.expiryDate && new Date(coupon.expiryDate) < new Date()) {
+        throw new AppError('This promo code has expired', StatusCodes.BAD_REQUEST);
+      }
+
+      if (coupon.minOrderAmount && parsed.subtotal < coupon.minOrderAmount) {
+        throw new AppError(
+          `Minimum order amount to use this coupon is ₹${coupon.minOrderAmount}`,
+          StatusCodes.BAD_REQUEST,
+        );
+      }
+
+      if (
+        coupon.usageLimit !== undefined &&
+        coupon.usageLimit !== null &&
+        coupon.usedCount >= coupon.usageLimit
+      ) {
+        throw new AppError('This coupon usage limit has been reached', StatusCodes.BAD_REQUEST);
+      }
+
+      const expectedDiscount = calculateCouponDiscount(
+        {
+          discountType: coupon.discountType,
+          discountValue: coupon.discountValue,
+          maxDiscountAmount: coupon.maxDiscountAmount,
+        },
+        parsed.subtotal,
+      );
+
+      if (expectedDiscount !== parsed.discountAmount) {
+        throw new AppError('Invalid discount amount for this coupon', StatusCodes.BAD_REQUEST);
+      }
+    }
+
     const order = await Order.create({
       user: userId,
       orderNumber: generateOrderNumber(),
@@ -159,6 +194,13 @@ export async function createOrder(data: CreateOrderData) {
       await Product.findByIdAndUpdate(item.productId, {
         $inc: { stock: -item.quantity },
       });
+    }
+
+    if (parsed.discountCode) {
+      await Coupon.findOneAndUpdate(
+        { code: parsed.discountCode.toUpperCase() },
+        { $inc: { usedCount: 1 } },
+      );
     }
 
     await Cart.findOneAndUpdate(

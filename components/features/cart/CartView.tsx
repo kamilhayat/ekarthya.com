@@ -76,8 +76,7 @@ export default function CartView() {
   }, [placedOrderNumber, router]);
 
   // Discount State from Promo Coupon Code
-  const [appliedDiscountPercent, setAppliedDiscountPercent] =
-    useState<number>(0);
+  const [appliedDiscountAmount, setAppliedDiscountAmount] = useState<number>(0);
   const [appliedCouponCode, setAppliedCouponCode] = useState<string>('');
 
   const selectedAddr =
@@ -96,9 +95,7 @@ export default function CartView() {
     rawSubtotal >= freeShippingThreshold || rawSubtotal === 0;
   const shippingFee = isFreeShipping ? 0 : standardShippingFee;
 
-  const discountAmount = Math.round(
-    (rawSubtotal * appliedDiscountPercent) / 100,
-  );
+  const discountAmount = appliedDiscountAmount;
   const totalAmount = Math.max(0, rawSubtotal - discountAmount + shippingFee);
 
   const handleCheckoutSubmit = async (data: CheckoutFormData) => {
@@ -464,12 +461,12 @@ export default function CartView() {
               {/* Coupon Form Component */}
               <CouponForm
                 orderAmount={rawSubtotal}
-                onApplyDiscount={(percent, code) => {
-                  setAppliedDiscountPercent(percent);
+                onApplyDiscount={(amount, code) => {
+                  setAppliedDiscountAmount(amount);
                   setAppliedCouponCode(code);
                 }}
                 onRemoveDiscount={() => {
-                  setAppliedDiscountPercent(0);
+                  setAppliedDiscountAmount(0);
                   setAppliedCouponCode('');
                 }}
               />
@@ -482,7 +479,7 @@ export default function CartView() {
                   </span>
                 </div>
 
-                {appliedDiscountPercent > 0 && (
+                {appliedDiscountAmount > 0 && (
                   <div className='flex justify-between text-emerald-700 font-semibold'>
                     <span>Promo Discount ({appliedCouponCode})</span>
                     <span>-{formatCurrency(discountAmount)}</span>

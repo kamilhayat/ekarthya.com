@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document, Model } from 'mongoose';
 
 export interface IContactMessage extends Document {
   name: string;
@@ -20,7 +20,7 @@ const ContactMessageSchema = new Schema<IContactMessage>(
   { timestamps: true },
 );
 
-const ContactMessage =
+const ContactMessage: Model<IContactMessage> =
   mongoose.models.ContactMessage ||
   mongoose.model<IContactMessage>('ContactMessage', ContactMessageSchema);
 

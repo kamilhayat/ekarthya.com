@@ -11,9 +11,10 @@ import {
   MapPin,
   Star,
   Mail,
+  MessageSquare,
   LucideIcon,
 } from 'lucide-react';
-import { UserRole } from '@/server/models/user.model';
+import { UserRole } from '@/types/user';
 
 export interface SidebarGroup {
   section: string;
@@ -71,6 +72,12 @@ export const ADMIN_SIDEBAR_GROUPS: SidebarGroup[] = [
         name: 'Newsletters',
         href: '/admin/newsletters',
         icon: Mail,
+        role: 'admin',
+      },
+      {
+        name: 'Contact Messages',
+        href: '/admin/contact-messages',
+        icon: MessageSquare,
         role: 'admin',
       },
       {

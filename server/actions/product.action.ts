@@ -6,6 +6,7 @@ import Product from '@/server/models/product.model';
 import Category from '@/server/models/category.model';
 import { productSchema, ProductFormData } from '@/server/schemas/product.schema';
 import { buildMongoQuery, CommonFilterParams } from '@/lib/mongoQueryBuilder';
+import { requireAdmin } from '@/lib/requireAdmin';
 import {
   toPlainObject,
   handleServerError,
@@ -22,6 +23,7 @@ export interface ProductFilterParams extends CommonFilterParams {
 
 export async function createProduct(rawProductData: ProductFormData) {
   try {
+    await requireAdmin();
     const validatedData = productSchema.parse(rawProductData);
     await connectToDatabase();
 
@@ -60,12 +62,32 @@ export async function getAllProducts(
   try {
     await connectToDatabase();
 
-    const { query, page, limit, skip } = buildMongoQuery(filters, [
-      'title',
-      'sku',
-      'slug',
-      'description',
-    ]);
+    const { query, page, limit, skip } = buildMongoQuery(
+      filters ? { ...filters, search: undefined } : filters,
+      ['title', 'sku', 'slug', 'description'],
+    );
+
+    if (filters?.search && filters.search.trim()) {
+      const searchRegex = new RegExp(filters.search.trim(), 'i');
+      const orConditions: Record<string, unknown>[] = [
+        { title: searchRegex },
+        { sku: searchRegex },
+        { slug: searchRegex },
+        { description: searchRegex },
+      ];
+
+      const matchingCategories = await Category.find({ name: searchRegex })
+        .select('_id')
+        .lean();
+
+      if (matchingCategories.length > 0) {
+        orConditions.push({
+          category: { $in: matchingCategories.map((cat) => cat._id) },
+        });
+      }
+
+      query.$or = orConditions;
+    }
 
     if (filters?.category && filters.category !== 'all') {
       if (filters.category.match(/^[0-9a-fA-F]{24}$/)) {
@@ -130,6 +152,7 @@ export async function updateProduct(
   rawProductData: Partial<ProductFormData>,
 ) {
   try {
+    await requireAdmin();
     await connectToDatabase();
 
     const updateData: any = { ...rawProductData };
@@ -161,6 +184,7 @@ export async function updateProduct(
 
 export async function deleteProduct(id: string) {
   try {
+    await requireAdmin();
     await connectToDatabase();
     const deletedProduct = await Product.findByIdAndDelete(id);
     if (!deletedProduct) {

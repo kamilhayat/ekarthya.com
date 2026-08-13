@@ -7,10 +7,15 @@ import { couponApplySchema, CouponApplyFormData } from '@/server/schemas/coupon.
 import { Tag, Check, X, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { validateCouponByCode } from '@/server/actions/coupon.action';
+import {
+  calculateCouponDiscount,
+  formatCouponLabel,
+} from '@/lib/couponUtils';
+import { formatCurrency } from '@/lib/utils';
 
 interface CouponFormProps {
   orderAmount?: number;
-  onApplyDiscount?: (discountPercent: number, code: string) => void;
+  onApplyDiscount?: (discountAmount: number, code: string) => void;
   onRemoveDiscount?: () => void;
 }
 
@@ -22,7 +27,8 @@ export default function CouponForm({
   const [isValidating, setIsValidating] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState<{
     code: string;
-    discountPercent: number;
+    label: string;
+    discountAmount: number;
   } | null>(null);
 
   const {
@@ -50,8 +56,8 @@ export default function CouponForm({
     try {
       const res = await validateCouponByCode(codeUpper, orderAmount);
 
-      if (res && (res as any).error) {
-        const errorMsg = (res as any).error || 'Invalid promo code';
+      if (res && (res as { error?: string }).error) {
+        const errorMsg = (res as { error?: string }).error || 'Invalid promo code';
         setError('code', { type: 'manual', message: errorMsg });
         toast.error(errorMsg);
         return;
@@ -59,21 +65,40 @@ export default function CouponForm({
 
       if (res?.success && res.data) {
         const coupon = res.data;
-        const discount = coupon.discountValue || 0;
+        const discountAmount = calculateCouponDiscount(
+          {
+            discountType: coupon.discountType,
+            discountValue: coupon.discountValue,
+            maxDiscountAmount: coupon.maxDiscountAmount,
+          },
+          orderAmount,
+        );
+        const label = formatCouponLabel({
+          discountType: coupon.discountType,
+          discountValue: coupon.discountValue,
+        });
 
-        setAppliedCoupon({ code: coupon.code, discountPercent: discount });
-        toast.success(`Coupon "${coupon.code}" applied! Saved ${discount}% off`);
+        setAppliedCoupon({
+          code: coupon.code,
+          label,
+          discountAmount,
+        });
+        toast.success(
+          `Coupon "${coupon.code}" applied! You save ${formatCurrency(discountAmount)}`,
+        );
 
         if (onApplyDiscount) {
-          onApplyDiscount(discount, coupon.code);
+          onApplyDiscount(discountAmount, coupon.code);
         }
       } else {
-        const errorMsg = (res as any)?.message || 'Invalid or expired promo code';
+        const errorMsg =
+          (res as { message?: string })?.message || 'Invalid or expired promo code';
         setError('code', { type: 'manual', message: errorMsg });
         toast.error(errorMsg);
       }
-    } catch (err: any) {
-      const msg = err.message || 'Invalid or expired promo code';
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : 'Invalid or expired promo code';
       setError('code', { type: 'manual', message: msg });
       toast.error(msg);
     } finally {
@@ -95,7 +120,6 @@ export default function CouponForm({
   return (
     <div className='space-y-2 pt-1'>
       {appliedCoupon ? (
-        /* Applied Coupon Badge Pill */
         <div className='p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs transition-all'>
           <div className='flex items-center gap-2'>
             <div className='p-1.5 rounded-lg bg-emerald-700 text-white'>
@@ -105,11 +129,11 @@ export default function CouponForm({
               <div className='flex items-center gap-1.5 font-bold text-emerald-900'>
                 <span>{appliedCoupon.code}</span>
                 <span className='px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]'>
-                  {appliedCoupon.discountPercent}% OFF
+                  {appliedCoupon.label}
                 </span>
               </div>
               <p className='text-[11px] text-emerald-700 font-medium'>
-                Discount applied to order subtotal
+                Saving {formatCurrency(appliedCoupon.discountAmount)} on subtotal
               </p>
             </div>
           </div>
@@ -124,7 +148,6 @@ export default function CouponForm({
           </button>
         </div>
       ) : (
-        /* Coupon Input Form */
         <form onSubmit={handleSubmit(handleApplyCoupon)} className='space-y-1.5'>
           <div className='flex items-center justify-between text-xs font-semibold text-gray-700'>
             <span className='flex items-center gap-1 text-[#0F382C]'>

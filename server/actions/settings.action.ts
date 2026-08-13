@@ -10,6 +10,7 @@ import {
   toPlainObject,
   handleServerError,
 } from '@/lib/actionHelpers';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 export async function getStoreSettings() {
   try {
@@ -41,6 +42,7 @@ export async function updateStoreSettings(
   rawSettingsData: StoreSettingsFormData,
 ) {
   try {
+    await requireAdmin();
     const validatedData = storeSettingsSchema.parse(rawSettingsData);
     await connectToDatabase();
 

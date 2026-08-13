@@ -1,7 +1,7 @@
 import { getAllProducts } from '@/server/actions';
 import ProductShowcase from '@/components/features/storefront/ProductShowcase';
 import { Metadata } from 'next';
-import { Sparkles, Layers } from 'lucide-react';
+import { Sparkles, Layers, Search } from 'lucide-react';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -13,14 +13,36 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ProductsPage() {
-  const result = await getAllProducts({ page: 1, limit: 50 });
+interface ProductsPageProps {
+  searchParams: Promise<{ search?: string; category?: string }>;
+}
+
+export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+  const params = await searchParams;
+  const searchQuery = params.search?.trim() || '';
+  const categoryFilter = params.category?.trim() || '';
+
+  const result = await getAllProducts({
+    page: 1,
+    limit: 50,
+    search: searchQuery || undefined,
+    category: categoryFilter || undefined,
+    isActive: true,
+  });
   const products = result?.data || [];
+  const totalCount = result?.totalCount ?? products.length;
+
+  const pageTitle = searchQuery
+    ? `Results for "${searchQuery}"`
+    : categoryFilter
+      ? 'Category Products'
+      : 'All Products';
 
   return (
     <div className='bg-stone-50/40 min-h-screen'>
       <div className='relative bg-linear-to-b from-primary-50/60 via-stone-50/40 to-white border-b border-primary-100/70 overflow-hidden'>
-        <div className='absolute inset-0 pointer-events-none opacity-[0.04]'
+        <div
+          className='absolute inset-0 pointer-events-none opacity-[0.04]'
           style={{
             backgroundImage: `radial-gradient(circle at 1px 1px, #d4a0b0 1px, transparent 0)`,
             backgroundSize: '28px 28px',
@@ -32,38 +54,68 @@ export default async function ProductsPage() {
               Home
             </Link>
             <span>/</span>
-            <span className='text-primary-600 font-bold'>All Products</span>
+            <span className='text-primary-600 font-bold'>Products</span>
+            {searchQuery && (
+              <>
+                <span>/</span>
+                <span className='text-primary-600 font-bold truncate max-w-[200px]'>
+                  Search
+                </span>
+              </>
+            )}
           </div>
           <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-5 bg-white/80 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-primary-100 shadow-xl'>
             <div className='space-y-3 max-w-xl text-left'>
               <div className='inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary-50 text-primary-600 border border-primary-100 text-[10px] font-extrabold uppercase tracking-widest shadow-2xs'>
-                <Sparkles className='w-3.5 h-3.5 text-secondary-500' />
-                Ekarthya Collection
+                {searchQuery ? (
+                  <>
+                    <Search className='w-3.5 h-3.5 text-secondary-500' />
+                    Search Results
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className='w-3.5 h-3.5 text-secondary-500' />
+                    Ekarthya Collection
+                  </>
+                )}
               </div>
 
               <h1 className='font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight leading-tight'>
-                All Products
+                {pageTitle}
               </h1>
 
               <p className='text-xs sm:text-sm text-gray-500 font-medium leading-relaxed'>
-                Discover handpicked fresh blooms, preserved floral cloches, and handmade DIY craft kits — crafted with love.
+                {searchQuery
+                  ? `Showing products matching "${searchQuery}" across titles, descriptions, SKUs, and categories.`
+                  : 'Discover handpicked fresh blooms, preserved floral cloches, and handmade DIY craft kits — crafted with love.'}
               </p>
 
               <span className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200/80 text-xs font-mono font-bold text-gray-700'>
                 <Layers className='w-3.5 h-3.5 text-primary-500' />
-                {products.length} {products.length === 1 ? 'Product' : 'Products'}
+                {totalCount} {totalCount === 1 ? 'Product' : 'Products'}
               </span>
+
+              {searchQuery && (
+                <Link
+                  href='/products'
+                  className='inline-flex text-xs font-bold text-primary-600 hover:text-primary-700 underline underline-offset-2'
+                >
+                  Clear search
+                </Link>
+              )}
             </div>
 
             <div className='hidden sm:flex flex-col gap-2 shrink-0'>
-              {['Handcrafted', 'Premium Quality', 'Fast Delivery', 'Easy Returns'].map((tag) => (
-                <span
-                  key={tag}
-                  className='px-4 py-1.5 rounded-full bg-primary-50 border border-primary-100 text-primary-600 text-[10px] font-extrabold uppercase tracking-widest text-center'
-                >
-                  {tag}
-                </span>
-              ))}
+              {['Handcrafted', 'Premium Quality', 'Fast Delivery', 'Easy Returns'].map(
+                (tag) => (
+                  <span
+                    key={tag}
+                    className='px-4 py-1.5 rounded-full bg-primary-50 border border-primary-100 text-primary-600 text-[10px] font-extrabold uppercase tracking-widest text-center'
+                  >
+                    {tag}
+                  </span>
+                ),
+              )}
             </div>
           </div>
         </div>

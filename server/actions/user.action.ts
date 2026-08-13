@@ -10,6 +10,7 @@ import {
   AppError,
   StatusCodes,
 } from '@/lib/actionHelpers';
+import { requireAdmin } from '@/lib/requireAdmin';
 import { PaginatedResponse } from '@/types/pagination';
 import bcrypt from 'bcryptjs';
 
@@ -107,6 +108,7 @@ export async function getAllUsers(
   filters?: UserFilterParams,
 ): Promise<PaginatedResponse<any>> {
   try {
+    await requireAdmin();
     await connectToDatabase();
 
     const { query, page, limit, skip } = buildMongoQuery(filters, [
@@ -136,6 +138,7 @@ export async function getAllUsers(
 
 export async function updateUserRole(userId: string, newRole: UserRole) {
   try {
+    await requireAdmin();
     await connectToDatabase();
     const updatedUser = await User.findByIdAndUpdate(
       userId,

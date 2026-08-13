@@ -13,8 +13,6 @@ import {
   Layers,
   Sparkles,
   Image as ImageIcon,
-  Plus,
-  Trash2,
   Wand2,
   BadgePercent,
   Settings2,
@@ -35,6 +33,7 @@ import {
   ProductRecord,
 } from '@/hooks/useProducts';
 import { useCategories } from '@/hooks/useCategories';
+import R2Uploader from '@/r2-storage/R2Uploader';
 
 export interface ProductFormProps {
   initialData?: ProductRecord | null;
@@ -63,9 +62,6 @@ export default function ProductForm({
     label: cat.name,
     value: cat._id,
   }));
-
-  // Dynamic Image URL Inputs State
-  const [imageUrlInput, setImageUrlInput] = useState('');
 
   const {
     control,
@@ -136,18 +132,6 @@ export default function ProductForm({
     const randomNum = Math.floor(100 + Math.random() * 900);
     const generatedSku = `${prefix}-${catPart}-${titlePart}-${randomNum}`;
     setValue('sku', generatedSku);
-  };
-
-  const addImageUrl = () => {
-    if (!imageUrlInput.trim()) return;
-    const updated = [...watchedImages, imageUrlInput.trim()];
-    setValue('images', updated);
-    setImageUrlInput('');
-  };
-
-  const removeImageUrl = (index: number) => {
-    const updated = watchedImages.filter((_, i) => i !== index);
-    setValue('images', updated);
   };
 
   const onSubmit = (data: ProductFormData) => {
@@ -412,52 +396,25 @@ export default function ProductForm({
                     Product Media Gallery
                   </h3>
                   <p className='text-gray-400 text-xs font-medium'>
-                    Add image URLs to showcase your product gallery on store pages.
+                    Upload product images to Cloudflare R2 storage.
                   </p>
                 </div>
               </div>
 
-              <div className='flex items-center gap-2'>
-                <div className='flex-1'>
-                  <input
-                    type='text'
-                    value={imageUrlInput}
-                    onChange={(e) => setImageUrlInput(e.target.value)}
-                    placeholder='Paste image URL (e.g. https://images.unsplash.com/...)'
-                    className='w-full px-4 py-3 rounded-xl border border-gray-200 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-400 bg-white'
-                  />
-                </div>
-                <button
-                  type='button'
-                  onClick={addImageUrl}
-                  className='px-5 py-3 rounded-xl bg-primary-500 text-white hover:bg-primary-600 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs'
-                >
-                  <Plus className='w-4 h-4' />
-                  <span>Add Image</span>
-                </button>
-              </div>
+              <R2Uploader
+                folder='products'
+                maxFiles={10}
+                value={watchedImages}
+                onChange={(urls) => setValue('images', urls)}
+              />
 
-              {watchedImages.length > 0 ? (
-                <div className='grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4 pt-2'>
-                  {watchedImages.map((url, index) => (
-                    <div key={index} className='relative group aspect-square rounded-2xl border border-gray-200 overflow-hidden bg-gray-50 shadow-2xs'>
-                      <img src={url} alt={`Product ${index + 1}`} className='w-full h-full object-cover' />
-                      <button
-                        type='button'
-                        onClick={() => removeImageUrl(index)}
-                        className='absolute top-2 right-2 p-1.5 rounded-lg bg-red-600/90 text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shadow-xs'
-                        title='Remove Image'
-                      >
-                        <Trash2 className='w-4 h-4' />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
+              {watchedImages.length === 0 && (
                 <div className='p-8 rounded-2xl border border-dashed border-gray-200 text-center text-gray-400 space-y-1'>
                   <ImageIcon className='w-8 h-8 mx-auto text-gray-300' />
-                  <p className='text-xs font-semibold'>No images added yet.</p>
-                  <p className='text-[11px] text-gray-400'>Paste image URLs above and click "Add Image".</p>
+                  <p className='text-xs font-semibold'>No images uploaded yet.</p>
+                  <p className='text-[11px] text-gray-400'>
+                    Upload images above — the first image becomes the product tile cover.
+                  </p>
                 </div>
               )}
             </motion.div>

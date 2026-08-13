@@ -30,12 +30,6 @@ export interface OrderItem {
   giftNote?: string;
 }
 
-export interface CourierDetails {
-  driverName: string;
-  contact: string;
-  trackingCode: string;
-}
-
 export interface Order {
   id: string;
   orderNumber: string;
@@ -60,7 +54,6 @@ export interface Order {
     | 'Delivered'
     | 'Cancelled';
   createdAt: string;
-  courierDetails?: CourierDetails;
 }
 
 export interface CustomerDetails {

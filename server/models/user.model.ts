@@ -1,7 +1,8 @@
 import { Schema, model, models, Document, Model } from 'mongoose';
+import { UserRole } from '@/types/user';
 
+export type { UserRole };
 export type AddressLabel = 'Home' | 'Work' | 'Other';
-export type UserRole = 'customer' | 'admin';
 
 export interface IAddress {
   _id?: string;

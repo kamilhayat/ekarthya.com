@@ -9,6 +9,7 @@ import {
   AppError,
   StatusCodes,
 } from '@/lib/actionHelpers';
+import { requireAdmin } from '@/lib/requireAdmin';
 import { PaginatedResponse } from '@/types/pagination';
 import { z } from 'zod';
 
@@ -57,6 +58,7 @@ export async function getAllNewsletters(
   filters?: CommonFilterParams & { status?: string },
 ): Promise<PaginatedResponse<any>> {
   try {
+    await requireAdmin();
     await connectToDatabase();
 
     const { query, page, limit, skip } = buildMongoQuery(filters, ['email']);
@@ -87,6 +89,7 @@ export async function getAllNewsletters(
 
 export async function toggleNewsletterStatus(id: string) {
   try {
+    await requireAdmin();
     await connectToDatabase();
     const subscriber = await Newsletter.findById(id);
 
@@ -105,6 +108,7 @@ export async function toggleNewsletterStatus(id: string) {
 
 export async function deleteNewsletter(id: string) {
   try {
+    await requireAdmin();
     await connectToDatabase();
     const deletedSubscriber = await Newsletter.findByIdAndDelete(id);
     if (!deletedSubscriber) {

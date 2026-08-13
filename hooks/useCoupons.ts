@@ -83,7 +83,7 @@ export function useUpdateCoupon() {
       toast.success(`Coupon "${updatedCoupon.code}" updated successfully`);
       queryClient.invalidateQueries({ queryKey: ['coupons'] });
       queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.couponById(updatedCoupon._id),
+        queryKey: QUERY_KEYS.couponById(String(updatedCoupon._id)),
       });
     },
     onError: (error: any) => {
@@ -103,7 +103,7 @@ export function useDeleteCoupon() {
       toast.success(`Coupon "${deletedCoupon.code}" deleted successfully`);
       queryClient.invalidateQueries({ queryKey: ['coupons'] });
       queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.couponById(deletedCoupon._id),
+        queryKey: QUERY_KEYS.couponById(String(deletedCoupon._id)),
       });
     },
     onError: (error: any) => {

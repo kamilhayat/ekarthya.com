@@ -12,6 +12,7 @@ import {
   AppError,
   StatusCodes,
 } from '@/lib/actionHelpers';
+import { requireAdmin } from '@/lib/requireAdmin';
 import { PaginatedResponse } from '@/types/pagination';
 
 export interface CategoryFilterParams extends CommonFilterParams {
@@ -20,6 +21,7 @@ export interface CategoryFilterParams extends CommonFilterParams {
 
 export async function createCategory(rawCategoryData: CategoryFormData) {
   try {
+    await requireAdmin();
     const validatedData = categorySchema.parse(rawCategoryData);
     await connectToDatabase();
 
@@ -138,6 +140,7 @@ export async function updateCategory(
   rawCategoryData: Partial<CategoryFormData>,
 ) {
   try {
+    await requireAdmin();
     await connectToDatabase();
 
     const updateData: any = { ...rawCategoryData };
@@ -167,6 +170,7 @@ export async function updateCategory(
 
 export async function deleteCategory(id: string) {
   try {
+    await requireAdmin();
     await connectToDatabase();
     const deletedCategory = await Category.findByIdAndDelete(id);
     if (!deletedCategory) {

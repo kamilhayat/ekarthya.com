@@ -1,7 +1,7 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { UserRole } from '@/server/models/user.model';
+import { UserRole } from '@/types/user';
 import { hasRole } from '@/lib/rbac';
 
 interface RoleGuardProps {

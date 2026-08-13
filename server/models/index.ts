@@ -18,3 +18,15 @@ export * from './order.model';
 
 export { default as Newsletter } from './newsletter.model';
 export * from './newsletter.model';
+
+export { default as Review } from './review.model';
+export * from './review.model';
+
+export { default as Cart } from './cart.model';
+export * from './cart.model';
+
+export { default as Wishlist } from './wishlist.model';
+export * from './wishlist.model';
+
+export { default as ContactMessage } from './contactMessage.model';
+export * from './contactMessage.model';

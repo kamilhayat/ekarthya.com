@@ -10,6 +10,7 @@ import {
   AppError,
   StatusCodes,
 } from '@/lib/actionHelpers';
+import { requireAdmin } from '@/lib/requireAdmin';
 import { PaginatedResponse } from '@/types/pagination';
 
 export interface CouponFilterParams extends CommonFilterParams {
@@ -19,6 +20,7 @@ export interface CouponFilterParams extends CommonFilterParams {
 
 export async function createCoupon(rawCouponData: CouponFormData) {
   try {
+    await requireAdmin();
     const validatedData = couponSchema.parse(rawCouponData);
     await connectToDatabase();
 
@@ -46,6 +48,7 @@ export async function getAllCoupons(
   filters?: CouponFilterParams,
 ): Promise<PaginatedResponse<any>> {
   try {
+    await requireAdmin();
     await connectToDatabase();
 
     const { query, page, limit, skip } = buildMongoQuery(filters, ['code']);
@@ -76,6 +79,7 @@ export async function getAllCoupons(
 
 export async function getCouponById(id: string) {
   try {
+    await requireAdmin();
     await connectToDatabase();
     const coupon = await Coupon.findById(id);
     if (!coupon) {
@@ -92,6 +96,7 @@ export async function updateCoupon(
   rawCouponData: Partial<CouponFormData>,
 ) {
   try {
+    await requireAdmin();
     await connectToDatabase();
 
     const updateData: any = { ...rawCouponData };
@@ -161,6 +166,7 @@ export async function validateCouponByCode(code: string, orderAmount: number = 0
 
 export async function deleteCoupon(id: string) {
   try {
+    await requireAdmin();
     await connectToDatabase();
     const deletedCoupon = await Coupon.findByIdAndDelete(id);
     if (!deletedCoupon) {

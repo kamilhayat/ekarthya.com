@@ -21,4 +21,5 @@ export const QUERY_KEYS = {
   wishlist: () => ['wishlist'] as const,
   addresses: () => ['addresses'] as const,
   newsletters: (filters?: Record<string, any>) => ['newsletters', filters] as const,
+  contactMessages: (filters?: Record<string, any>) => ['contact-messages', filters] as const,
 } as const;

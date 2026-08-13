@@ -2,40 +2,35 @@
 
 import { Star, Quote, Heart, CheckCircle2 } from 'lucide-react';
 
-const REVIEWS = [
-  {
-    id: 1,
-    name: 'Ananya Sharma',
-    city: 'New Delhi',
-    rating: 5,
-    comment:
-      'The preserved floral cloche is breathtaking! It arrived in pristine condition and looks so luxurious on my side table. Ekarthya’s craftsmanship is unmatched.',
-    date: '2 days ago',
-    verified: true,
-  },
-  {
-    id: 2,
-    name: 'Rohan Malhotra',
-    city: 'Mumbai',
-    rating: 5,
-    comment:
-      'Ordered the DIY Botanical Frame Kit for my anniversary. My wife and I loved assembling it together. High quality materials and super clear instructions!',
-    date: '1 week ago',
-    verified: true,
-  },
-  {
-    id: 3,
-    name: 'Priya Nair',
-    city: 'Bengaluru',
-    rating: 5,
-    comment:
-      'Fresh roses bouquet was delivered right on time in Bangalore. Smelled divine and stayed fresh for over a week. Will definitely order again!',
-    date: '2 weeks ago',
-    verified: true,
-  },
-];
+export interface FeaturedReview {
+  id: string;
+  author: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  productTitle?: string;
+}
 
-export default function CustomerReviews() {
+function formatReviewDate(dateString: string) {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays <= 0) return 'Today';
+  if (diffDays === 1) return '1 day ago';
+  if (diffDays < 7) return `${diffDays} days ago`;
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)} week${Math.floor(diffDays / 7) > 1 ? 's' : ''} ago`;
+  return date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+interface CustomerReviewsProps {
+  reviews?: FeaturedReview[];
+}
+
+export default function CustomerReviews({ reviews = [] }: CustomerReviewsProps) {
+  if (reviews.length === 0) return null;
+
   return (
     <section className='max-container padding-container-sm space-y-8'>
       <div className='text-center space-y-2 max-w-xl mx-auto'>
@@ -50,7 +45,7 @@ export default function CustomerReviews() {
         </p>
       </div>
       <div className='grid grid-cols-1 md:grid-cols-3 gap-6 pt-2'>
-        {REVIEWS.map((rev) => (
+        {reviews.map((rev) => (
           <div
             key={rev.id}
             className='p-6 rounded-3xl bg-white border border-primary-100/80 shadow-2xs hover:shadow-xl hover:border-primary-200 transition-all duration-300 flex flex-col justify-between space-y-4 group'
@@ -71,14 +66,16 @@ export default function CustomerReviews() {
             <div className='pt-3 border-t border-gray-100 flex items-center justify-between'>
               <div>
                 <h4 className='font-bold text-xs text-gray-900 flex items-center gap-1.5'>
-                  {rev.name}
-                  {/* {rev.verified && (
-                    <CheckCircle2 className='w-3.5 h-3.5 text-emerald-500 inline' title='Verified Buyer' />
-                  )} */}
+                  {rev.author}
+                  <CheckCircle2 className='w-3.5 h-3.5 text-emerald-500' aria-label='Verified Buyer' />
                 </h4>
-                <span className='text-[10px] text-gray-400 font-medium'>{rev.city}</span>
+                {rev.productTitle && (
+                  <span className='text-[10px] text-gray-400 font-medium'>{rev.productTitle}</span>
+                )}
               </div>
-              <span className='text-[10px] text-gray-400 font-medium'>{rev.date}</span>
+              <span className='text-[10px] text-gray-400 font-medium'>
+                {formatReviewDate(rev.createdAt)}
+              </span>
             </div>
           </div>
         ))}

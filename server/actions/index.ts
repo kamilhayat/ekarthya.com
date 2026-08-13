@@ -8,3 +8,4 @@ export * from './cart.action';
 export * from './address.action';
 export * from './order.action';
 export * from './review.action';
+export * from './contact.action';

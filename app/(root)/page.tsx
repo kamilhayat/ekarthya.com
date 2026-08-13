@@ -1,4 +1,4 @@
-import { getAllProducts } from '@/server/actions';
+import { getAllProducts, getFeaturedReviews } from '@/server/actions';
 import Image from 'next/image';
 import HeroSection from '@/components/features/storefront/HeroSection';
 import CategoryShowcase from '@/components/features/storefront/CategoryShowcase';
@@ -35,8 +35,19 @@ export const metadata: Metadata = {
 };
 
 export default async function StorefrontPage() {
-  const result = await getAllProducts({ page: 1, limit: 30 });
+  const [result, reviewsResult] = await Promise.all([
+    getAllProducts({ page: 1, limit: 30, isActive: true }),
+    getFeaturedReviews(3),
+  ]);
   const products = result?.data || [];
+  const featuredReviews = (reviewsResult?.data || []).map((review: any) => ({
+    id: review.id,
+    author: review.author,
+    rating: review.rating,
+    comment: review.comment,
+    createdAt: review.createdAt,
+    productTitle: review.product?.title,
+  }));
 
   return (
     <>
@@ -55,7 +66,7 @@ export default async function StorefrontPage() {
         />
       </section>
       <InstagramGallery />
-      <CustomerReviews />
+      <CustomerReviews reviews={featuredReviews} />
     </>
   );
 }

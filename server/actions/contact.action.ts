@@ -8,6 +8,9 @@ import {
   AppError,
   StatusCodes,
 } from '@/lib/actionHelpers';
+import { requireAdmin } from '@/lib/requireAdmin';
+import { buildMongoQuery, CommonFilterParams } from '@/lib/mongoQueryBuilder';
+import { PaginatedResponse } from '@/types/pagination';
 import { z } from 'zod';
 
 const contactSchema = z.object({
@@ -16,6 +19,10 @@ const contactSchema = z.object({
   subject: z.string().min(3, 'Subject must be at least 3 characters'),
   message: z.string().min(10, 'Message must be at least 10 characters'),
 });
+
+export interface ContactMessageFilterParams extends CommonFilterParams {
+  status?: 'all' | 'read' | 'unread';
+}
 
 export async function submitContactMessage(data: {
   name: string;
@@ -45,11 +52,41 @@ export async function submitContactMessage(data: {
   }
 }
 
-export async function getAllContactMessages() {
+export async function getAllContactMessages(
+  filters?: ContactMessageFilterParams,
+): Promise<PaginatedResponse<any>> {
   try {
+    await requireAdmin();
     await connectToDatabase();
-    const messages = await ContactMessage.find().sort({ createdAt: -1 });
-    return toPlainObject(messages);
+
+    const { query, page, limit, skip } = buildMongoQuery(filters, [
+      'name',
+      'email',
+      'subject',
+      'message',
+    ]);
+
+    if (filters?.status === 'read') {
+      query.isRead = true;
+    } else if (filters?.status === 'unread') {
+      query.isRead = false;
+    }
+
+    const totalCount = await ContactMessage.countDocuments(query);
+    const messages = await ContactMessage.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    const totalPages = Math.ceil(totalCount / limit) || 1;
+
+    return {
+      data: toPlainObject(messages),
+      totalCount,
+      totalPages,
+      page,
+      limit,
+    };
   } catch (error) {
     handleServerError(error, 'Failed to fetch contact messages');
   }
@@ -57,6 +94,7 @@ export async function getAllContactMessages() {
 
 export async function markContactMessageRead(id: string) {
   try {
+    await requireAdmin();
     await connectToDatabase();
     const msg = await ContactMessage.findByIdAndUpdate(
       id,
@@ -67,5 +105,17 @@ export async function markContactMessageRead(id: string) {
     return toPlainObject(msg);
   } catch (error) {
     handleServerError(error, 'Failed to mark message as read');
+  }
+}
+
+export async function deleteContactMessage(id: string) {
+  try {
+    await requireAdmin();
+    await connectToDatabase();
+    const deleted = await ContactMessage.findByIdAndDelete(id);
+    if (!deleted) throw new AppError('Message not found', StatusCodes.NOT_FOUND);
+    return toPlainObject(deleted);
+  } catch (error) {
+    handleServerError(error, 'Failed to delete contact message');
   }
 }
