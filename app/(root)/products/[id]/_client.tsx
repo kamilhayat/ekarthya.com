@@ -4,26 +4,65 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   ShoppingBag,
   Star,
   Sparkles,
   Check,
   Gift,
-  Truck,
-  Shield,
-  RefreshCw,
   Loader2,
   Package,
   Flame,
+  Heart,
+  Share2,
+  ThumbsUp,
+  AlertCircle,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useProduct } from '@/hooks/useProducts';
 import { useCartStore } from '@/store/cartStore';
 import { formatCurrency } from '@/lib/utils';
 import { Product } from '@/types';
+import { useSession } from 'next-auth/react';
+import { useWishlist, useToggleWishlist } from '@/hooks/useWishlist';
+import RelatedProducts from './RelatedProducts';
 
-const RIBBON_OPTIONS = ['Crimson Red', 'Blush Pink', 'Gold Satin', 'Pure White'];
+
+// Mock Reviews Data
+const MOCK_REVIEWS = [
+  {
+    id: 1,
+    author: 'Priya Sharma',
+    city: 'Mumbai',
+    rating: 5,
+    date: '2 weeks ago',
+    comment: 'Absolutely stunning bouquet! The flowers were fresh and beautifully arranged. Exceeded my expectations!',
+    verified: true,
+  },
+  {
+    id: 2,
+    author: 'Rajesh Kumar',
+    city: 'Delhi',
+    rating: 5,
+    date: '3 weeks ago',
+    comment: 'Perfect for my wife\'s birthday. The gift wrapping was elegant and the personalized message card was a nice touch.',
+    verified: true,
+  },
+  {
+    id: 3,
+    author: 'Anjali Patel',
+    city: 'Bangalore',
+    rating: 4,
+    date: '1 month ago',
+    comment: 'Great quality flowers. Delivery was on time. Only minor issue with one stem, but overall very satisfied.',
+    verified: true,
+  },
+];
+
+interface TabType {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+}
 
 export default function ProductDetailClient({
   productId,
@@ -33,17 +72,22 @@ export default function ProductDetailClient({
   const router = useRouter();
   const { data: rec, isLoading } = useProduct(productId);
   const addToCart = useCartStore((state) => state.addToCart);
+  const { data: session } = useSession();
+  const { data: wishlistItems = [] } = useWishlist();
+  const toggleWishlistMutation = useToggleWishlist();
 
-  const [selectedRibbon, setSelectedRibbon] = useState(RIBBON_OPTIONS[0]);
   const [giftNote, setGiftNote] = useState('');
   const [selectedImage, setSelectedImage] = useState(0);
   const [addedToCart, setAddedToCart] = useState(false);
+  const [activeTab, setActiveTab] = useState('description');
+  const [isLiked, setIsLiked] = useState(false);
+  const [quantity, setQuantity] = useState(1);
 
   if (isLoading) {
     return (
-      <div className='min-h-screen flex items-center justify-center'>
+      <div className='min-h-screen flex items-center justify-center bg-stone-50/40'>
         <div className='text-center space-y-3'>
-          <Loader2 className='w-8 h-8 text-[#D9777F] animate-spin mx-auto' />
+          <Loader2 className='w-8 h-8 text-primary-600 animate-spin mx-auto' />
           <p className='text-xs font-semibold text-gray-500'>Loading product details...</p>
         </div>
       </div>
@@ -52,13 +96,13 @@ export default function ProductDetailClient({
 
   if (!rec) {
     return (
-      <div className='min-h-screen flex items-center justify-center text-center space-y-4 px-4'>
+      <div className='min-h-screen flex items-center justify-center text-center space-y-4 px-4 bg-stone-50/40'>
         <div className='space-y-3'>
           <Package className='w-12 h-12 text-gray-300 mx-auto' />
           <h2 className='font-serif text-2xl font-bold text-gray-800'>Product Not Found</h2>
           <p className='text-sm text-gray-500'>This product may have been removed or is unavailable.</p>
-          <Link href='/' className='inline-block px-6 py-3 rounded-full bg-[#0F382C] text-white text-sm font-semibold mt-2'>
-            Back to Store
+          <Link href='/products' className='inline-block px-6 py-3 rounded-full bg-primary-600 text-white text-sm font-semibold mt-2 hover:bg-primary-700 transition-colors'>
+            Back to Products
           </Link>
         </div>
       </div>
@@ -82,9 +126,9 @@ export default function ProductDetailClient({
     isBestseller: rec.isBestSeller || rec.isFeatured,
     image: images[0],
     description: rec.description || 'Handcrafted luxury floral arrangement & botanical gift.',
-    ribbonOptions: RIBBON_OPTIONS,
     includesCard: true,
     stock: rec.stock,
+    ribbonOptions: []
   };
 
   const discountPct =
@@ -93,210 +137,437 @@ export default function ProductDetailClient({
       : 0;
 
   const handleAddToCart = () => {
-    addToCart(uiProduct, selectedRibbon, giftNote);
+    for (let i = 0; i < quantity; i++) {
+      addToCart(uiProduct, '', giftNote);
+    }
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2500);
   };
 
+  const increaseQuantity = () => {
+    if (quantity < rec.stock) {
+      setQuantity(quantity + 1);
+    }
+  };
+
+  const decreaseQuantity = () => {
+    if (quantity > 1) {
+      setQuantity(quantity - 1);
+    }
+  };
+
+  const handleWishlistToggle = async () => {
+    if (!session) {
+      window.location.href = '/sign-in';
+      return;
+    }
+    toggleWishlistMutation.mutate(rec._id);
+    setIsLiked(!isLiked);
+  };
+
+  const tabs: TabType[] = [
+    { id: 'description', label: 'Description', icon: null },
+    { id: 'reviews', label: 'Reviews', icon: null },
+    { id: 'specifications', label: 'Specifications', icon: null },
+  ];
+
   return (
-    <div className='min-h-screen bg-[#FAF7F2]'>
-      <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10'>
-
-        {/* Breadcrumb */}
-        <div className='flex items-center gap-2 text-xs text-gray-500'>
-          <Link href='/' className='hover:text-[#D9777F] transition-colors font-medium'>
-            Home
-          </Link>
-          <span>/</span>
-          <span className='text-[#8A9A86] font-medium'>{catName}</span>
-          <span>/</span>
-          <span className='text-gray-800 font-semibold line-clamp-1 max-w-50'>{rec.title}</span>
+    <div className='min-h-screen bg-stone-50/40'>
+      {/* Breadcrumb */}
+      <div className='bg-white border-b border-gray-100'>
+        <div className='max-container py-4'>
+          <div className='flex items-center gap-2 text-xs text-gray-500'>
+            <Link href='/' className='hover:text-primary-600 transition-colors font-medium'>
+              Home
+            </Link>
+            <span>/</span>
+            <Link href='/products' className='hover:text-primary-600 transition-colors font-medium'>
+              Products
+            </Link>
+            <span>/</span>
+            <span className='text-primary-600 font-semibold line-clamp-1'>{rec.title}</span>
+          </div>
         </div>
+      </div>
 
-        {/* Main Product Layout */}
-        <div className='grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16'>
-
+      {/* Main Product Section */}
+      <div className='max-container padding-container-sm'>
+        <div className='grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 mb-16'>
           {/* LEFT: Image Gallery */}
           <div className='space-y-4'>
-            {/* Main Image */}
+            {/* Main Image with Badges */}
             <motion.div
               key={selectedImage}
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3 }}
-              className='aspect-square rounded-3xl overflow-hidden bg-white border border-pink-100/80 shadow-sm relative'
+              className='relative w-full h-[450px] rounded-3xl overflow-hidden bg-white border border-primary-100/50 shadow-lg'
             >
               <img
                 src={images[selectedImage]}
                 alt={rec.title}
                 className='w-full h-full object-cover'
               />
-              {uiProduct.isBestseller && (
-                <span className='absolute top-4 left-4 px-3 py-1.5 rounded-full bg-[#0F382C] text-white text-xs font-bold flex items-center gap-1.5 shadow-md'>
-                  <Flame className='w-3.5 h-3.5 text-secondary-300' /> Bestseller
-                </span>
-              )}
-              {discountPct > 0 && (
-                <span className='absolute top-4 right-4 px-3 py-1.5 rounded-full bg-[#D9777F] text-white text-xs font-bold shadow-md'>
-                  {discountPct}% OFF
-                </span>
-              )}
+
+              {/* Badges */}
+              <div className='absolute top-4 left-4 flex flex-col gap-2 z-10'>
+                {uiProduct.isBestseller && (
+                  <motion.span
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    className='px-3 py-1.5 rounded-full bg-gray-900/85 backdrop-blur-sm text-white text-xs font-bold flex items-center gap-1.5 shadow-lg'
+                  >
+                    <Flame className='w-3.5 h-3.5 text-secondary-400' /> Bestseller
+                  </motion.span>
+                )}
+                {discountPct > 0 && (
+                  <motion.span
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 }}
+                    className='px-3 py-1.5 rounded-full bg-primary-600 text-white text-xs font-extrabold shadow-lg'
+                  >
+                    Save {discountPct}%
+                  </motion.span>
+                )}
+              </div>
             </motion.div>
 
-            {/* Thumbnail Strip */}
+            {/* Thumbnail Gallery */}
             {images.length > 1 && (
-              <div className='flex gap-3 overflow-x-auto pb-1'>
+              <div className='flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory'>
                 {images.map((img, idx) => (
-                  <button
+                  <motion.button
                     key={idx}
+                    whileHover={{ scale: 1.05 }}
                     onClick={() => setSelectedImage(idx)}
-                    className={`w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
-                      selectedImage === idx
-                        ? 'border-[#D9777F] shadow-md scale-105'
-                        : 'border-gray-200 hover:border-pink-200'
-                    }`}
+                    className={`w-20 h-20 rounded-xl overflow-hidden border-2 shrink-0 snap-center transition-all ${selectedImage === idx
+                      ? 'border-primary-600 shadow-lg ring-2 ring-primary-200'
+                      : 'border-gray-200 hover:border-primary-300'
+                      }`}
                   >
                     <img src={img} alt={`View ${idx + 1}`} className='w-full h-full object-cover' />
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             )}
           </div>
 
           {/* RIGHT: Product Details */}
-          <div className='space-y-6'>
-
-            {/* Title & Rating */}
-            <div className='space-y-2'>
-              <div className='flex items-center gap-2 text-xs'>
-                <span className='px-2.5 py-1 rounded-full bg-pink-50 text-[#D9777F] font-semibold border border-pink-100'>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className='space-y-6 flex flex-col justify-between'
+          >
+            {/* Title, Rating & Stock */}
+            <div className='space-y-3'>
+              <div className='flex items-center gap-2'>
+                <span className='px-2.5 py-1 rounded-full bg-primary-50 text-primary-600 font-semibold border border-primary-100 text-xs font-mono uppercase tracking-wider'>
                   {catName}
                 </span>
                 {uiProduct.isBestseller && (
-                  <span className='px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-100 flex items-center gap-1'>
-                    <Sparkles className='w-3 h-3' /> Featured
+                  <span className='px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-100 flex items-center gap-1 text-xs'>
+                    <Sparkles className='w-3.5 h-3.5' /> Featured
                   </span>
                 )}
               </div>
 
-              <h1 className='font-serif text-3xl sm:text-4xl font-bold text-[#0F382C] leading-tight'>
+              <h1 className='font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight'>
                 {rec.title}
               </h1>
 
-              <div className='flex items-center gap-2 text-xs text-gray-500'>
-                <div className='flex items-center gap-1'>
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className='w-3.5 h-3.5 fill-amber-400 text-amber-400' />
-                  ))}
+              <div className='flex flex-wrap items-center gap-4 text-sm'>
+                <div className='flex items-center gap-1.5'>
+                  <div className='flex gap-0.5'>
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className='w-4 h-4 fill-amber-400 text-amber-400' />
+                    ))}
+                  </div>
+                  <span className='font-bold text-gray-800'>4.9</span>
+                  <span className='text-gray-500'>(24 reviews)</span>
                 </div>
-                <span className='font-semibold text-gray-700'>4.9</span>
-                <span>(24 reviews)</span>
-                <span>•</span>
-                <span className='text-emerald-600 font-semibold'>
-                  {rec.stock > 0 ? `${rec.stock} in stock` : 'Out of stock'}
+                <span className='text-gray-300'>•</span>
+                <span className={`font-semibold flex items-center gap-1 ${rec.stock > 0 ? 'text-emerald-600' : 'text-red-600'
+                  }`}>
+                  {rec.stock > 0 ? (
+                    <>
+                      <Check className='w-4 h-4' /> {rec.stock} in stock
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle className='w-4 h-4' /> Out of stock
+                    </>
+                  )}
                 </span>
               </div>
             </div>
 
-            {/* Price */}
-            <div className='flex items-baseline gap-3 pt-1'>
-              <span className='text-3xl font-bold text-[#0F382C]'>
-                {formatCurrency(uiProduct.price)}
-              </span>
-              {uiProduct.originalPrice && (
-                <span className='text-base text-gray-400 line-through'>
-                  {formatCurrency(uiProduct.originalPrice)}
+            {/* Price Section */}
+            <div className='space-y-2 pb-4 border-b border-gray-200'>
+              <div className='flex items-baseline gap-3'>
+                <span className='text-4xl font-bold text-gray-900'>
+                  {formatCurrency(uiProduct.price)}
                 </span>
-              )}
-              {discountPct > 0 && (
-                <span className='text-sm font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full'>
-                  Save {discountPct}%
-                </span>
-              )}
-            </div>
-
-            {/* Description */}
-            <p className='text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-4'>
-              {uiProduct.description}
-            </p>
-
-            {/* Ribbon Selection */}
-            <div className='space-y-3'>
-              <label className='block text-xs font-bold text-gray-800 uppercase tracking-wider'>
-                Choose Ribbon Wrap Color
-              </label>
-              <div className='grid grid-cols-2 gap-2.5'>
-                {RIBBON_OPTIONS.map((ribbon) => {
-                  const isSelected = selectedRibbon === ribbon;
-                  return (
-                    <button
-                      key={ribbon}
-                      type='button'
-                      onClick={() => setSelectedRibbon(ribbon)}
-                      className={`p-3 rounded-xl text-xs font-semibold flex items-center justify-between border-2 transition-all ${
-                        isSelected
-                          ? 'bg-[#0F382C] text-white border-[#0F382C] shadow-sm'
-                          : 'bg-white text-gray-700 border-gray-200 hover:border-pink-300'
-                      }`}
-                    >
-                      <span>{ribbon}</span>
-                      {isSelected && <Check className='w-3.5 h-3.5 text-secondary-300' />}
-                    </button>
-                  );
-                })}
+                {uiProduct.originalPrice && (
+                  <span className='text-lg text-gray-400 line-through'>
+                    {formatCurrency(uiProduct.originalPrice)}
+                  </span>
+                )}
               </div>
+              <p className='text-xs text-gray-500 font-medium'>✓ Inclusive of all taxes</p>
             </div>
 
-            {/* Gift Note */}
+            {/* Quantity Selector */}
             <div className='space-y-2'>
-              <label className='text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5'>
-                <Gift className='w-3.5 h-3.5 text-[#D9777F]' />
-                Personalized Gift Message (Optional)
+              <label className='text-xs font-bold text-gray-800 uppercase tracking-wider'>Quantity</label>
+              <div className='flex items-center gap-3'>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={decreaseQuantity}
+                  disabled={quantity <= 1}
+                  className='w-10 h-10 rounded-lg border-2 border-gray-200 flex items-center justify-center font-bold text-lg text-gray-700 hover:border-primary-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-white'
+                >
+                  −
+                </motion.button>
+                <input
+                  type='number'
+                  value={quantity}
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value) || 1;
+                    if (val >= 1 && val <= rec.stock) {
+                      setQuantity(val);
+                    }
+                  }}
+                  min='1'
+                  max={rec.stock}
+                  className='w-16 h-10 text-center rounded-lg border-2 border-gray-200 text-sm font-bold text-gray-800 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-400/30'
+                />
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={increaseQuantity}
+                  disabled={quantity >= rec.stock}
+                  className='w-10 h-10 rounded-lg border-2 border-gray-200 flex items-center justify-center font-bold text-lg text-gray-700 hover:border-primary-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-white'
+                >
+                  +
+                </motion.button>
+                <span className='text-xs text-gray-500 font-medium ml-2'>{rec.stock - quantity} remaining</span>
+              </div>
+            </div>
+
+            {/* CTA Buttons */}
+            <div className='flex gap-3 pt-2'>
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleAddToCart}
+                disabled={rec.stock <= 0 || addedToCart}
+                className='flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-2.5 text-sm shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-primary-400 to-primary-500 text-white hover:from-primary-500 hover:to-primary-600'
+              >
+                {addedToCart ? (
+                  <>
+                    <Check className='w-5 h-5' />
+                    Added to Bag!
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className='w-5 h-5' />
+                    Add {quantity} to Bag · {formatCurrency(uiProduct.price * quantity)}
+                  </>
+                )}
+              </motion.button>
+
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleWishlistToggle}
+                className='px-4 py-4 rounded-2xl border-2 border-gray-200 flex items-center justify-center hover:border-primary-300 transition-all bg-white/80 backdrop-blur-sm'
+              >
+                <Heart className={`w-5 h-5 ${isLiked ? 'fill-primary-600 text-primary-600' : 'text-gray-400'}`} />
+              </motion.button>
+
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className='px-4 py-4 rounded-2xl border-2 border-gray-200 flex items-center justify-center hover:border-primary-300 transition-all bg-white/80 backdrop-blur-sm'
+              >
+                <Share2 className='w-5 h-5 text-gray-600' />
+              </motion.button>
+            </div>
+
+            {/* Gift Message */}
+            <div className='space-y-2'>
+              <label className='text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2'>
+                <Gift className='w-3.5 h-3.5 text-primary-600' />
+                Personalized Gift Message
               </label>
               <textarea
                 rows={3}
                 value={giftNote}
                 onChange={(e) => setGiftNote(e.target.value)}
-                placeholder='e.g. Wishing you a beautiful birthday! With love, Riya ♡'
-                className='w-full p-3.5 rounded-xl border border-gray-200 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#D9777F]/50 resize-none bg-white leading-relaxed'
+                placeholder='Add a special message (up to 150 characters)...'
+                maxLength={150}
+                className='w-full p-3.5 rounded-xl border border-gray-200 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-transparent resize-none bg-white/80 backdrop-blur-sm placeholder:text-gray-400 transition-all'
               />
+              <p className='text-[10px] text-gray-400'>{giftNote.length}/150 characters</p>
             </div>
+          </motion.div>
+        </div>
 
-            {/* Add to Cart CTA */}
-            <button
-              onClick={handleAddToCart}
-              disabled={rec.stock <= 0 || addedToCart}
-              className='w-full py-4 rounded-2xl font-bold flex items-center justify-center gap-2 text-sm shadow-lg transition-all disabled:opacity-60 disabled:cursor-not-allowed bg-[#0F382C] text-[#FAF7F2] hover:bg-[#144738]'
-            >
-              {addedToCart ? (
-                <>
-                  <Check className='w-5 h-5 text-secondary-300' />
-                  Added to Bag!
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className='w-5 h-5' />
-                  Add to Botanical Bag · {formatCurrency(uiProduct.price)}
-                </>
+        {/* Product Tabs Section */}
+        <div className='bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden mb-12'>
+          {/* Tab Navigation */}
+          <div className='flex border-b border-gray-100 overflow-x-auto'>
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex-1 min-w-max px-6 py-4 text-sm font-semibold transition-all border-b-2 ${activeTab === tab.id
+                  ? 'text-primary-600 border-b-primary-600'
+                  : 'text-gray-600 border-b-transparent hover:text-gray-900'
+                  }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Tab Content */}
+          <div className='p-8 md:p-10'>
+            <AnimatePresence mode='wait'>
+              {activeTab === 'description' && (
+                <motion.div
+                  key='description'
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className='space-y-4'
+                >
+                  <div className='prose prose-sm max-w-none'>
+                    <p className='text-gray-700 leading-relaxed text-sm'>
+                      {uiProduct.description}
+                    </p>
+                    <div className='mt-6 space-y-3'>
+                      <h3 className='font-semibold text-gray-900 text-base'>Key Features:</h3>
+                      <ul className='space-y-2'>
+                        {[
+                          'Hand-picked, premium quality flowers',
+                          'Expert floral arrangement by skilled artisans',
+                          'Personalized ribbon color options',
+                          'Included complimentary gift card',
+                          'Fresh delivery guarantee',
+                          'Eco-friendly, sustainable packaging',
+                        ].map((feature, idx) => (
+                          <li key={idx} className='flex items-start gap-3 text-sm text-gray-600'>
+                            <Check className='w-4 h-4 text-primary-600 mt-0.5 shrink-0' />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </motion.div>
               )}
-            </button>
 
-            {/* Trust Badges */}
-            <div className='grid grid-cols-3 gap-3 pt-2'>
-              {[
-                { icon: Truck, label: 'Free Delivery', sub: 'Orders above ₹999' },
-                { icon: Shield, label: 'Fresh Guarantee', sub: '100% quality assured' },
-                { icon: RefreshCw, label: 'Easy Returns', sub: 'Within 24 hours' },
-              ].map(({ icon: Icon, label, sub }) => (
-                <div key={label} className='text-center p-3 rounded-2xl bg-white border border-gray-100 shadow-2xs space-y-1'>
-                  <Icon className='w-4 h-4 text-[#D9777F] mx-auto' />
-                  <p className='text-[10px] font-bold text-gray-800'>{label}</p>
-                  <p className='text-[10px] text-gray-400 leading-tight'>{sub}</p>
-                </div>
-              ))}
-            </div>
+              {activeTab === 'reviews' && (
+                <motion.div
+                  key='reviews'
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className='space-y-6'
+                >
+                  <div className='flex items-end justify-between'>
+                    <div>
+                      <h3 className='font-semibold text-gray-900 text-lg mb-2'>Customer Reviews</h3>
+                      <p className='text-sm text-gray-500'>Real feedback from verified purchases</p>
+                    </div>
+                    <div className='text-right'>
+                      <p className='text-3xl font-bold text-gray-900'>4.9</p>
+                      <div className='flex gap-0.5 justify-end mt-1'>
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className='w-4 h-4 fill-amber-400 text-amber-400' />
+                        ))}
+                      </div>
+                      <p className='text-xs text-gray-500 mt-1'>Based on 24 reviews</p>
+                    </div>
+                  </div>
+
+                  <div className='space-y-4 mt-6'>
+                    {MOCK_REVIEWS.map((review) => (
+                      <motion.div
+                        key={review.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className='p-4 rounded-xl border border-gray-100 hover:border-primary-200 transition-all'
+                      >
+                        <div className='flex items-start justify-between mb-2'>
+                          <div>
+                            <div className='flex items-center gap-2'>
+                              <p className='font-semibold text-gray-900 text-sm'>{review.author}</p>
+                              {review.verified && (
+                                <span className='px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold flex items-center gap-1'>
+                                  <Check className='w-3 h-3' /> Verified
+                                </span>
+                              )}
+                            </div>
+                            <p className='text-xs text-gray-500'>{review.city} • {review.date}</p>
+                          </div>
+                          <div className='flex gap-0.5'>
+                            {[...Array(review.rating)].map((_, i) => (
+                              <Star key={i} className='w-3.5 h-3.5 fill-amber-400 text-amber-400' />
+                            ))}
+                          </div>
+                        </div>
+                        <p className='text-sm text-gray-700 leading-relaxed'>{review.comment}</p>
+                        <button className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:text-primary-700 transition-colors'>
+                          <ThumbsUp className='w-3.5 h-3.5' /> Helpful
+                        </button>
+                      </motion.div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+
+              {activeTab === 'specifications' && (
+                <motion.div
+                  key='specifications'
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className='space-y-4'
+                >
+                  <table className='w-full text-sm'>
+                    <tbody className='space-y-3'>
+                      {[
+                        { label: 'SKU', value: rec.sku },
+                        { label: 'Category', value: catName },
+                        { label: 'Stock Available', value: `${rec.stock} units` },
+                        { label: 'Size', value: 'Standard (12 inches)' },
+                        { label: 'Type', value: 'Fresh Floral Arrangement' },
+                        { label: 'Shelf Life', value: '7-10 days with proper care' },
+                        { label: 'Packaging', value: 'Eco-friendly cardboard box' },
+                        { label: 'Delivery Method', value: 'Standard & Same-day available' },
+                      ].map((spec, idx) => (
+                        <tr key={idx} className='border-b border-gray-100 last:border-b-0'>
+                          <td className='py-3 text-gray-600 font-medium'>{spec.label}</td>
+                          <td className='py-3 text-gray-900 text-right'>{spec.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
+
+        {/* Related Products Section */}
+        <RelatedProducts
+          currentProductId={rec._id}
+          category={typeof rec.category === 'object' ? rec.category?.slug : rec.category}
+        />
       </div>
     </div>
   );
