@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import MyOrdersClient from './_client';
 
 export const metadata: Metadata = {
-  title: 'My Orders | Blossom & DIY',
+  title: 'My Orders | Ekarthya',
   description: 'View and track your orders.',
 };
 

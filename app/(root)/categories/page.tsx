@@ -1,4 +1,4 @@
-import { getAllCategories, getAllProducts } from '@/server/actions';
+import { getAllCategories } from '@/server/actions';
 import CategoryShowcase from '@/components/features/storefront/CategoryShowcase';
 import ProductShowcase from '@/components/features/storefront/ProductShowcase';
 import { Metadata } from 'next';
@@ -13,16 +13,12 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesPage() {
-  const [categoriesRes, productsRes] = await Promise.all([
-    getAllCategories({ limit: 50 }),
-    getAllProducts({ limit: 50 }),
-  ]);
-
-  const products = productsRes?.data || [];
+  const categoriesRes = await getAllCategories({ limit: 50 });
+  const categories = categoriesRes?.data || [];
 
   return (
     <div className=''>
-      <CategoryShowcase />
+      <CategoryShowcase categories={categories} />
     </div>
   );
 }

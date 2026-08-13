@@ -30,6 +30,8 @@ export interface ProductRecord {
   isFeatured: boolean;
   isBestSeller: boolean;
   isActive: boolean;
+  avgRating?: number;
+  reviewsCount?: number;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -13,7 +13,6 @@ import {
   Package,
   Flame,
   Heart,
-  ThumbsUp,
   AlertCircle,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -25,40 +24,14 @@ import { useSession } from 'next-auth/react';
 import { useWishlist, useToggleWishlist } from '@/hooks/useWishlist';
 import ShareButton from './ShareButton';
 import RelatedProducts from './RelatedProducts';
-
-// Mock Reviews Data
-const MOCK_REVIEWS = [
-  {
-    id: 1,
-    author: 'Priya Sharma',
-    city: 'Mumbai',
-    rating: 5,
-    date: '2 weeks ago',
-    comment:
-      'Absolutely stunning bouquet! The flowers were fresh and beautifully arranged. Exceeded my expectations!',
-    verified: true,
-  },
-  {
-    id: 2,
-    author: 'Rajesh Kumar',
-    city: 'Delhi',
-    rating: 5,
-    date: '3 weeks ago',
-    comment:
-      "Perfect for my wife's birthday. The gift wrapping was elegant and the personalized message card was a nice touch.",
-    verified: true,
-  },
-  {
-    id: 3,
-    author: 'Anjali Patel',
-    city: 'Bangalore',
-    rating: 4,
-    date: '1 month ago',
-    comment:
-      'Great quality flowers. Delivery was on time. Only minor issue with one stem, but overall very satisfied.',
-    verified: true,
-  },
-];
+import StarRating from '@/components/features/reviews/StarRating';
+import ReviewForm from '@/components/features/reviews/ReviewForm';
+import {
+  useProductReviews,
+  useUserReviewForProduct,
+  useCanReviewProduct,
+} from '@/hooks/useReviews';
+import { formatDistanceToNow } from 'date-fns';
 
 interface TabType {
   id: string;
@@ -67,16 +40,30 @@ interface TabType {
 }
 
 export default function ProductDetailClient({
-  productId,
+  productSlug,
 }: {
-  productId: string;
+  productSlug: string;
 }) {
   const router = useRouter();
-  const { data: rec, isLoading } = useProduct(productId);
+  const { data: rec, isLoading } = useProduct(productSlug);
   const addToCart = useCartStore((state) => state.addToCart);
   const { data: session } = useSession();
   const { data: wishlistItems = [] } = useWishlist();
   const toggleWishlistMutation = useToggleWishlist();
+  const productDbId = rec?._id ?? '';
+  const { data: reviewsData, isLoading: reviewsLoading } =
+    useProductReviews(productDbId);
+  const { data: userReview } = useUserReviewForProduct(productDbId);
+  const { data: reviewEligibility } = useCanReviewProduct(productDbId);
+
+  const reviews = reviewsData?.reviews ?? [];
+  const displayedReviews = userReview
+    ? reviews.filter((review) => review.id !== userReview.id)
+    : reviews;
+  const reviewStats = reviewsData?.stats ?? {
+    avgRating: rec?.avgRating ?? 0,
+    reviewsCount: rec?.reviewsCount ?? 0,
+  };
 
   const [giftNote, setGiftNote] = useState('');
   const [selectedImage, setSelectedImage] = useState(0);
@@ -136,8 +123,8 @@ export default function ProductDetailClient({
     price: rec.price,
     originalPrice:
       rec.mrpPrice && rec.mrpPrice > rec.price ? rec.mrpPrice : undefined,
-    rating: 4.9,
-    reviewsCount: 24,
+    rating: rec.avgRating ?? 0,
+    reviewsCount: rec.reviewsCount ?? 0,
     isBestseller: rec.isBestSeller || rec.isFeatured,
     image: images[0],
     description:
@@ -312,16 +299,16 @@ export default function ProductDetailClient({
 
               <div className='flex flex-wrap items-center gap-4 text-sm'>
                 <div className='flex items-center gap-1.5'>
-                  <div className='flex gap-0.5'>
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className='w-4 h-4 fill-amber-400 text-amber-400'
-                      />
-                    ))}
-                  </div>
-                  <span className='font-bold text-gray-800'>4.9</span>
-                  <span className='text-gray-500'>(24 reviews)</span>
+                  <StarRating rating={reviewStats.avgRating} size='md' />
+                  <span className='font-bold text-gray-800'>
+                    {reviewStats.avgRating > 0
+                      ? reviewStats.avgRating.toFixed(1)
+                      : 'New'}
+                  </span>
+                  <span className='text-gray-500'>
+                    ({reviewStats.reviewsCount}{' '}
+                    {reviewStats.reviewsCount === 1 ? 'review' : 'reviews'})
+                  </span>
                 </div>
                 <span className='text-gray-300'>•</span>
                 <span
@@ -438,7 +425,7 @@ export default function ProductDetailClient({
 
               <ShareButton
                 title={rec.title}
-                text={`Check out ${rec.title} on Bloomify — ${formatCurrency(uiProduct.price)}`}
+                text={`Check out ${rec.title} on Ekarthya — ${formatCurrency(uiProduct.price)}`}
               />
             </div>
 
@@ -542,62 +529,106 @@ export default function ProductDetailClient({
                       </p>
                     </div>
                     <div className='text-right'>
-                      <p className='text-3xl font-bold text-gray-900'>4.9</p>
-                      <div className='flex gap-0.5 justify-end mt-1'>
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className='w-4 h-4 fill-amber-400 text-amber-400'
-                          />
-                        ))}
-                      </div>
+                      <p className='text-3xl font-bold text-gray-900'>
+                        {reviewStats.avgRating > 0
+                          ? reviewStats.avgRating.toFixed(1)
+                          : '—'}
+                      </p>
+                      <StarRating
+                        rating={reviewStats.avgRating}
+                        size='md'
+                        className='justify-end mt-1'
+                      />
                       <p className='text-xs text-gray-500 mt-1'>
-                        Based on 24 reviews
+                        Based on {reviewStats.reviewsCount}{' '}
+                        {reviewStats.reviewsCount === 1 ? 'review' : 'reviews'}
                       </p>
                     </div>
                   </div>
 
-                  <div className='space-y-4 mt-6'>
-                    {MOCK_REVIEWS.map((review) => (
-                      <motion.div
-                        key={review.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className='p-4 rounded-xl border border-gray-100 hover:border-primary-200 transition-all'
+                  {session && reviewEligibility?.canReview && !userReview && (
+                    <ReviewForm productId={rec._id} />
+                  )}
+
+                  {session && !reviewEligibility?.canReview && !userReview && (
+                    <div className='rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-500'>
+                      {reviewEligibility?.hasReviewed
+                        ? 'You have already reviewed this product.'
+                        : 'Only customers with a delivered order can leave a review.'}
+                    </div>
+                  )}
+
+                  {!session && (
+                    <div className='rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-500'>
+                      <Link
+                        href='/sign-in'
+                        className='font-semibold text-primary-600 hover:text-primary-700'
                       >
-                        <div className='flex items-start justify-between mb-2'>
-                          <div>
-                            <div className='flex items-center gap-2'>
-                              <p className='font-semibold text-gray-900 text-sm'>
-                                {review.author}
-                              </p>
-                              {review.verified && (
-                                <span className='px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold flex items-center gap-1'>
-                                  <Check className='w-3 h-3' /> Verified
-                                </span>
-                              )}
-                            </div>
-                            <p className='text-xs text-gray-500'>
-                              {review.city} • {review.date}
-                            </p>
-                          </div>
-                          <div className='flex gap-0.5'>
-                            {[...Array(review.rating)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className='w-3.5 h-3.5 fill-amber-400 text-amber-400'
-                              />
-                            ))}
-                          </div>
-                        </div>
-                        <p className='text-sm text-gray-700 leading-relaxed'>
-                          {review.comment}
+                        Sign in
+                      </Link>{' '}
+                      to write a review after your order is delivered.
+                    </div>
+                  )}
+
+                  {userReview && (
+                    <ReviewForm
+                      productId={rec._id}
+                      existingReview={userReview}
+                      compact
+                    />
+                  )}
+
+                  <div className='space-y-4 mt-6'>
+                    {reviewsLoading ? (
+                      <div className='flex items-center justify-center py-8'>
+                        <Loader2 className='w-5 h-5 animate-spin text-primary-600' />
+                      </div>
+                    ) : displayedReviews.length === 0 ? (
+                      <div className='text-center py-10 rounded-xl border border-dashed border-gray-200 bg-gray-50/50'>
+                        <Star className='w-8 h-8 text-gray-300 mx-auto mb-2' />
+                        <p className='text-sm font-semibold text-gray-600'>
+                          {userReview ? 'No other reviews yet' : 'No reviews yet'}
                         </p>
-                        <button className='mt-3 flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:text-primary-700 transition-colors'>
-                          <ThumbsUp className='w-3.5 h-3.5' /> Helpful
-                        </button>
-                      </motion.div>
-                    ))}
+                        <p className='text-xs text-gray-500 mt-1'>
+                          {userReview
+                            ? 'Your review is shown above'
+                            : 'Be the first to share your experience'}
+                        </p>
+                      </div>
+                    ) : (
+                      displayedReviews.map((review) => (
+                        <motion.div
+                          key={review.id}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className='p-4 rounded-xl border border-gray-100 hover:border-primary-200 transition-all'
+                        >
+                          <div className='flex items-start justify-between mb-2'>
+                            <div>
+                              <div className='flex items-center gap-2'>
+                                <p className='font-semibold text-gray-900 text-sm'>
+                                  {review.author}
+                                </p>
+                                {review.verified && (
+                                  <span className='px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold flex items-center gap-1'>
+                                    <Check className='w-3 h-3' /> Verified
+                                  </span>
+                                )}
+                              </div>
+                              <p className='text-xs text-gray-500'>
+                                {formatDistanceToNow(new Date(review.createdAt), {
+                                  addSuffix: true,
+                                })}
+                              </p>
+                            </div>
+                            <StarRating rating={review.rating} size='sm' />
+                          </div>
+                          <p className='text-sm text-gray-700 leading-relaxed'>
+                            {review.comment}
+                          </p>
+                        </motion.div>
+                      ))
+                    )}
                   </div>
                 </motion.div>
               )}

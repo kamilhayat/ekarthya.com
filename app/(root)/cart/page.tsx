@@ -1,7 +1,7 @@
 import CartView from '@/components/features/cart/CartView';
 
 export const metadata = {
-  title: 'Your Shopping Bag | Blossom & DIY Craft Co.',
+  title: 'Your Shopping Bag | Ekarthya',
   description:
     'Review your handcrafted flower bouquet order and complete your checkout.',
 };

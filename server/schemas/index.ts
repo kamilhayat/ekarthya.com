@@ -8,3 +8,4 @@ export * from './settings.schema';
 export * from './login.schema';
 export * from './signup.schema';
 export * from './contact.schema';
+export * from './review.schema';

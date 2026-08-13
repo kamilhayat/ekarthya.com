@@ -3,7 +3,7 @@ import AddressesClient from './_client';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Saved Addresses | Blossom & DIY',
+  title: 'Saved Addresses | Ekarthya',
   description: 'Manage your saved delivery locations and shipping addresses.',
 };
 

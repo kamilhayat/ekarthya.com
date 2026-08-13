@@ -64,8 +64,8 @@ function CategoryProductCard({
       category: categoryName,
       price: rec.price,
       originalPrice: hasDiscount ? rec.mrpPrice : undefined,
-      rating: 4.9,
-      reviewsCount: 24,
+      rating: rec.avgRating ?? 0,
+      reviewsCount: rec.reviewsCount ?? 0,
       isBestseller,
       image: mainImage,
       description: rec.description || 'Handcrafted luxury floral arrangement.',
@@ -151,7 +151,7 @@ function CategoryProductCard({
           {categoryName}
         </span>
 
-        <Link href={`/products/${rec._id}`}>
+        <Link href={`/products/${rec.slug}`}>
           <h3 className='font-serif text-sm font-bold text-gray-900 line-clamp-2 leading-snug hover:text-primary-600 transition-colors'>
             {rec.title}
           </h3>

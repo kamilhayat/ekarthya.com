@@ -8,3 +8,4 @@ export { default as PhoneInput } from './PhoneInput';
 export { default as StateSelect } from './StateSelect';
 export { default as AddressForm } from './AddressForm';
 export { default as CouponForm } from './CouponForm';
+export { default as ReviewForm } from '../features/reviews/ReviewForm';

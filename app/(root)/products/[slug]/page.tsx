@@ -2,7 +2,7 @@ import ProductDetailClient from '@/components/features/productsinglepage/Product
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Product Details | Bloomify',
+  title: 'Product Details | Ekarthya Handmade & DIY Crafts',
   description:
     'Explore product details, personalize your bouquet, and add to cart.',
 };
@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default async function ProductDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { id } = await params;
-  return <ProductDetailClient productId={id} />;
+  const { slug } = await params;
+  return <ProductDetailClient productSlug={slug} />;
 }

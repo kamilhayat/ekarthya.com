@@ -1,18 +1,26 @@
-'use client';
-
 import { Sparkles, Flower2, Layers } from 'lucide-react';
 import Link from 'next/link';
-import { useCategories } from '@/hooks/useCategories';
+import { getAllCategories } from '@/server/actions';
+import { CategoryRecord } from '@/hooks/useCategories';
 
-export default function CategoryShowcase() {
-  const { data: categoriesData, isLoading } = useCategories();
-  const categories = categoriesData?.data || [];
+interface CategoryShowcaseProps {
+  categories?: CategoryRecord[];
+}
+
+export default async function CategoryShowcase({
+  categories: initialCategories,
+}: CategoryShowcaseProps) {
+  const categories =
+    initialCategories ?? (await getAllCategories({ limit: 50 }))?.data ?? [];
+
+  const activeCategories = categories.filter((cat) => cat.isActive !== false);
 
   return (
     <section className='max-container padding-container-sm space-y-8'>
       <div className='text-center space-y-2 max-w-xl mx-auto'>
         <span className='px-3.5 py-1 rounded-full bg-primary-50 text-primary-500 text-[10px] font-extrabold uppercase tracking-widest border border-primary-100 inline-flex items-center gap-1.5 shadow-2xs'>
-          <Sparkles className='w-3.5 h-3.5 text-secondary-500' /> Shop By Collection
+          <Sparkles className='w-3.5 h-3.5 text-secondary-500' /> Shop By
+          Collection
         </span>
         <h2 className='font-serif text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight'>
           Browse By <span className='text-primary-500 italic'>Category</span>
@@ -22,16 +30,8 @@ export default function CategoryShowcase() {
           kit for your moment.
         </p>
       </div>
-      {isLoading ? (
-        <div className='grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4 sm:gap-6 justify-items-center'>
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className='flex flex-col items-center space-y-2'>
-              <div className='w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gray-100 animate-pulse' />
-              <div className='w-16 h-3 rounded-full bg-gray-100 animate-pulse' />
-            </div>
-          ))}
-        </div>
-      ) : categories.length === 0 ? (
+
+      {activeCategories.length === 0 ? (
         <div className='text-center py-12 bg-white rounded-3xl border border-primary-100 p-6'>
           <Layers className='w-8 h-8 text-primary-400 mx-auto mb-2' />
           <h4 className='font-serif text-base font-bold text-gray-900'>
@@ -40,7 +40,7 @@ export default function CategoryShowcase() {
         </div>
       ) : (
         <div className='flex items-center justify-center gap-4 sm:gap-8 flex-wrap pt-2'>
-          {categories.map((cat) => (
+          {activeCategories.map((cat) => (
             <Link
               key={cat._id}
               href={`/categories/${cat.slug || cat._id}`}
