@@ -42,9 +42,9 @@ const QUICK_LINKS = [
 ] as const;
 
 const INFO_FIELDS = (name?: string | null, email?: string | null, role?: string) => [
-  { icon: User,   label: 'Full Name',      value: name  || 'Not provided' },
-  { icon: Mail,   label: 'Email Address',  value: email || 'Not provided' },
-  { icon: Shield, label: 'Role Access',    value: role  || 'Customer', accent: true },
+  { icon: User, label: 'Full Name', value: name || 'Not provided' },
+  { icon: Mail, label: 'Email Address', value: email || 'Not provided' },
+  { icon: Shield, label: 'Role Access', value: role || 'Customer', accent: true },
 ];
 
 export default function ProfilePage() {

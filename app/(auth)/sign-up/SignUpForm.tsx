@@ -13,6 +13,9 @@ import { parseSessionUser } from '@/hooks/useCurrentUser';
 import { resolvePostAuthRedirect, getSignInUrl } from '@/lib/authRedirect';
 import { toast } from 'sonner';
 
+import TurnstileWidget from '@/components/misc/TurnstileWidget';
+import { useState } from 'react';
+
 interface SignUpFormProps {
   onSuccess?: () => void;
   callbackUrl?: string;
@@ -23,6 +26,7 @@ export default function SignUpForm({
   callbackUrl = '/',
 }: SignUpFormProps) {
   const router = useRouter();
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
 
   const {
     control,
@@ -44,6 +48,7 @@ export default function SignUpForm({
         name: data.name,
         email: data.email,
         password: data.password,
+        turnstileToken,
       });
 
       toast.success(`Welcome ${newUser.name}! Your account is ready.`);
@@ -117,6 +122,11 @@ export default function SignUpForm({
           placeholder='••••••••'
         />
       </div>
+
+      <TurnstileWidget
+        onSuccess={(token) => setTurnstileToken(token)}
+        onExpire={() => setTurnstileToken('')}
+      />
 
       <div className='pt-2'>
         <SubmitButton

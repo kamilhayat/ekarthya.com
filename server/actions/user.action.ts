@@ -24,8 +24,14 @@ export async function createUser(userData: {
   password?: string;
   phone?: string;
   role?: UserRole;
+  turnstileToken?: string;
 }) {
   try {
+    if (userData.turnstileToken) {
+      const { verifyTurnstileToken } = await import('@/lib/turnstile');
+      await verifyTurnstileToken(userData.turnstileToken);
+    }
+
     await connectToDatabase();
 
     const emailLower = userData.email.toLowerCase();

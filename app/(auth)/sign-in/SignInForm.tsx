@@ -13,6 +13,9 @@ import PrimaryInput from '@/components/forms/PrimaryInput';
 import SubmitButton from '@/components/misc/SubmitButton';
 import { toast } from 'sonner';
 
+import TurnstileWidget from '@/components/misc/TurnstileWidget';
+import { useState } from 'react';
+
 interface SignInFormProps {
   onSuccess?: () => void;
   callbackUrl?: string;
@@ -23,6 +26,7 @@ export default function SignInForm({
   callbackUrl = '/',
 }: SignInFormProps) {
   const router = useRouter();
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
 
   const {
     control,
@@ -96,6 +100,11 @@ export default function SignInForm({
           </Link>
         </div>
       </div>
+
+      <TurnstileWidget
+        onSuccess={(token) => setTurnstileToken(token)}
+        onExpire={() => setTurnstileToken('')}
+      />
 
       <div className='pt-2'>
         <SubmitButton
