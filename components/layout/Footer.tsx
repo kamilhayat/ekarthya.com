@@ -131,6 +131,21 @@ export default function Footer() {
 
         <div className='pt-6 border-t border-pink-200/50 flex flex-col md:flex-row items-center justify-between text-xs text-gray-500 gap-3'>
           <p>© {new Date().getFullYear()} {SITE_CONFIG.siteName}. All rights reserved.</p>
+          
+          <div className='flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-gray-600'>
+            <Link href='/privacy-policy' className='hover:text-[#D9777F] transition-colors'>
+              Privacy Policy
+            </Link>
+            <span>•</span>
+            <Link href='/terms-and-conditions' className='hover:text-[#D9777F] transition-colors'>
+              Terms & Conditions
+            </Link>
+            <span>•</span>
+            <Link href='/refund-policy' className='hover:text-[#D9777F] transition-colors'>
+              Refund & Cancellation
+            </Link>
+          </div>
+
           <p className='flex items-center gap-1 font-medium text-xs text-gray-600'>
             <span>Designed & Developed by</span>
             <a
