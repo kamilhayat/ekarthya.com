@@ -53,11 +53,16 @@ export default function PrimaryInput<
               {...field}
               {...props}
               type={effectiveType}
-              value={field.value ?? ''}
+              value={field.value === undefined || field.value === null ? '' : field.value}
               onChange={(e) => {
                 if (type === 'number') {
                   const val = e.target.value;
-                  field.onChange(val === '' ? undefined : Number(val));
+                  if (val === '') {
+                    field.onChange(undefined);
+                  } else {
+                    const parsed = Number(val);
+                    field.onChange(isNaN(parsed) ? undefined : parsed);
+                  }
                 } else {
                   field.onChange(e);
                 }

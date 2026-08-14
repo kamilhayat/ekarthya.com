@@ -65,7 +65,7 @@ export function useCreateProduct() {
     },
     onSuccess: (newProduct) => {
       toast.success(`Product "${newProduct.title}" created successfully`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.products() });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to create product');
@@ -88,7 +88,8 @@ export function useUpdateProduct() {
     },
     onSuccess: (updatedProduct) => {
       toast.success(`Product "${updatedProduct.title}" updated successfully`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.products() });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.productById(String(updatedProduct._id)) });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to update product');
@@ -105,7 +106,7 @@ export function useDeleteProduct() {
     },
     onSuccess: (deletedProduct) => {
       toast.success(`Product "${deletedProduct.title}" deleted successfully`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.products() });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to delete product');

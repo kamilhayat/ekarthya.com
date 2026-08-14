@@ -9,12 +9,13 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { r2Client, R2_BUCKET_NAME, R2_PUBLIC_DOMAIN } from './client';
 import { v4 as uuidv4 } from 'uuid';
 
-export async function uploadToR2(
-  base64String: string,
-  fileName: string,
-  contentType: string,
-  folder: string = 'uploads',
-) {
+export async function uploadToR2(params: {
+  base64String: string;
+  fileName: string;
+  contentType: string;
+  folder?: string;
+}) {
+  const { base64String, fileName, contentType, folder = 'uploads' } = params;
   try {
     const ext = fileName.split('.').pop() || 'png';
     const key = `${folder}/${Date.now()}-${uuidv4().slice(0, 8)}.${ext}`;

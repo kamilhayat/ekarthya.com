@@ -64,12 +64,12 @@ export default function ProfileAvatarUpload({
       });
 
       // Upload to R2 under users/username folder
-      const uploadRes = await uploadToR2(
+      const uploadRes = await uploadToR2({
         base64String,
-        file.name,
-        file.type,
-        userFolder,
-      );
+        fileName: file.name,
+        contentType: file.type,
+        folder: userFolder,
+      });
 
       if (!uploadRes.success || !uploadRes.url) {
         throw new Error(uploadRes.error || 'Failed to upload image');

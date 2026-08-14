@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ShoppingBag,
@@ -102,8 +102,19 @@ export default function ProductDetailClient({
     product.images && product.images.length > 0
       ? product.images
       : [
-          'https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=800&q=80',
-        ];
+        'https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=800&q=80',
+      ];
+
+  // Auto-play slideshow when there are multiple images
+  useEffect(() => {
+    if (images.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setSelectedImage((prev) => (prev + 1) % images.length);
+    }, 3500);
+
+    return () => clearInterval(interval);
+  }, [images.length]);
 
   const uiProduct: Product = {
     id: product._id,
@@ -128,10 +139,10 @@ export default function ProductDetailClient({
 
   const discountPct = uiProduct.originalPrice
     ? Math.round(
-        ((uiProduct.originalPrice - uiProduct.price) /
-          uiProduct.originalPrice) *
-          100,
-      )
+      ((uiProduct.originalPrice - uiProduct.price) /
+        uiProduct.originalPrice) *
+      100,
+    )
     : 0;
 
   const handleAddToCart = () => {
@@ -211,12 +222,12 @@ export default function ProductDetailClient({
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3 }}
-              className='relative w-full h-[450px] rounded-3xl overflow-hidden bg-white border border-primary-100/50 shadow-lg'
+              className='relative w-full h-112.5 rounded-3xl overflow-hidden bg-white border border-primary-100/50 shadow-lg'
             >
               <img
                 src={images[selectedImage]}
                 alt={product.title}
-                className='w-full h-full object-cover'
+                className='w-full h-full object-contain p-4'
               />
 
               {/* Badges */}
@@ -252,11 +263,10 @@ export default function ProductDetailClient({
                     key={idx}
                     whileHover={{ scale: 1.05 }}
                     onClick={() => setSelectedImage(idx)}
-                    className={`w-20 h-20 rounded-xl overflow-hidden border-2 shrink-0 snap-center transition-all ${
-                      selectedImage === idx
+                    className={`w-20 h-20 rounded-xl overflow-hidden border-2 shrink-0 snap-center transition-all ${selectedImage === idx
                         ? 'border-primary-600 shadow-lg ring-2 ring-primary-200'
                         : 'border-gray-200 hover:border-primary-300'
-                    }`}
+                      }`}
                   >
                     <img
                       src={img}
@@ -307,9 +317,8 @@ export default function ProductDetailClient({
                 </div>
                 <span className='text-gray-300'>•</span>
                 <span
-                  className={`font-semibold flex items-center gap-1 ${
-                    product.stock > 0 ? 'text-emerald-600' : 'text-red-600'
-                  }`}
+                  className={`font-semibold flex items-center gap-1 ${product.stock > 0 ? 'text-emerald-600' : 'text-red-600'
+                    }`}
                 >
                   {product.stock > 0 ? (
                     <>
@@ -391,7 +400,7 @@ export default function ProductDetailClient({
                 whileTap={{ scale: 0.98 }}
                 onClick={handleAddToCart}
                 disabled={product.stock <= 0 || addedToCart}
-                className='flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-2.5 text-sm shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-primary-400 to-primary-500 text-white hover:from-primary-500 hover:to-primary-600'
+                className='flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-2.5 text-sm shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-linear-to-r from-primary-400 to-primary-500 text-white hover:from-primary-500 hover:to-primary-600'
               >
                 {addedToCart ? (
                   <>
@@ -467,11 +476,10 @@ export default function ProductDetailClient({
                     role='tab'
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative flex-1 min-w-[7.5rem] flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
-                      isActive
+                    className={`relative flex-1 min-w-30 flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${isActive
                         ? 'text-primary-700'
                         : 'text-gray-500 hover:text-gray-800'
-                    }`}
+                      }`}
                   >
                     {isActive && (
                       <motion.span
@@ -486,18 +494,16 @@ export default function ProductDetailClient({
                     )}
                     <span className='relative z-10 flex items-center gap-1.5 sm:gap-2'>
                       <Icon
-                        className={`w-4 h-4 shrink-0 ${
-                          isActive ? 'text-primary-600' : 'text-gray-400'
-                        }`}
+                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-primary-600' : 'text-gray-400'
+                          }`}
                       />
                       <span>{tab.label}</span>
                       {tab.badge !== undefined && tab.badge > 0 && (
                         <span
-                          className={`text-[10px] font-bold min-w-[1.25rem] px-1.5 py-0.5 rounded-full leading-none ${
-                            isActive
+                          className={`text-[10px] font-bold min-w-5 px-1.5 py-0.5 rounded-full leading-none ${isActive
                               ? 'bg-primary-100 text-primary-700'
                               : 'bg-gray-200/80 text-gray-600'
-                          }`}
+                            }`}
                         >
                           {tab.badge}
                         </span>

@@ -68,6 +68,7 @@ export default function ProductForm({
     handleSubmit,
     reset,
     setValue,
+    watch,
     formState: { isSubmitting },
   } = useForm<ProductFormData>({
     resolver: zodResolver(productSchema),
@@ -76,7 +77,7 @@ export default function ProductForm({
       slug: '',
       description: '',
       category: '',
-      price: 0,
+      price: undefined as unknown as number,
       mrpPrice: undefined,
       stock: 10,
       sku: '',
@@ -120,19 +121,20 @@ export default function ProductForm({
 
   const categoryObj = categoriesList.find((c) => c._id === watchedCategory);
 
-  // Industry Standard Pattern: STORE-CAT-PROD-ID (e.g. BLM-FLW-ROS-101)
-  const generateAutoSku = () => {
-    const prefix = 'BLM';
-    const catPart = categoryObj?.name
-      ? categoryObj.name.replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase()
-      : 'GEN';
-    const titlePart = watchedTitle
-      ? watchedTitle.replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase()
-      : 'PRD';
-    const randomNum = Math.floor(100 + Math.random() * 900);
-    const generatedSku = `${prefix}-${catPart}-${titlePart}-${randomNum}`;
-    setValue('sku', generatedSku);
-  };
+  // Auto-generate SKU reactively based on title & category
+  useEffect(() => {
+    if (!isEditMode && watchedTitle) {
+      const prefix = 'BLM';
+      const catPart = categoryObj?.name
+        ? categoryObj.name.replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase()
+        : 'GEN';
+      const titlePart = watchedTitle
+        ? watchedTitle.replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase()
+        : 'PRD';
+      const generatedSku = `${prefix}-${catPart}-${titlePart}`;
+      setValue('sku', generatedSku, { shouldValidate: true });
+    }
+  }, [watchedTitle, watchedCategory, categoryObj?.name, isEditMode, setValue]);
 
   const onSubmit = (data: ProductFormData) => {
     let finalSku = data.sku;
@@ -221,8 +223,8 @@ export default function ProductForm({
                 type='button'
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${isActive
-                    ? 'bg-primary-600 text-white shadow-2xs ring-1 ring-primary-600/10'
-                    : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200/80'
+                  ? 'bg-primary-600 text-white shadow-2xs ring-1 ring-primary-600/10'
+                  : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200/80'
                   }`}
               >
                 <Icon
@@ -279,30 +281,15 @@ export default function ProductForm({
                   options={categoryOptions}
                 />
 
-                <div className='space-y-1.5'>
-                  <div className='flex items-center justify-between'>
-                    <label className='flex items-center gap-1.5 text-xs font-bold text-gray-800'>
-                      <Tag className='w-3.5 h-3.5 text-secondary-400' />
-                      <span>SKU Code</span>
-                      <span className='text-red-500'>*</span>
-                    </label>
-                    <button
-                      type='button'
-                      onClick={generateAutoSku}
-                      className='text-[10px] font-extrabold text-secondary-400 hover:text-secondary-600 flex items-center gap-1 transition-colors cursor-pointer bg-primary-50 px-2 py-0.5 rounded-md border border-primary-100'
-                    >
-                      <Wand2 className='w-3 h-3' />
-                      <span>Auto Generate</span>
-                    </button>
-                  </div>
-                  <PrimaryInput<ProductFormData>
-                    control={control}
-                    name='sku'
-                    required
-                    placeholder='e.g. BLM-FRE-VEL-101'
-                    className='uppercase font-mono font-bold tracking-wider'
-                  />
-                </div>
+                <PrimaryInput<ProductFormData>
+                  control={control}
+                  name='sku'
+                  label='SKU Code (Auto generated)'
+                  icon={Tag}
+                  required
+                  placeholder='e.g. BLM-FRE-VEL'
+                  className='uppercase font-mono font-bold tracking-wider'
+                />
               </div>
 
               <PrimaryTextarea<ProductFormData>
@@ -402,7 +389,11 @@ export default function ProductForm({
               </div>
 
               <R2Uploader
-                folder='products'
+                folder={`products/${(watch('title') || watch('slug') || 'general')
+                  .toLowerCase()
+                  .trim()
+                  .replace(/[^a-z0-9]+/g, '-')
+                  .replace(/^-+|-+$/g, '')}`}
                 maxFiles={10}
                 value={watchedImages}
                 onChange={(urls) => setValue('images', urls)}

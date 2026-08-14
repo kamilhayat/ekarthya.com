@@ -74,8 +74,12 @@ export default function R2Uploader({
         const file = fileArray[i];
         const arrayBuffer = await file.arrayBuffer();
         const base64String = Buffer.from(arrayBuffer).toString('base64');
-
-        const res = await uploadToR2(base64String, file.name, file.type, folder);
+        const res = await uploadToR2({
+          base64String,
+          fileName: file.name,
+          contentType: file.type,
+          folder,
+        });
 
         if (res.success && res.url && res.key) {
           newResults.push({ key: res.key, url: res.url });
@@ -146,7 +150,7 @@ export default function R2Uploader({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => fileInputRef.current?.click()}
-        className={`p-6 sm:p-8 rounded-3xl border-2 border-dashed transition-all duration-300 cursor-pointer flex flex-col items-center justify-center text-center space-y-3 relative overflow-hidden ${
+        className={`p-3 sm:p-4 rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer flex flex-col items-center justify-center text-center space-y-1.5 relative overflow-hidden ${
           isDragging
             ? 'border-[#0F382C] bg-[#FFF0F2] scale-[0.99]'
             : 'border-pink-200 bg-white hover:border-[#D9777F] hover:bg-pink-50/40'
@@ -161,19 +165,19 @@ export default function R2Uploader({
           className='hidden'
         />
 
-        <div className='w-14 h-14 rounded-2xl bg-pink-50 border border-pink-100 text-[#D9777F] flex items-center justify-center shadow-xs'>
+        <div className='w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 text-[#D9777F] flex items-center justify-center shadow-2xs'>
           {isUploading ? (
-            <Loader2 className='w-6 h-6 animate-spin text-[#0F382C]' />
+            <Loader2 className='w-4 h-4 animate-spin text-[#0F382C]' />
           ) : (
-            <UploadCloud className='w-7 h-7 text-[#0F382C]' />
+            <UploadCloud className='w-4.5 h-4.5 text-[#0F382C]' />
           )}
         </div>
 
-        <div className='space-y-1'>
-          <p className='text-sm font-bold text-gray-900'>
+        <div className='space-y-0.5'>
+          <p className='text-xs font-bold text-gray-800'>
             {isUploading ? 'Uploading to Cloudflare R2...' : 'Click or Drag & Drop to Upload'}
           </p>
-          <p className='text-xs text-gray-500 font-medium'>
+          <p className='text-[10px] text-gray-400 font-medium'>
             Max {maxFiles} file(s) • Up to {maxFileSizeMB}MB each ({accept})
           </p>
         </div>

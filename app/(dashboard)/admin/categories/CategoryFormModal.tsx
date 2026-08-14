@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Layers, X, Tag, Link2, FileText, ImageIcon } from 'lucide-react';
+import { Layers, X, Tag, FileText, ImageIcon } from 'lucide-react';
 import { PrimaryInput, PrimaryTextarea, PrimaryToggle } from '@/components/forms';
 import SubmitButton from '@/components/misc/SubmitButton';
 import { categorySchema, CategoryFormData } from '@/server/schemas';
@@ -121,13 +121,7 @@ export default function CategoryFormModal({
             placeholder='e.g. Fresh Flower Bouquets'
           />
 
-          <PrimaryInput<CategoryFormData>
-            control={control}
-            name='slug'
-            label='Slug (Optional - Auto generated)'
-            icon={Link2}
-            placeholder='fresh-flower-bouquets'
-          />
+
 
           <PrimaryTextarea<CategoryFormData>
             control={control}

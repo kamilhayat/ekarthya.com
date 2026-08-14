@@ -81,7 +81,7 @@ export default function RelatedProducts({
 
                     return (
                         <div key={product._id} className='group relative rounded-3xl bg-white border border-gray-100 p-3 hover:border-primary-200 shadow-2xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full overflow-hidden'>
-                            <div className='relative w-full h-48 rounded-2xl overflow-hidden bg-gray-50 shrink-0'>
+                            <div className='relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden bg-gray-50 shrink-0'>
                                 <img
                                     src={mainImage}
                                     alt={product.title}
