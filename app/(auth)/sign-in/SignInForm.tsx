@@ -89,7 +89,7 @@ export default function SignInForm({
         />
         <div className='flex justify-end pt-1'>
           <Link
-            href='#'
+            href='/forgot-password'
             className='text-xs font-semibold text-[#D9777F] hover:underline'
           >
             Forgot Password?

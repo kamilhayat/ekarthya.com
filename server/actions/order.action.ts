@@ -5,10 +5,17 @@ import Order from '@/server/models/order.model';
 import Product from '@/server/models/product.model';
 import Cart from '@/server/models/cart.model';
 import Coupon from '@/server/models/coupon.model';
+import User from '@/server/models/user.model';
+import { AddressLabel } from '@/server/models/user.model';
 import { auth } from '@/auth';
 import { requireAdmin } from '@/lib/requireAdmin';
 import { calculateCouponDiscount } from '@/lib/couponUtils';
-import { createOrderSchema, CreateOrderData } from '@/server/schemas/order.schema';
+import {
+  createOrderSchema,
+  guestCheckoutSchema,
+  CreateOrderData,
+  GuestCheckoutData,
+} from '@/server/schemas/order.schema';
 import { OrderStatus } from '@/server/models/order.model';
 import {
   handleServerError,
@@ -17,6 +24,13 @@ import {
 } from '@/lib/actionHelpers';
 import { buildMongoQuery, CommonFilterParams } from '@/lib/mongoQueryBuilder';
 import { PaginatedResponse } from '@/types/pagination';
+import { generateTemporaryPassword } from '@/lib/generatePassword';
+import {
+  sendAccountCreatedEmail,
+  sendOrderPlacedEmail,
+} from '@/lib/email/orderEmails';
+import { OrderPlacedEmailData } from '@/lib/email/templates';
+import bcrypt from 'bcryptjs';
 
 export interface OrderFilterParams extends CommonFilterParams {
   status?: string;
@@ -88,6 +102,179 @@ function formatOrder(order: any) {
   };
 }
 
+function buildOrderEmailPayload(order: ReturnType<typeof formatOrder>): OrderPlacedEmailData {
+  const shippingAddress = order.shippingAddress || {
+    name: '',
+    phone: '',
+    address: '',
+    pincode: '',
+    state: '',
+  };
+
+  return {
+    customerName: shippingAddress.name || order.customer?.name || 'Customer',
+    orderNumber: order.orderNumber,
+    items: order.items.map((item) => ({
+      name: item.name,
+      quantity: item.quantity,
+      price: item.price,
+      ribbon: item.ribbon,
+    })),
+    subtotal: order.subtotal,
+    discountAmount: order.discountAmount,
+    discountCode: order.discountCode,
+    shippingFee: order.shippingFee,
+    totalAmount: order.totalAmount,
+    deliveryDate: order.deliveryDate,
+    paymentMethod: order.paymentMethod,
+    shippingAddress: {
+      name: shippingAddress.name,
+      phone: shippingAddress.phone,
+      address: shippingAddress.address,
+      pincode: shippingAddress.pincode,
+      state: shippingAddress.state,
+    },
+  };
+}
+
+async function dispatchOrderEmails(
+  to: string,
+  order: ReturnType<typeof formatOrder>,
+  accountEmail?: {
+    customerName: string;
+    temporaryPassword: string;
+  },
+) {
+  const emailPayload = buildOrderEmailPayload(order);
+
+  if (accountEmail) {
+    await sendAccountCreatedEmail({
+      to,
+      customerName: accountEmail.customerName,
+      email: to,
+      temporaryPassword: accountEmail.temporaryPassword,
+      orderNumber: order.orderNumber,
+    });
+  }
+
+  await sendOrderPlacedEmail(to, emailPayload);
+}
+
+async function validateOrderPayload(parsed: CreateOrderData) {
+  if (parsed.paymentMethod === 'online') {
+    throw new AppError(
+      'Online payment is coming soon. Please use Cash on Delivery for now.',
+      StatusCodes.BAD_REQUEST,
+    );
+  }
+
+  for (const item of parsed.items) {
+    const product = await Product.findById(item.productId);
+    if (!product || !product.isActive) {
+      throw new AppError(
+        `"${item.name}" is no longer available`,
+        StatusCodes.BAD_REQUEST,
+      );
+    }
+    if (product.stock < item.quantity) {
+      throw new AppError(
+        `Insufficient stock for "${item.name}". Only ${product.stock} left.`,
+        StatusCodes.BAD_REQUEST,
+      );
+    }
+  }
+
+  if (parsed.discountCode) {
+    const coupon = await Coupon.findOne({
+      code: parsed.discountCode.toUpperCase(),
+      isActive: true,
+    });
+
+    if (!coupon) {
+      throw new AppError('Invalid or expired promo code', StatusCodes.BAD_REQUEST);
+    }
+
+    if (coupon.expiryDate && new Date(coupon.expiryDate) < new Date()) {
+      throw new AppError('This promo code has expired', StatusCodes.BAD_REQUEST);
+    }
+
+    if (coupon.minOrderAmount && parsed.subtotal < coupon.minOrderAmount) {
+      throw new AppError(
+        `Minimum order amount to use this coupon is ₹${coupon.minOrderAmount}`,
+        StatusCodes.BAD_REQUEST,
+      );
+    }
+
+    if (
+      coupon.usageLimit !== undefined &&
+      coupon.usageLimit !== null &&
+      coupon.usedCount >= coupon.usageLimit
+    ) {
+      throw new AppError('This coupon usage limit has been reached', StatusCodes.BAD_REQUEST);
+    }
+
+    const expectedDiscount = calculateCouponDiscount(
+      {
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
+        maxDiscountAmount: coupon.maxDiscountAmount,
+      },
+      parsed.subtotal,
+    );
+
+    if (expectedDiscount !== parsed.discountAmount) {
+      throw new AppError('Invalid discount amount for this coupon', StatusCodes.BAD_REQUEST);
+    }
+  }
+}
+
+async function persistOrder(userId: string, parsed: CreateOrderData) {
+  const order = await Order.create({
+    user: userId,
+    orderNumber: generateOrderNumber(),
+    items: parsed.items.map((item) => ({
+      product: item.productId,
+      name: item.name,
+      price: item.price,
+      image: item.image,
+      ribbon: item.ribbon,
+      giftNote: item.giftNote,
+      quantity: item.quantity,
+    })),
+    shippingAddress: parsed.shippingAddress,
+    subtotal: parsed.subtotal,
+    discountAmount: parsed.discountAmount,
+    discountCode: parsed.discountCode,
+    shippingFee: parsed.shippingFee,
+    totalAmount: parsed.totalAmount,
+    deliveryDate: parsed.deliveryDate,
+    paymentMethod: parsed.paymentMethod,
+    paymentStatus: 'pending',
+    status: 'Order Placed',
+  });
+
+  for (const item of parsed.items) {
+    await Product.findByIdAndUpdate(item.productId, {
+      $inc: { stock: -item.quantity },
+    });
+  }
+
+  if (parsed.discountCode) {
+    await Coupon.findOneAndUpdate(
+      { code: parsed.discountCode.toUpperCase() },
+      { $inc: { usedCount: 1 } },
+    );
+  }
+
+  await Cart.findOneAndUpdate(
+    { user: userId },
+    { user: userId, items: [] },
+    { upsert: true },
+  );
+
+  return order;
+}
+
 export async function createOrder(data: CreateOrderData) {
   try {
     const session = await auth();
@@ -96,125 +283,111 @@ export async function createOrder(data: CreateOrderData) {
     }
 
     const parsed = createOrderSchema.parse(data);
+    const userId = (session.user as any).id;
 
-    if (parsed.paymentMethod === 'online') {
+    await connectToDatabase();
+    await validateOrderPayload(parsed);
+
+    const order = await persistOrder(userId, parsed);
+    const formattedOrder = formatOrder(order.toObject());
+
+    const recipientEmail =
+      parsed.shippingAddress.email?.trim() ||
+      session.user.email ||
+      '';
+
+    if (recipientEmail) {
+      await dispatchOrderEmails(recipientEmail, formattedOrder);
+    }
+
+    return {
+      success: true,
+      data: formattedOrder,
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to place order');
+  }
+}
+
+export async function guestCheckout(data: GuestCheckoutData) {
+  try {
+    const session = await auth();
+    if (session?.user) {
       throw new AppError(
-        'Online payment is coming soon. Please use Cash on Delivery for now.',
+        'You are already signed in. Please continue with your saved checkout.',
         StatusCodes.BAD_REQUEST,
       );
     }
 
-    const userId = (session.user as any).id;
+    const parsed = guestCheckoutSchema.parse(data);
+    const emailLower = parsed.shippingAddress.email.toLowerCase().trim();
+
     await connectToDatabase();
+    await validateOrderPayload(parsed);
 
-    for (const item of parsed.items) {
-      const product = await Product.findById(item.productId);
-      if (!product || !product.isActive) {
+    const existingUser = await User.findOne({ email: emailLower }).select('+password');
+    if (existingUser) {
+      if (!existingUser.password) {
         throw new AppError(
-          `"${item.name}" is no longer available`,
-          StatusCodes.BAD_REQUEST,
-        );
-      }
-      if (product.stock < item.quantity) {
-        throw new AppError(
-          `Insufficient stock for "${item.name}". Only ${product.stock} left.`,
-          StatusCodes.BAD_REQUEST,
-        );
-      }
-    }
-
-    if (parsed.discountCode) {
-      const coupon = await Coupon.findOne({
-        code: parsed.discountCode.toUpperCase(),
-        isActive: true,
-      });
-
-      if (!coupon) {
-        throw new AppError('Invalid or expired promo code', StatusCodes.BAD_REQUEST);
-      }
-
-      if (coupon.expiryDate && new Date(coupon.expiryDate) < new Date()) {
-        throw new AppError('This promo code has expired', StatusCodes.BAD_REQUEST);
-      }
-
-      if (coupon.minOrderAmount && parsed.subtotal < coupon.minOrderAmount) {
-        throw new AppError(
-          `Minimum order amount to use this coupon is ₹${coupon.minOrderAmount}`,
-          StatusCodes.BAD_REQUEST,
+          'This email is linked to Google sign-in. Please sign in with Google to continue.',
+          StatusCodes.CONFLICT,
         );
       }
 
-      if (
-        coupon.usageLimit !== undefined &&
-        coupon.usageLimit !== null &&
-        coupon.usedCount >= coupon.usageLimit
-      ) {
-        throw new AppError('This coupon usage limit has been reached', StatusCodes.BAD_REQUEST);
-      }
-
-      const expectedDiscount = calculateCouponDiscount(
-        {
-          discountType: coupon.discountType,
-          discountValue: coupon.discountValue,
-          maxDiscountAmount: coupon.maxDiscountAmount,
-        },
-        parsed.subtotal,
+      throw new AppError(
+        'An account with this email already exists. Please sign in to place your order.',
+        StatusCodes.CONFLICT,
       );
-
-      if (expectedDiscount !== parsed.discountAmount) {
-        throw new AppError('Invalid discount amount for this coupon', StatusCodes.BAD_REQUEST);
-      }
     }
 
-    const order = await Order.create({
-      user: userId,
-      orderNumber: generateOrderNumber(),
-      items: parsed.items.map((item) => ({
-        product: item.productId,
-        name: item.name,
-        price: item.price,
-        image: item.image,
-        ribbon: item.ribbon,
-        giftNote: item.giftNote,
-        quantity: item.quantity,
-      })),
-      shippingAddress: parsed.shippingAddress,
-      subtotal: parsed.subtotal,
-      discountAmount: parsed.discountAmount,
-      discountCode: parsed.discountCode,
-      shippingFee: parsed.shippingFee,
-      totalAmount: parsed.totalAmount,
-      deliveryDate: parsed.deliveryDate,
-      paymentMethod: parsed.paymentMethod,
-      paymentStatus: 'pending',
-      status: 'Order Placed',
+    const temporaryPassword = generateTemporaryPassword();
+    const salt = await bcrypt.genSalt(12);
+    const hashedPassword = await bcrypt.hash(temporaryPassword, salt);
+
+    const newUser = await User.create({
+      name: parsed.shippingAddress.name,
+      email: emailLower,
+      password: hashedPassword,
+      phone: parsed.shippingAddress.phone,
+      role: 'customer',
+      addresses: [
+        {
+          label: parsed.shippingAddress.label as AddressLabel,
+          name: parsed.shippingAddress.name,
+          phone: parsed.shippingAddress.phone,
+          email: emailLower,
+          address: parsed.shippingAddress.address,
+          pincode: parsed.shippingAddress.pincode,
+          state: parsed.shippingAddress.state,
+        },
+      ],
     });
 
-    for (const item of parsed.items) {
-      await Product.findByIdAndUpdate(item.productId, {
-        $inc: { stock: -item.quantity },
-      });
+    if (!newUser?._id) {
+      throw new AppError('Failed to create user account', StatusCodes.INTERNAL_SERVER_ERROR);
     }
 
-    if (parsed.discountCode) {
-      await Coupon.findOneAndUpdate(
-        { code: parsed.discountCode.toUpperCase() },
-        { $inc: { usedCount: 1 } },
-      );
-    }
+    const order = await persistOrder(newUser._id.toString(), parsed);
+    const formattedOrder = formatOrder(order.toObject());
 
-    await Cart.findOneAndUpdate(
-      { user: userId },
-      { user: userId, items: [] },
-      { upsert: true },
-    );
+    await dispatchOrderEmails(emailLower, formattedOrder, {
+      customerName: parsed.shippingAddress.name,
+      temporaryPassword,
+    });
 
     return {
       success: true,
-      data: formatOrder(order.toObject()),
+      data: {
+        order: formattedOrder,
+        isNewAccount: true,
+        credentials: {
+          email: emailLower,
+          password: temporaryPassword,
+        },
+      },
     };
   } catch (error) {
-    handleServerError(error, 'Failed to place order');
+    handleServerError(error, 'Failed to complete guest checkout');
   }
 }
 

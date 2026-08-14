@@ -33,3 +33,11 @@ export const createOrderSchema = z.object({
 });
 
 export type CreateOrderData = z.infer<typeof createOrderSchema>;
+
+export const guestCheckoutSchema = createOrderSchema.extend({
+  shippingAddress: shippingAddressSchema.extend({
+    email: z.string().email('Please enter a valid email address'),
+  }),
+});
+
+export type GuestCheckoutData = z.infer<typeof guestCheckoutSchema>;

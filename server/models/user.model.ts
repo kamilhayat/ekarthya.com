@@ -19,6 +19,8 @@ export interface IUser extends Document {
   name: string;
   email: string;
   password?: string;
+  passwordResetToken?: string;
+  passwordResetExpires?: Date;
   phone?: string;
   image?: string;
   role: UserRole;
@@ -71,6 +73,14 @@ const UserSchema = new Schema<IUser>(
     },
     password: {
       type: String,
+      select: false,
+    },
+    passwordResetToken: {
+      type: String,
+      select: false,
+    },
+    passwordResetExpires: {
+      type: Date,
       select: false,
     },
     phone: {

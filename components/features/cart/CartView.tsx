@@ -7,9 +7,10 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useCartStore } from '@/store/cartStore';
 import { useAddresses } from '@/hooks/useAddresses';
 import { useStoreSettings } from '@/hooks/useSettings';
-import { useCreateOrder } from '@/hooks/useOrders';
+import { useCreateOrder, useGuestCheckout } from '@/hooks/useOrders';
 import { formatCurrency } from '@/lib/utils';
-import { CheckoutFormData } from '@/server/schemas';
+import { CheckoutFormData, GuestCheckoutFormData } from '@/server/schemas';
+import { signIn } from 'next-auth/react';
 import {
   ShoppingBag,
   Trash2,
@@ -31,9 +32,9 @@ import {
 } from 'lucide-react';
 import AddressModal from '@/components/features/cart/AddressModal';
 import CheckoutForm from '@/components/forms/CheckoutForm';
+import GuestCheckoutForm from '@/components/forms/GuestCheckoutForm';
 import CouponForm from '@/components/forms/CouponForm';
 import confetti from 'canvas-confetti';
-import { getSignInUrl } from '@/lib/authRedirect';
 
 export default function CartView() {
   const router = useRouter();
@@ -43,6 +44,7 @@ export default function CartView() {
   const { data: addresses = [] } = useAddresses();
   const { data: storeSettings } = useStoreSettings();
   const createOrderMutation = useCreateOrder();
+  const guestCheckoutMutation = useGuestCheckout();
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
     null,
   );
@@ -100,11 +102,6 @@ export default function CartView() {
   const totalAmount = Math.max(0, rawSubtotal - discountAmount + shippingFee);
 
   const handleCheckoutSubmit = async (data: CheckoutFormData) => {
-    if (!isAuthenticated) {
-      router.push(getSignInUrl('/cart'));
-      return;
-    }
-
     if (!selectedAddr) {
       setIsAddressModalOpen(true);
       return;
@@ -155,6 +152,65 @@ export default function CartView() {
       } catch {}
 
       setPlacedOrderNumber(result?.data?.orderNumber || 'Confirmed');
+    } catch {
+      // Error toast handled by mutation
+    }
+  };
+
+  const handleGuestCheckoutSubmit = async (data: GuestCheckoutFormData) => {
+    if (data.paymentMethod === 'online') {
+      return;
+    }
+
+    try {
+      const result = await guestCheckoutMutation.mutateAsync({
+        items: cart.map((item) => ({
+          productId: item.id,
+          name: item.name,
+          price: item.price,
+          image: item.image || '',
+          ribbon: item.ribbon,
+          giftNote: item.giftNote || '',
+          quantity: item.quantity,
+        })),
+        shippingAddress: {
+          label: data.label,
+          name: data.name,
+          phone: data.phone,
+          email: data.email,
+          address: data.address,
+          pincode: data.pincode,
+          state: data.state,
+        },
+        subtotal: rawSubtotal,
+        discountAmount,
+        discountCode: appliedCouponCode,
+        shippingFee,
+        totalAmount,
+        deliveryDate: data.deliveryDate || '',
+        paymentMethod: 'cod',
+      });
+
+      if (result?.data?.credentials) {
+        await signIn('credentials', {
+          email: result.data.credentials.email,
+          password: result.data.credentials.password,
+          redirect: false,
+        });
+      }
+
+      clearCart();
+
+      try {
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ['#D9777F', '#0F382C', '#D4AF37', '#FFF0F2'],
+        });
+      } catch {}
+
+      setPlacedOrderNumber(result?.data?.order.orderNumber || 'Confirmed');
     } catch {
       // Error toast handled by mutation
     }
@@ -327,7 +383,8 @@ export default function CartView() {
         <div className='grid grid-cols-1 lg:grid-cols-12 gap-8 items-start'>
           {/* Left Column: Selected Address Location Bar + Items List */}
           <div className='lg:col-span-7 space-y-6'>
-            {/* Single Source of Truth Address Banner */}
+            {/* Selected address banner for signed-in users */}
+            {isAuthenticated && (
             <div className='p-5 rounded-3xl bg-[#FFF0F2]/80 border border-pink-200/90 shadow-sm space-y-3'>
               <div className='flex items-center justify-between'>
                 <span className='text-xs font-bold text-[#0F382C] uppercase tracking-wider flex items-center gap-1.5'>
@@ -379,6 +436,7 @@ export default function CartView() {
                 </div>
               )}
             </div>
+            )}
 
             {/* Products List */}
             <div className='space-y-3.5'>
@@ -509,12 +567,20 @@ export default function CartView() {
                 </div>
               </div>
 
-              {/* Clean Checkout Form Component */}
-              <CheckoutForm
-                totalAmount={totalAmount}
-                onSubmit={handleCheckoutSubmit}
-                isLoading={createOrderMutation.isPending}
-              />
+              {/* Checkout form */}
+              {isAuthenticated ? (
+                <CheckoutForm
+                  totalAmount={totalAmount}
+                  onSubmit={handleCheckoutSubmit}
+                  isLoading={createOrderMutation.isPending}
+                />
+              ) : (
+                <GuestCheckoutForm
+                  totalAmount={totalAmount}
+                  onSubmit={handleGuestCheckoutSubmit}
+                  isLoading={guestCheckoutMutation.isPending}
+                />
+              )}
             </div>
           </div>
         </div>

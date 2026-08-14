@@ -154,6 +154,20 @@ export async function updateUserRole(userId: string, newRole: UserRole) {
   }
 }
 
+export async function deleteUser(userId: string) {
+  try {
+    await requireAdmin();
+    await connectToDatabase();
+    const deletedUser = await User.findByIdAndDelete(userId);
+    if (!deletedUser) {
+      throw new AppError('User not found', StatusCodes.NOT_FOUND);
+    }
+    return toPlainObject(deletedUser);
+  } catch (error) {
+    handleServerError(error, 'Failed to delete user');
+  }
+}
+
 export async function changeUserPassword(
   email: string,
   currentPassword: string,

@@ -7,7 +7,10 @@ export default auth((req) => {
   const { pathname } = req.nextUrl;
 
   const isAuthRoute =
-    pathname.startsWith('/sign-in') || pathname.startsWith('/sign-up');
+    pathname.startsWith('/sign-in') ||
+    pathname.startsWith('/sign-up') ||
+    pathname.startsWith('/forgot-password') ||
+    pathname.startsWith('/reset-password');
   const isAdminRoute = pathname.startsWith('/admin');
   const isAccountRoute = pathname.startsWith('/account');
 

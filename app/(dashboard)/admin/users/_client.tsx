@@ -1,12 +1,14 @@
 'use client';
 
-import { Shield, User, ShieldCheck, Mail, Calendar, MapPin } from 'lucide-react';
+import { useState } from 'react';
+import { Shield, User, ShieldCheck, Mail, Calendar, MapPin, Trash2 } from 'lucide-react';
 import MasterTable, { Column } from '@/components/dashboard/table/MasterTable';
 import MasterFilter from '@/components/dashboard/table/MasterFilter';
 import HeadingBar from '@/components/dashboard/HeadingBar';
 import Select from '@/components/ui/select';
 import UserAvatar from '@/components/misc/UserAvatar';
-import { useUsers, useUpdateUserRole, UserRecord } from '@/hooks/useUsers';
+import DeleteModal from '@/components/misc/DeleteModal';
+import { useUsers, useUpdateUserRole, useDeleteUser, UserRecord } from '@/hooks/useUsers';
 import { useTableParams } from '@/hooks/useTableParams';
 
 export default function AdminUsersClient() {
@@ -37,10 +39,20 @@ export default function AdminUsersClient() {
   const totalPages = data?.totalPages || 1;
 
   const updateUserRoleMutation = useUpdateUserRole();
+  const deleteUserMutation = useDeleteUser();
+
+  const [userToDelete, setUserToDelete] = useState<UserRecord | null>(null);
 
   const handleRoleToggle = (user: UserRecord) => {
     const newRole = user.role === 'admin' ? 'customer' : 'admin';
     updateUserRoleMutation.mutate({ userId: user._id, newRole });
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!userToDelete) return;
+    deleteUserMutation.mutate(userToDelete._id, {
+      onSuccess: () => setUserToDelete(null),
+    });
   };
 
   const columns: Column<UserRecord>[] = [
@@ -134,7 +146,7 @@ export default function AdminUsersClient() {
     <div className='space-y-6'>
       <HeadingBar
         title='Users Management'
-        description='Manage registered customer accounts, view saved address metrics, and toggle administrator roles.'
+        description='Manage registered customer accounts, view saved address metrics, toggle administrator roles, or remove accounts.'
         filterBar={
           <MasterFilter
             searchable
@@ -187,19 +199,39 @@ export default function AdminUsersClient() {
           onPageSizeChange: (newLimit) => setParam('limit', newLimit),
         }}
         actions={(row) => (
-          <button
-            type='button'
-            disabled={updateUserRoleMutation.isPending}
-            onClick={() => handleRoleToggle(row)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap disabled:opacity-50 ${
-              row.role === 'admin'
-                ? 'bg-secondary-50 text-secondary-400 border border-secondary-200 hover:bg-secondary-400 hover:text-white'
-                : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-            }`}
-          >
-            {row.role === 'admin' ? 'Demote to Customer' : 'Promote to Admin'}
-          </button>
+          <div className='flex items-center gap-2'>
+            <button
+              type='button'
+              disabled={updateUserRoleMutation.isPending}
+              onClick={() => handleRoleToggle(row)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap disabled:opacity-50 ${
+                row.role === 'admin'
+                  ? 'bg-secondary-50 text-secondary-400 border border-secondary-200 hover:bg-secondary-400 hover:text-white'
+                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+              }`}
+            >
+              {row.role === 'admin' ? 'Demote to Customer' : 'Promote to Admin'}
+            </button>
+
+            <button
+              type='button'
+              onClick={() => setUserToDelete(row)}
+              className='p-1.5 rounded-xl text-red-500 bg-red-50 hover:bg-red-100 border border-red-100 transition-colors cursor-pointer'
+              title='Delete User'
+            >
+              <Trash2 className='w-4 h-4' />
+            </button>
+          </div>
         )}
+      />
+
+      <DeleteModal
+        isOpen={!!userToDelete}
+        onClose={() => setUserToDelete(null)}
+        onConfirm={handleDeleteConfirm}
+        title='Delete User Account'
+        itemName={userToDelete?.name || userToDelete?.email}
+        isLoading={deleteUserMutation.isPending}
       />
     </div>
   );

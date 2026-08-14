@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   createOrder,
+  guestCheckout,
   getUserOrders,
   getAllOrders,
   getOrderById,
@@ -8,7 +9,7 @@ import {
   hasUserPurchasedProduct,
   OrderFilterParams,
 } from '@/server/actions/order.action';
-import { CreateOrderData } from '@/server/schemas/order.schema';
+import { CreateOrderData, GuestCheckoutData } from '@/server/schemas/order.schema';
 import { OrderStatus } from '@/server/models/order.model';
 import { QUERY_KEYS } from '@/providers/queryKeys';
 import { toast } from 'sonner';
@@ -91,6 +92,23 @@ export function useCreateOrder() {
     onSuccess: (res) => {
       if (res?.success) {
         toast.success(`Order ${res.data?.orderNumber} placed successfully!`);
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+      }
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to place order');
+    },
+  });
+}
+
+export function useGuestCheckout() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: GuestCheckoutData) => guestCheckout(data),
+    onSuccess: (res) => {
+      if (res?.success) {
+        toast.success(`Order ${res.data?.order.orderNumber} placed successfully!`);
         queryClient.invalidateQueries({ queryKey: ['orders'] });
       }
     },
