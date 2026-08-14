@@ -18,6 +18,16 @@ export async function generateMetadata({ params }: SingleCategoryPageProps): Pro
     return {
       title: `${category.name} | Ekarthya`,
       description: category.description || `Explore our exclusive ${category.name} collection at Ekarthya.`,
+      keywords: [
+        category.name,
+        `Buy ${category.name}`,
+        `${category.name} Ekarthya`,
+        'Handmade Floral',
+        'Craft Kits India',
+      ],
+      alternates: {
+        canonical: `https://ekarthya.com/categories/${slug}`,
+      },
     };
   } catch {
     return { title: 'Category | Ekarthya' };

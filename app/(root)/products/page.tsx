@@ -8,6 +8,13 @@ export const metadata: Metadata = {
   title: 'Collection | Ekarthya Handmade & DIY Crafts',
   description:
     'Explore our complete collection of handcrafted bouquets, preserved floral cloches, and artisanal DIY craft kits.',
+  keywords: [
+    'Floral Collection',
+    'Handmade Products India',
+    'Buy Flower Bouquets Online',
+    'Preserved Flower Art',
+    'DIY Craft Kits',
+  ],
   alternates: {
     canonical: 'https://ekarthya.com/products',
   },
@@ -58,7 +65,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             {searchQuery && (
               <>
                 <span>/</span>
-                <span className='text-primary-600 font-bold truncate max-w-[200px]'>
+                <span className='text-primary-600 font-bold truncate max-w-50'>
                   Search
                 </span>
               </>

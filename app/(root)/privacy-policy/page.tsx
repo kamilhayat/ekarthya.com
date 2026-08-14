@@ -6,6 +6,15 @@ import { SITE_CONFIG } from '@/constants/site-config';
 export const metadata: Metadata = {
   title: `Privacy Policy — ${SITE_CONFIG.siteName}`,
   description: `Privacy Policy for ${SITE_CONFIG.siteName}. Learn how we collect, use, and protect your personal information.`,
+  keywords: [
+    'Privacy Policy',
+    'Ekarthya Privacy',
+    'Data Protection',
+    'Customer Security',
+  ],
+  alternates: {
+    canonical: `${SITE_CONFIG.domainUrl}/privacy-policy`,
+  },
 };
 
 const SECTIONS = [

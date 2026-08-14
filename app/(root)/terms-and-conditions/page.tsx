@@ -6,6 +6,15 @@ import { SITE_CONFIG } from '@/constants/site-config';
 export const metadata: Metadata = {
   title: `Terms & Conditions — ${SITE_CONFIG.siteName}`,
   description: `Terms and Conditions for using ${SITE_CONFIG.siteName} website, purchasing products, and placing orders.`,
+  keywords: [
+    'Terms and Conditions',
+    'Terms of Service',
+    'Ekarthya Terms',
+    'Store Policies',
+  ],
+  alternates: {
+    canonical: `${SITE_CONFIG.domainUrl}/terms-and-conditions`,
+  },
 };
 
 const SECTIONS = [

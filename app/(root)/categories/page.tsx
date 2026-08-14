@@ -7,6 +7,12 @@ export const metadata: Metadata = {
   title: 'Categories | Ekarthya Handmade & DIY Crafts',
   description:
     'Explore all product categories of handcrafted bouquets, preserved floral cloches, and artisanal DIY craft kits.',
+  keywords: [
+    'Floral Categories',
+    'Handmade Craft Categories',
+    'Fresh Flower Types',
+    'DIY Kit Collections',
+  ],
   alternates: {
     canonical: 'https://ekarthya.com/categories',
   },

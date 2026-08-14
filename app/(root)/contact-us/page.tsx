@@ -7,6 +7,16 @@ export const metadata: Metadata = {
   title: 'Contact Us — Ekarthya | Handmade & DIY Crafts',
   description:
     'Get in touch with Ekarthya for order enquiries, custom bouquet requests, corporate gifting, or any general questions. We reply within 24 hours.',
+  keywords: [
+    'Contact Ekarthya',
+    'Ekarthya Customer Support',
+    'Custom Flower Order',
+    'Corporate Gifting Enquiry',
+    'Craft Kit Support',
+  ],
+  alternates: {
+    canonical: 'https://ekarthya.com/contact-us',
+  },
 };
 
 export default function ContactUsPage() {

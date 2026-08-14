@@ -22,6 +22,16 @@ export async function generateMetadata({
       description:
         product.description ||
         `Shop ${product.title} at Ekarthya — handcrafted with care.`,
+      keywords: [
+        product.title,
+        `Buy ${product.title}`,
+        'Ekarthya',
+        'Handmade Floral',
+        'Craft Kits India',
+      ],
+      alternates: {
+        canonical: `https://ekarthya.com/products/${slug}`,
+      },
     };
   } catch {
     return {

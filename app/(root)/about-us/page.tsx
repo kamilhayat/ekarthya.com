@@ -10,6 +10,16 @@ export const metadata: Metadata = {
   title: 'About Us — Ekarthya | Handmade & DIY Crafts',
   description:
     'Learn about Ekarthya — our story, mission, and the passionate artisans behind every handcrafted bouquet and DIY kit we create.',
+  keywords: [
+    'About Ekarthya',
+    'Ekarthya Story',
+    'Handmade Flower Artisans',
+    'DIY Craft Creators India',
+    'Botanical Studio Delhi',
+  ],
+  alternates: {
+    canonical: 'https://ekarthya.com/about-us',
+  },
 };
 
 export default function AboutUsPage() {

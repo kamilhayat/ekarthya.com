@@ -6,6 +6,15 @@ import { SITE_CONFIG } from '@/constants/site-config';
 export const metadata: Metadata = {
   title: `Refund & Cancellation Policy — ${SITE_CONFIG.siteName}`,
   description: `Refund, replacement, and order cancellation policy for ${SITE_CONFIG.siteName} products.`,
+  keywords: [
+    'Refund Policy',
+    'Order Cancellation Policy',
+    'Ekarthya Return Policy',
+    '50 Percent Cancellation Refund',
+  ],
+  alternates: {
+    canonical: `${SITE_CONFIG.domainUrl}/refund-policy`,
+  },
 };
 
 const SECTIONS = [
