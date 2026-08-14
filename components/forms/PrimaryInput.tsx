@@ -1,8 +1,8 @@
 'use client';
 
-import { InputHTMLAttributes } from 'react';
+import { useState, InputHTMLAttributes } from 'react';
 import { Controller, Control, FieldPath, FieldValues } from 'react-hook-form';
-import { LucideIcon } from 'lucide-react';
+import { LucideIcon, Eye, EyeOff } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
 interface PrimaryInputProps<
@@ -26,6 +26,14 @@ export default function PrimaryInput<
   type,
   ...props
 }: PrimaryInputProps<TFieldValues>) {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPasswordField = type === 'password';
+  const effectiveType = isPasswordField
+    ? showPassword
+      ? 'text'
+      : 'password'
+    : type;
+
   return (
     <Controller
       control={control}
@@ -40,25 +48,42 @@ export default function PrimaryInput<
             </label>
           )}
 
-          <Input
-            {...field}
-            {...props}
-            type={type}
-            value={field.value ?? ''}
-            onChange={(e) => {
-              if (type === 'number') {
-                const val = e.target.value;
-                field.onChange(val === '' ? undefined : Number(val));
-              } else {
-                field.onChange(e);
-              }
-            }}
-            className={`${
-              error
-                ? 'border-red-300 focus:ring-red-400'
-                : 'border-gray-200 focus:ring-[#D9777F]'
-            } ${className}`}
-          />
+          <div className='relative'>
+            <Input
+              {...field}
+              {...props}
+              type={effectiveType}
+              value={field.value ?? ''}
+              onChange={(e) => {
+                if (type === 'number') {
+                  const val = e.target.value;
+                  field.onChange(val === '' ? undefined : Number(val));
+                } else {
+                  field.onChange(e);
+                }
+              }}
+              className={`${isPasswordField ? 'pr-10' : ''} ${
+                error
+                  ? 'border-red-300 focus:ring-red-400'
+                  : 'border-gray-200 focus:ring-[#D9777F]'
+              } ${className}`}
+            />
+
+            {isPasswordField && (
+              <button
+                type='button'
+                onClick={() => setShowPassword((prev) => !prev)}
+                className='absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer p-1 rounded-lg focus:outline-none'
+                title={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? (
+                  <EyeOff className='w-4 h-4' />
+                ) : (
+                  <Eye className='w-4 h-4' />
+                )}
+              </button>
+            )}
+          </div>
 
           {error && (
             <p className='text-xs text-red-500 font-medium pt-0.5'>

@@ -92,11 +92,10 @@ export default function AdminUsersClient() {
         const isAdmin = row.role === 'admin';
         return (
           <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-              isAdmin
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${isAdmin
                 ? 'bg-primary-600 text-secondary-300'
                 : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-            }`}
+              }`}
           >
             {isAdmin ? (
               <ShieldCheck className='w-3.5 h-3.5 text-secondary-300' />
@@ -127,10 +126,10 @@ export default function AdminUsersClient() {
       render: (row) => {
         const dateStr = row.createdAt
           ? new Date(row.createdAt).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            })
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          })
           : 'Aug 2026';
         return (
           <span className='text-gray-500 font-medium flex items-center gap-1.5'>
@@ -204,11 +203,10 @@ export default function AdminUsersClient() {
               type='button'
               disabled={updateUserRoleMutation.isPending}
               onClick={() => handleRoleToggle(row)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap disabled:opacity-50 ${
-                row.role === 'admin'
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap disabled:opacity-50 ${row.role === 'admin'
                   ? 'bg-secondary-50 text-secondary-400 border border-secondary-200 hover:bg-secondary-400 hover:text-white'
                   : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-              }`}
+                }`}
             >
               {row.role === 'admin' ? 'Demote to Customer' : 'Promote to Admin'}
             </button>
