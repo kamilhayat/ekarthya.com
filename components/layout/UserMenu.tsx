@@ -47,13 +47,18 @@ export default function UserMenu() {
       <button
         type='button'
         onClick={() => setDropdownOpen((prev) => !prev)}
-        className='flex items-center gap-2 p-1.5 pr-3 rounded-full bg-white/90 border border-primary-100 text-gray-900 hover:bg-primary-50 transition-all cursor-pointer shadow-2xs'
+        className='flex items-center gap-2.5 p-1 pr-3.5 rounded-full bg-white/95 border border-primary-100 hover:border-secondary-300 text-gray-900 hover:bg-primary-50/80 transition-all duration-200 cursor-pointer shadow-xs hover:shadow-md ring-2 ring-primary-500/10 hover:ring-secondary-300/30'
       >
-        <UserAvatar name={user.name} image={user.image} size='sm' className='shadow-xs' />
-        <span className='text-xs font-bold text-gray-900 hidden lg:inline-block max-w-25 truncate'>
+        <UserAvatar
+          name={user.name}
+          image={user.image}
+          size='sm'
+          className='shadow-xs ring-2 ring-secondary-300/60 object-cover'
+        />
+        <span className='text-xs font-extrabold text-primary-700 hidden lg:inline-block max-w-25 truncate tracking-tight'>
           {user.name || 'Account'}
         </span>
-        <ChevronDown className='w-3.5 h-3.5 text-gray-400' />
+        <ChevronDown className={`w-3.5 h-3.5 text-secondary-400 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {dropdownOpen && (

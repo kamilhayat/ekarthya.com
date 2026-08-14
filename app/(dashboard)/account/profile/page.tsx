@@ -1,13 +1,15 @@
 'use client';
 
-import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useEffect, useState } from 'react';
+import { getUserByEmail } from '@/server/actions/user.action';
 import {
   User, Mail, Shield, MapPin, Package,
   Heart, Sparkles, ChevronRight, Star, Lock,
 } from 'lucide-react';
 import Link from 'next/link';
 import ChangePasswordForm from './ChangePasswordForm';
-import UserAvatar from '@/components/misc/UserAvatar';
+import ProfileAvatarUpload from './ProfileAvatarUpload';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 const QUICK_LINKS = [
   {
@@ -47,9 +49,19 @@ const INFO_FIELDS = (name?: string | null, email?: string | null, role?: string)
 
 export default function ProfilePage() {
   const { user } = useCurrentUser();
+  const [dbUser, setDbUser] = useState<any>(null);
 
-  const role = user?.role ?? 'customer';
-  const fields = INFO_FIELDS(user?.name, user?.email, role);
+  useEffect(() => {
+    if (user?.email) {
+      getUserByEmail(user.email).then((res) => {
+        if (res) setDbUser(res);
+      });
+    }
+  }, [user?.email]);
+
+  const activeUser = dbUser || user;
+  const role = activeUser?.role ?? 'customer';
+  const fields = INFO_FIELDS(activeUser?.name, activeUser?.email, role);
 
   return (
     <div className='space-y-5 pb-8'>
@@ -60,19 +72,12 @@ export default function ProfilePage() {
         <div className='absolute -right-10 -bottom-10 w-56 h-56 rounded-full bg-white/5 blur-2xl pointer-events-none' />
 
         <div className='relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6'>
-          {/* Avatar */}
-          <div className='relative shrink-0'>
-            <UserAvatar
-              name={user?.name}
-              image={user?.image}
-              size='xl'
-              className='rounded-2xl border-4 border-white/20 shadow-md'
-              fallbackClassName='rounded-2xl bg-secondary-300 text-primary-700 font-serif font-extrabold border-4 border-white/20 shadow-md'
-            />
-            <div className='absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-400 border-2 border-white flex items-center justify-center'>
-              <span className='w-2 h-2 rounded-full bg-white' />
-            </div>
-          </div>
+          {/* Avatar with R2 Upload */}
+          <ProfileAvatarUpload
+            name={activeUser?.name}
+            image={activeUser?.image}
+            email={activeUser?.email}
+          />
 
           {/* Identity text */}
           <div className='flex-1 space-y-2.5 text-center sm:text-left'>

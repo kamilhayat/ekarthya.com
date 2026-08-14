@@ -47,10 +47,21 @@ export default function DashboardNavbar() {
           <Menu className='w-5 h-5' />
         </button>
 
-        <div className='flex items-center gap-1.5'>
-          <h1 className='font-serif text-lg sm:text-xl font-bold text-primary-600 truncate'>
-            {userName}
-          </h1>
+        <div className='flex items-center gap-2.5 min-w-0'>
+          <div className='flex flex-col'>
+            <div className='flex items-center gap-2'>
+              <span className='text-[10px] uppercase font-bold text-gray-400 tracking-wider hidden sm:inline-block'>
+                Welcome back,
+              </span>
+              <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-100'>
+                <span className='w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse' />
+                Online
+              </span>
+            </div>
+            <h1 className='font-serif text-base sm:text-lg font-bold text-primary-700 truncate leading-tight'>
+              {userName}
+            </h1>
+          </div>
         </div>
       </div>
 
@@ -67,29 +78,34 @@ export default function DashboardNavbar() {
           <button
             type='button'
             onClick={() => setDropdownOpen((prev) => !prev)}
-            className='flex items-center gap-2.5 p-1 pr-2 rounded-full hover:bg-gray-50 transition-all cursor-pointer'
+            className='flex items-center gap-2.5 p-1.5 pr-3 rounded-full bg-white/95 border border-primary-100 hover:border-secondary-300 text-gray-900 hover:bg-primary-50/80 transition-all duration-200 cursor-pointer shadow-xs hover:shadow-md ring-2 ring-primary-500/10 hover:ring-secondary-300/30'
           >
-            <UserAvatar name={userName} image={user?.image} size='md' className='shadow-sm' />
+            <UserAvatar
+              name={userName}
+              image={user?.image}
+              size='md'
+              className='shadow-xs ring-2 ring-secondary-300/60 object-cover'
+            />
 
             <div className='hidden md:block text-left min-w-0 pr-1'>
-              <p className='text-xs font-bold text-primary-600 truncate leading-tight'>
+              <p className='text-xs font-extrabold text-primary-700 truncate leading-tight tracking-tight'>
                 {userName}
               </p>
               <RoleGuard
                 allowedRoles={['admin']}
                 fallback={
-                  <p className='text-[10px] text-gray-400 font-medium truncate'>
+                  <p className='text-[10px] text-gray-400 font-bold uppercase tracking-wider truncate mt-0.5'>
                     Customer
                   </p>
                 }
               >
-                <p className='text-[10px] text-gray-400 font-medium truncate'>
+                <p className='text-[10px] text-secondary-400 font-bold uppercase tracking-wider truncate mt-0.5'>
                   Super Admin
                 </p>
               </RoleGuard>
             </div>
 
-            <ChevronDown className='w-3.5 h-3.5 text-gray-400 shrink-0' />
+            <ChevronDown className={`w-3.5 h-3.5 text-secondary-400 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {dropdownOpen && (

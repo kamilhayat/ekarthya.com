@@ -207,3 +207,32 @@ export async function changeUserPassword(
     handleServerError(error, 'Failed to change password');
   }
 }
+
+export async function updateUserProfileImage(email: string, imageUrl: string) {
+  try {
+    await connectToDatabase();
+
+    const user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) {
+      throw new AppError('User not found', StatusCodes.NOT_FOUND);
+    }
+
+    // Delete existing old profile image from R2 if present
+    if (user.image && user.image !== imageUrl) {
+      try {
+        const { deleteFromR2 } = await import('@/r2-storage/actions');
+        await deleteFromR2(user.image);
+      } catch (deleteErr) {
+        console.warn('Failed to delete old profile image from R2:', deleteErr);
+      }
+    }
+
+    user.image = imageUrl;
+    await user.save();
+
+    return toPlainObject(user);
+  } catch (error) {
+    handleServerError(error, 'Failed to update profile image');
+  }
+}
+

@@ -74,7 +74,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       return true;
     },
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, account, trigger, session }) {
       if (account?.provider === 'google' && user?.email) {
         try {
           const dbUser = await findOrCreateOAuthUser({
@@ -96,10 +96,25 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         return token;
       }
 
+      if (trigger === 'update' && session?.image) {
+        token.picture = session.image;
+      }
+
       if (user) {
         token.id = user.id;
         token.role = (user as { role?: string }).role || 'customer';
         if (user.image) token.picture = user.image;
+      } else if (token.email) {
+        // Always fetch fresh image from DB on token load/refresh
+        try {
+          await connectToDatabase();
+          const dbUser = await User.findOne({ email: (token.email as string).toLowerCase() }).select('image');
+          if (dbUser?.image) {
+            token.picture = dbUser.image;
+          }
+        } catch (err) {
+          console.error('[JWT] error fetching db user image:', err);
+        }
       }
 
       return token;
