@@ -95,7 +95,7 @@ function CategoryProductCard({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <div className='relative w-full aspect-4/3 overflow-hidden bg-stone-50'>
+      <div className='relative w-full h-64 sm:h-72 overflow-hidden bg-stone-50'>
         <img
           src={mainImage}
           alt={rec.title}

@@ -112,17 +112,6 @@ export default function ProductDetailClient({
         'https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=800&q=80',
       ];
 
-  // Auto-play slideshow when there are multiple images
-  useEffect(() => {
-    if (images.length <= 1) return;
-
-    const interval = setInterval(() => {
-      setSelectedImage((prev) => (prev + 1) % images.length);
-    }, 3500);
-
-    return () => clearInterval(interval);
-  }, [images.length]);
-
   const uiProduct: Product = {
     id: product._id,
     name: product.title,
@@ -195,7 +184,7 @@ export default function ProductDetailClient({
     <div className='min-h-screen bg-stone-50/40'>
       {/* Breadcrumb */}
       <div className='bg-white border-b border-gray-100'>
-        <div className='max-container py-4'>
+        <div className='max-container padding-container-sm'>
           <div className='flex items-center gap-2 text-xs text-gray-500'>
             <Link
               href='/'
@@ -229,12 +218,12 @@ export default function ProductDetailClient({
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3 }}
-              className='relative w-full h-112.5 rounded-3xl overflow-hidden bg-white border border-primary-100/50 shadow-lg'
+              className='relative w-full h-102 sm:h-112.5 rounded-3xl overflow-hidden bg-white border border-primary-100/50 shadow-lg'
             >
               <img
                 src={images[selectedImage]}
                 alt={product.title}
-                className='w-full h-full object-contain p-4'
+                className='w-full h-full object-cover sm:object-contain'
               />
 
               {/* Badges */}
@@ -478,7 +467,7 @@ export default function ProductDetailClient({
 
             <div
               role='tablist'
-              className='flex gap-2 p-1.5 bg-stone-100/80 rounded-2xl overflow-x-auto custom-scrollbar border border-stone-200/50'
+              className='grid grid-cols-3 gap-1 sm:gap-2 p-1.5 bg-stone-100/80 rounded-2xl border border-stone-200/50'
             >
               {tabs.map((tab) => {
                 const Icon = tab.icon;
@@ -491,11 +480,10 @@ export default function ProductDetailClient({
                     role='tab'
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative flex-1 min-w-32 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap cursor-pointer ${
-                      isActive
-                        ? 'text-primary-700 shadow-sm'
-                        : 'text-gray-500 hover:text-gray-800 hover:bg-white/50'
-                    }`}
+                    className={`relative w-full flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap cursor-pointer ${isActive
+                      ? 'text-primary-700 shadow-sm'
+                      : 'text-gray-500 hover:text-gray-800 hover:bg-white/50'
+                      }`}
                   >
                     {isActive && (
                       <motion.span
@@ -510,18 +498,16 @@ export default function ProductDetailClient({
                     )}
                     <span className='relative z-10 flex items-center gap-2'>
                       <Icon
-                        className={`w-4 h-4 shrink-0 transition-colors ${
-                          isActive ? 'text-primary-600' : 'text-gray-400'
-                        }`}
+                        className={`w-4 h-4 shrink-0 transition-colors ${isActive ? 'text-primary-600' : 'text-gray-400'
+                          }`}
                       />
                       <span>{tab.label}</span>
                       {tab.badge !== undefined && tab.badge > 0 && (
                         <span
-                          className={`text-[10px] font-extrabold min-w-5 px-1.5 py-0.5 rounded-full leading-none transition-colors ${
-                            isActive
-                              ? 'bg-primary-500 text-white shadow-2xs'
-                              : 'bg-gray-200 text-gray-600'
-                          }`}
+                          className={`text-[10px] font-extrabold min-w-5 px-1.5 py-0.5 rounded-full leading-none transition-colors ${isActive
+                            ? 'bg-primary-500 text-white shadow-2xs'
+                            : 'bg-gray-200 text-gray-600'
+                            }`}
                         >
                           {tab.badge}
                         </span>
