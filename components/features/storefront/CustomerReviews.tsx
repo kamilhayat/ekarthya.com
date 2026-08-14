@@ -65,7 +65,7 @@ export default function CustomerReviews({ reviews = [] }: CustomerReviewsProps) 
             </div>
             <div className='pt-3 border-t border-gray-100 flex items-center justify-between'>
               <div>
-                <h4 className='font-bold text-xs text-gray-900 flex items-center gap-1.5'>
+                <h4 className='font-bold text-base text-gray-900 flex items-center gap-1.5'>
                   {rev.author}
                   <CheckCircle2 className='w-3.5 h-3.5 text-emerald-500' aria-label='Verified Buyer' />
                 </h4>
