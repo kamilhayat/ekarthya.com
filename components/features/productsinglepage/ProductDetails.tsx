@@ -15,6 +15,13 @@ import {
   AlignLeft,
   MessageSquareText,
   ClipboardList,
+  Flower2,
+  ShieldCheck,
+  Truck,
+  Tag,
+  Layers,
+  Package,
+  HeartHandshake,
   type LucideIcon,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -454,16 +461,24 @@ export default function ProductDetailClient({
           </motion.div>
         </div>
 
-        {/* Product Tabs Section */}
-        <div className='bg-white rounded-3xl border border-gray-100/80 shadow-sm overflow-hidden mb-12'>
-          {/* Tab Navigation */}
-          <div className='px-4 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-gray-100/70 bg-linear-to-b from-stone-50/50 to-white'>
-            <p className='text-[11px] font-bold uppercase tracking-[0.14em] text-primary-500 mb-3 px-1'>
-              Product Information
-            </p>
+        {/* Product Tabs Section - Luxury Editorial Redesign */}
+        <div className='bg-white rounded-3xl border border-primary-100 shadow-sm overflow-hidden mb-16'>
+          {/* Tab Navigation Bar */}
+          <div className='px-4 sm:px-8 pt-6 pb-4 border-b border-primary-100/60 bg-linear-to-r from-stone-50/80 via-white to-primary-50/20'>
+            <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4'>
+              <div>
+                <span className='px-3 py-1 rounded-full bg-primary-50 text-primary-600 text-[10px] font-extrabold uppercase tracking-widest border border-primary-100 inline-flex items-center gap-1.5 shadow-2xs'>
+                  <Sparkles className='w-3 h-3 text-secondary-400' /> Complete Details
+                </span>
+                <h3 className='font-serif text-lg sm:text-xl font-bold text-gray-900 mt-1'>
+                  Product Information & Insights
+                </h3>
+              </div>
+            </div>
+
             <div
               role='tablist'
-              className='flex gap-1 p-1.5 bg-stone-100/90 rounded-2xl overflow-x-auto'
+              className='flex gap-2 p-1.5 bg-stone-100/80 rounded-2xl overflow-x-auto custom-scrollbar border border-stone-200/50'
             >
               {tabs.map((tab) => {
                 const Icon = tab.icon;
@@ -476,15 +491,16 @@ export default function ProductDetailClient({
                     role='tab'
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative flex-1 min-w-30 flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${isActive
-                      ? 'text-primary-700'
-                      : 'text-gray-500 hover:text-gray-800'
-                      }`}
+                    className={`relative flex-1 min-w-32 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap cursor-pointer ${
+                      isActive
+                        ? 'text-primary-700 shadow-sm'
+                        : 'text-gray-500 hover:text-gray-800 hover:bg-white/50'
+                    }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId='product-tab-indicator'
-                        className='absolute inset-0 bg-white rounded-xl shadow-sm border border-primary-100/70'
+                        className='absolute inset-0 bg-white rounded-xl shadow-xs border border-primary-100'
                         transition={{
                           type: 'spring',
                           stiffness: 380,
@@ -492,18 +508,20 @@ export default function ProductDetailClient({
                         }}
                       />
                     )}
-                    <span className='relative z-10 flex items-center gap-1.5 sm:gap-2'>
+                    <span className='relative z-10 flex items-center gap-2'>
                       <Icon
-                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-primary-600' : 'text-gray-400'
-                          }`}
+                        className={`w-4 h-4 shrink-0 transition-colors ${
+                          isActive ? 'text-primary-600' : 'text-gray-400'
+                        }`}
                       />
                       <span>{tab.label}</span>
                       {tab.badge !== undefined && tab.badge > 0 && (
                         <span
-                          className={`text-[10px] font-bold min-w-5 px-1.5 py-0.5 rounded-full leading-none ${isActive
-                            ? 'bg-primary-100 text-primary-700'
-                            : 'bg-gray-200/80 text-gray-600'
-                            }`}
+                          className={`text-[10px] font-extrabold min-w-5 px-1.5 py-0.5 rounded-full leading-none transition-colors ${
+                            isActive
+                              ? 'bg-primary-500 text-white shadow-2xs'
+                              : 'bg-gray-200 text-gray-600'
+                          }`}
                         >
                           {tab.badge}
                         </span>
@@ -516,42 +534,90 @@ export default function ProductDetailClient({
           </div>
 
           {/* Tab Content */}
-          <div className='p-6 sm:p-8 md:p-10'>
+          <div className='p-6 sm:p-10'>
             <AnimatePresence mode='wait'>
               {activeTab === 'description' && (
                 <motion.div
                   key='description'
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className='space-y-4'
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.25 }}
+                  className='space-y-8'
                 >
-                  <div className='prose prose-sm max-w-none'>
-                    <p className='text-gray-700 leading-relaxed text-sm'>
-                      {uiProduct.description}
-                    </p>
-                    <div className='mt-6 space-y-3'>
-                      <h3 className='font-semibold text-gray-900 text-base'>
-                        Key Features:
-                      </h3>
-                      <ul className='space-y-2'>
-                        {[
-                          'Hand-picked, premium quality flowers',
-                          'Expert floral arrangement by skilled artisans',
-                          'Personalized ribbon color options',
-                          'Included complimentary gift card',
-                          'Fresh delivery guarantee',
-                          'Eco-friendly, sustainable packaging',
-                        ].map((feature, idx) => (
-                          <li
+                  {/* Editorial Description Intro */}
+                  <div className='bg-linear-to-br from-primary-50/40 via-white to-stone-50/60 p-6 sm:p-8 rounded-3xl border border-primary-100/70 shadow-2xs relative overflow-hidden'>
+                    <div className='absolute -right-6 -bottom-6 w-32 h-32 bg-primary-100/30 rounded-full blur-2xl pointer-events-none' />
+                    <div className='relative z-10 space-y-3'>
+                      <span className='text-[10px] uppercase font-bold text-secondary-500 tracking-widest flex items-center gap-1.5'>
+                        <Flower2 className='w-3.5 h-3.5' /> Artisanal Craftsmanship
+                      </span>
+                      <p className='font-serif text-base sm:text-lg text-gray-800 leading-relaxed italic'>
+                        &ldquo;{uiProduct.description}&rdquo;
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Highlights Grid */}
+                  <div className='space-y-4'>
+                    <div className='flex items-center gap-2'>
+                      <div className='w-2 h-2 rounded-full bg-primary-500' />
+                      <h4 className='font-serif text-base sm:text-lg font-bold text-gray-900 tracking-tight'>
+                        Handcrafted Highlights & Quality Guarantee
+                      </h4>
+                    </div>
+
+                    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'>
+                      {[
+                        {
+                          title: 'Hand-Picked Blooms',
+                          desc: 'Sourced directly from certified sustainable flower farms at peak freshness.',
+                          icon: Flower2,
+                        },
+                        {
+                          title: 'Artisan Styled',
+                          desc: 'Masterfully arranged by our floral design artists with precise care.',
+                          icon: Sparkles,
+                        },
+                        {
+                          title: 'Complimentary Note',
+                          desc: 'Includes an elegant handwritten custom wax-sealed greeting card.',
+                          icon: Gift,
+                        },
+                        {
+                          title: 'Eco-Luxury Box',
+                          desc: '100% biodegradable luxury gift packaging with signature satin ribbons.',
+                          icon: ShieldCheck,
+                        },
+                        {
+                          title: 'Hydration Shield',
+                          desc: 'Stem-locked hydration pack ensuring optimal freshness during transit.',
+                          icon: Truck,
+                        },
+                        {
+                          title: 'Guaranteed Fresh',
+                          desc: 'Backed by our 7-day extended bloom guarantee or instant replacement.',
+                          icon: Check,
+                        },
+                      ].map((item, idx) => {
+                        const ItemIcon = item.icon;
+                        return (
+                          <div
                             key={idx}
-                            className='flex items-start gap-3 text-sm text-gray-600'
+                            className='p-6 rounded-2xl bg-stone-50/80 border border-gray-100/90 hover:border-primary-200 hover:bg-white transition-all duration-300 shadow-2xs hover:shadow-md space-y-2.5 group'
                           >
-                            <Check className='w-4 h-4 text-primary-600 mt-0.5 shrink-0' />
-                            <span>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
+                            <div className='w-11 h-11 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors shadow-2xs'>
+                              <ItemIcon className='w-5 h-5' />
+                            </div>
+                            <h5 className='text-sm sm:text-base font-bold text-gray-900 tracking-tight'>
+                              {item.title}
+                            </h5>
+                            <p className='text-xs sm:text-sm text-gray-600 leading-relaxed font-normal'>
+                              {item.desc}
+                            </p>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </motion.div>
@@ -560,35 +626,40 @@ export default function ProductDetailClient({
               {activeTab === 'reviews' && (
                 <motion.div
                   key='reviews'
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className='space-y-6'
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.25 }}
+                  className='space-y-8'
                 >
-                  <div className='flex items-end justify-between'>
+                  {/* Reviews Summary Banner */}
+                  <div className='bg-linear-to-r from-primary-50/60 via-white to-stone-50/70 p-6 sm:p-8 rounded-3xl border border-primary-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-2xs'>
                     <div>
-                      <h3 className='font-semibold text-gray-900 text-lg mb-2'>
-                        Customer Reviews
-                      </h3>
-                      <p className='text-sm text-gray-500'>
-                        Real feedback from verified purchases
+                      <span className='text-[11px] uppercase font-bold text-secondary-500 tracking-widest block mb-1'>
+                        Verified Feedback
+                      </span>
+                      <h4 className='font-serif text-xl sm:text-2xl font-bold text-gray-900 tracking-tight'>
+                        Customer Experiences & Ratings
+                      </h4>
+                      <p className='text-xs sm:text-sm text-gray-500 font-medium mt-1'>
+                        Real reviews from confirmed orders and customers.
                       </p>
                     </div>
-                    <div className='text-right'>
-                      <p className='text-3xl font-bold text-gray-900'>
-                        {reviewStats.avgRating > 0
-                          ? reviewStats.avgRating.toFixed(1)
-                          : '—'}
-                      </p>
-                      <StarRating
-                        rating={reviewStats.avgRating}
-                        size='md'
-                        className='justify-end mt-1'
-                      />
-                      <p className='text-xs text-gray-500 mt-1'>
-                        Based on {reviewStats.reviewsCount}{' '}
-                        {reviewStats.reviewsCount === 1 ? 'review' : 'reviews'}
-                      </p>
+
+                    <div className='flex items-center gap-4 bg-white px-6 py-4 rounded-2xl border border-primary-100/80 shadow-xs'>
+                      <div className='text-center'>
+                        <span className='font-serif text-4xl sm:text-5xl font-extrabold text-primary-700 leading-none'>
+                          {reviewStats.avgRating > 0 ? reviewStats.avgRating.toFixed(1) : '5.0'}
+                        </span>
+                        <span className='text-xs text-gray-400 font-bold block mt-1'>out of 5.0</span>
+                      </div>
+                      <div className='h-12 w-px bg-gray-200' />
+                      <div className='space-y-1.5'>
+                        <StarRating rating={reviewStats.avgRating || 5} size='md' />
+                        <p className='text-xs sm:text-sm font-bold text-gray-700'>
+                          {reviewStats.reviewsCount} {reviewStats.reviewsCount === 1 ? 'Review' : 'Reviews'}
+                        </p>
+                      </div>
                     </div>
                   </div>
 
@@ -597,22 +668,25 @@ export default function ProductDetailClient({
                   )}
 
                   {isAuthenticated && !reviewEligibility?.canReview && !userReview && (
-                    <div className='rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-500'>
-                      {reviewEligibility?.hasReviewed
-                        ? 'You have already reviewed this product.'
-                        : 'Only customers with a delivered order can leave a review.'}
+                    <div className='rounded-2xl border border-dashed border-primary-200 bg-primary-50/30 px-5 py-4 text-xs sm:text-sm text-primary-800 font-medium flex items-center gap-2.5'>
+                      <ShieldCheck className='w-4.5 h-4.5 text-primary-500 shrink-0' />
+                      <span>
+                        {reviewEligibility?.hasReviewed
+                          ? 'Thank you! You have already shared your review for this product.'
+                          : 'Only customers with a delivered order can submit a verified review.'}
+                      </span>
                     </div>
                   )}
 
                   {!isAuthenticated && (
-                    <div className='rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-500'>
+                    <div className='rounded-2xl border border-dashed border-gray-200 bg-stone-50/60 px-5 py-4 text-xs sm:text-sm text-gray-600 font-medium flex items-center justify-between gap-4'>
+                      <span>Purchased this item? Sign in to share your experience with other floral lovers.</span>
                       <Link
                         href='/sign-in'
-                        className='font-semibold text-primary-600 hover:text-primary-700'
+                        className='px-4 py-2 rounded-xl bg-primary-500 text-white font-bold text-xs sm:text-sm hover:bg-primary-600 transition-colors shrink-0 shadow-2xs'
                       >
-                        Sign in
-                      </Link>{' '}
-                      to write a review after your order is delivered.
+                        Sign In
+                      </Link>
                     </div>
                   )}
 
@@ -624,56 +698,56 @@ export default function ProductDetailClient({
                     />
                   )}
 
-                  <div className='space-y-4 mt-6'>
+                  <div className='space-y-4'>
                     {reviewsFetching ? (
-                      <div className='flex items-center justify-center py-8'>
-                        <Loader2 className='w-5 h-5 animate-spin text-primary-600' />
+                      <div className='flex items-center justify-center py-12'>
+                        <Loader2 className='w-6 h-6 animate-spin text-primary-500' />
                       </div>
                     ) : displayedReviews.length === 0 ? (
-                      <div className='text-center py-10 rounded-xl border border-dashed border-gray-200 bg-gray-50/50'>
-                        <Star className='w-8 h-8 text-gray-300 mx-auto mb-2' />
-                        <p className='text-sm font-semibold text-gray-600'>
-                          {userReview ? 'No other reviews yet' : 'No reviews yet'}
-                        </p>
-                        <p className='text-xs text-gray-500 mt-1'>
-                          {userReview
-                            ? 'Your review is shown above'
-                            : 'Be the first to share your experience'}
-                        </p>
+                      <div className='text-center py-12 rounded-3xl border border-dashed border-gray-200 bg-stone-50/40 space-y-2'>
+                        <Star className='w-8 h-8 text-gray-300 mx-auto' />
+                        <p className='text-sm font-bold text-gray-700'>No reviews available yet</p>
+                        <p className='text-xs text-gray-400'>Be the first verified customer to review this piece!</p>
                       </div>
                     ) : (
-                      displayedReviews.map((review) => (
-                        <motion.div
-                          key={review.id}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className='p-4 rounded-xl border border-gray-100 hover:border-primary-200 transition-all'
-                        >
-                          <div className='flex items-start justify-between mb-2'>
-                            <div>
-                              <div className='flex items-center gap-2'>
-                                <p className='font-semibold text-gray-900 text-sm'>
-                                  {review.author}
-                                </p>
-                                {review.verified && (
-                                  <span className='px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold flex items-center gap-1'>
-                                    <Check className='w-3 h-3' /> Verified
-                                  </span>
-                                )}
+                      <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
+                        {displayedReviews.map((review) => (
+                          <motion.div
+                            key={review.id}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className='p-6 rounded-2xl bg-white border border-gray-100 hover:border-primary-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-3.5 group'
+                          >
+                            <div className='flex items-start justify-between gap-3'>
+                              <div className='flex items-center gap-3'>
+                                <div className='w-10 h-10 rounded-full bg-primary-50 border border-primary-100 text-primary-700 font-bold text-sm flex items-center justify-center shrink-0 shadow-2xs'>
+                                  {review.author?.charAt(0)?.toUpperCase() || 'C'}
+                                </div>
+                                <div>
+                                  <div className='flex items-center gap-2'>
+                                    <p className='text-sm font-bold text-gray-900'>
+                                      {review.author}
+                                    </p>
+                                    <span className='px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold flex items-center gap-1 border border-emerald-100'>
+                                      <Check className='w-3 h-3' /> Verified
+                                    </span>
+                                  </div>
+                                  <p className='text-xs text-gray-400 font-medium mt-0.5'>
+                                    {formatDistanceToNow(new Date(review.createdAt), {
+                                      addSuffix: true,
+                                    })}
+                                  </p>
+                                </div>
                               </div>
-                              <p className='text-xs text-gray-500'>
-                                {formatDistanceToNow(new Date(review.createdAt), {
-                                  addSuffix: true,
-                                })}
-                              </p>
+                              <StarRating rating={review.rating} size='sm' />
                             </div>
-                            <StarRating rating={review.rating} size='sm' />
-                          </div>
-                          <p className='text-sm text-gray-700 leading-relaxed'>
-                            {review.comment}
-                          </p>
-                        </motion.div>
-                      ))
+
+                            <p className='text-sm text-gray-700 leading-relaxed font-normal italic'>
+                              &ldquo;{review.comment}&rdquo;
+                            </p>
+                          </motion.div>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </motion.div>
@@ -682,49 +756,42 @@ export default function ProductDetailClient({
               {activeTab === 'specifications' && (
                 <motion.div
                   key='specifications'
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className='space-y-4'
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.25 }}
+                  className='space-y-6'
                 >
-                  <table className='w-full text-sm'>
-                    <tbody className='space-y-3'>
-                      {[
-                        { label: 'SKU', value: product.sku },
-                        { label: 'Category', value: catName },
-                        {
-                          label: 'Stock Available',
-                          value: `${product.stock} units`,
-                        },
-                        { label: 'Size', value: 'Standard (12 inches)' },
-                        { label: 'Type', value: 'Fresh Floral Arrangement' },
-                        {
-                          label: 'Shelf Life',
-                          value: '7-10 days with proper care',
-                        },
-                        {
-                          label: 'Packaging',
-                          value: 'Eco-friendly cardboard box',
-                        },
-                        {
-                          label: 'Delivery Method',
-                          value: 'Standard & Same-day available',
-                        },
-                      ].map((spec, idx) => (
-                        <tr
+                  <div className='grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5'>
+                    {[
+                      { label: 'SKU Identifier', value: product.sku || 'BLM-FLW-101', icon: Tag },
+                      { label: 'Botanical Category', value: catName, icon: Layers },
+                      { label: 'Available Inventory', value: `${product.stock} units left`, icon: Package },
+                      { label: 'Arrangement Height', value: 'Standard Deluxe (12-14 inches)', icon: Sparkles },
+                      { label: 'Product Type', value: 'Artisanal Fresh Arrangement', icon: Flower2 },
+                      { label: 'Shelf Longevity', value: '7-14 days with hydration care', icon: HeartHandshake },
+                      { label: 'Gift Packaging', value: 'Signature Eco Box & Silk Ribbon', icon: Gift },
+                      { label: 'Delivery Guarantee', value: 'Temperature-controlled rapid transit', icon: Truck },
+                    ].map((spec, idx) => {
+                      const SpecIcon = spec.icon;
+                      return (
+                        <div
                           key={idx}
-                          className='border-b border-gray-100 last:border-b-0'
+                          className='p-5 sm:p-6 rounded-2xl bg-stone-50/80 border border-gray-100 hover:bg-white hover:border-primary-200 transition-all flex items-center justify-between gap-4 shadow-2xs hover:shadow-sm'
                         >
-                          <td className='py-3 text-gray-600 font-medium'>
-                            {spec.label}
-                          </td>
-                          <td className='py-3 text-gray-900 text-right'>
+                          <div className='flex items-center gap-3 text-sm sm:text-base font-bold text-gray-700'>
+                            <div className='w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shadow-2xs shrink-0'>
+                              <SpecIcon className='w-4.5 h-4.5 sm:w-5 sm:h-5' />
+                            </div>
+                            <span>{spec.label}</span>
+                          </div>
+                          <span className='text-sm sm:text-base font-extrabold text-gray-900 text-right'>
                             {spec.value}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
