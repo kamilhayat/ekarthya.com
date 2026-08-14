@@ -24,11 +24,13 @@ function hashResetToken(token: string) {
   return createHash('sha256').update(token).digest('hex');
 }
 
+import { SITE_CONFIG } from '@/constants/site-config';
+
 function getAppBaseUrl() {
   return (
     process.env.AUTH_URL ||
     process.env.NEXTAUTH_URL ||
-    'http://localhost:3000'
+    (process.env.NODE_ENV === 'production' ? SITE_CONFIG.domainUrl : 'http://localhost:3000')
   ).replace(/\/$/, '');
 }
 

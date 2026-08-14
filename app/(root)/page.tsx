@@ -23,13 +23,13 @@ export const metadata: Metadata = {
     'Botanical Gifts',
   ],
   alternates: {
-    canonical: 'https://ekarthya.com',
+    canonical: 'https://www.ekarthya.com',
   },
   openGraph: {
     title: 'Ekarthya | Handmade & DIY Crafts',
     description:
       'Discover Ekarthya: Premium handcrafted floral bouquets, preserved botanical art, and artisanal handmade DIY craft kits.',
-    url: 'https://ekarthya.com',
+    url: 'https://www.ekarthya.com',
     siteName: 'Ekarthya',
     images: [
       {

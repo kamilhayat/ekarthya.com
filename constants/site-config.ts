@@ -1,7 +1,7 @@
 export const SITE_CONFIG = {
   siteName: 'Ekarthya',
   projectName: 'Ekarthya E-Commerce',
-  domainUrl: 'https://ekarthya.com',
+  domainUrl: 'https://www.ekarthya.com',
   description:
     'Aesthetic Flower Bouquets, Preserved Floral Cloches & Handmade DIY Craft Kits',
   contact: {
