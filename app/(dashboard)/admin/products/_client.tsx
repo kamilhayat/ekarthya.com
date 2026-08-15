@@ -101,7 +101,7 @@ export default function AdminProductsClient() {
         const thumbnail = row.images && row.images.length > 0 ? row.images[0] : null;
 
         return (
-          <div className='flex items-start gap-3 max-w-[260px]'>
+          <div className='flex items-start gap-3 max-w-65'>
             <div className='w-10 h-10 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center font-bold text-secondary-400 shrink-0 shadow-2xs overflow-hidden'>
               {thumbnail ? (
                 <img
@@ -118,11 +118,11 @@ export default function AdminProductsClient() {
                 {row.title}
               </p>
               <div className='flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-gray-500 mt-1'>
-                <span className='font-mono text-gray-400 truncate max-w-[110px]'>
+                <span className='font-mono text-gray-400 truncate max-w-27.5'>
                   SKU: {row.sku}
                 </span>
                 <span className='text-gray-300'>•</span>
-                <span className='px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-semibold truncate max-w-[90px]'>
+                <span className='px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-semibold truncate max-w-22.5'>
                   {categoryName}
                 </span>
               </div>
