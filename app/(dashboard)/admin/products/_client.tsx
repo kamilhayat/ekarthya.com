@@ -326,8 +326,7 @@ export default function AdminProductsClient() {
         columns={columns}
         keyExtractor={(row) => row._id}
         isLoading={isLoading}
-        emptyMessage='No products found in store catalog. Click "Add Product" to create your first item.'
-        selectable
+        emptyMessage='No products found matching the criteria.'
         serverPagination={{
           currentPage: page,
           totalPages,

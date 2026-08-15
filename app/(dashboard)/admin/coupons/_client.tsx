@@ -261,8 +261,7 @@ export default function AdminCouponsClient() {
         columns={columns}
         keyExtractor={(row) => row._id}
         isLoading={isLoading}
-        emptyMessage='No coupons found. Click "Create Coupon" to add your first promotional discount.'
-        selectable
+        emptyMessage='No coupons found. Click "Create Coupon" to add discount codes for your customers.'
         serverPagination={{
           currentPage: page,
           totalPages,

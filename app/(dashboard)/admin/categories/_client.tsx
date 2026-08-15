@@ -222,7 +222,6 @@ export default function AdminCategoriesClient() {
         keyExtractor={(row) => row._id}
         isLoading={isLoading}
         emptyMessage='No categories found. Click "Create Category" to add your first floral category.'
-        selectable
         serverPagination={{
           currentPage: page,
           totalPages,

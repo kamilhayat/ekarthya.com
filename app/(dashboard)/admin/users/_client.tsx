@@ -188,7 +188,7 @@ export default function AdminUsersClient() {
         columns={columns}
         keyExtractor={(row) => row._id}
         isLoading={isLoading}
-        selectable
+        emptyMessage='No users found matching the selected criteria.'
         serverPagination={{
           currentPage: page,
           totalPages,
