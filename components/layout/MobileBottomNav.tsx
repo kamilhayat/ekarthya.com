@@ -35,7 +35,13 @@ export default function MobileBottomNav() {
     { name: 'Home', href: '/', icon: Home, isDrawerTrigger: false },
     { name: 'Collection', href: '/products', icon: Layers, isDrawerTrigger: false },
     { name: 'Cart', href: '/cart', icon: ShoppingBag, badge: totalItems, isDrawerTrigger: false },
-    { name: 'Account', href: '#', icon: User, isDrawerTrigger: true },
+    {
+      name: isAuthenticated ? 'Profile' : 'Account',
+      href: '#',
+      icon: User,
+      isDrawerTrigger: true,
+      isProfile: isAuthenticated,
+    },
   ];
 
   return (
@@ -58,18 +64,42 @@ export default function MobileBottomNav() {
                     key={item.name}
                     type='button'
                     onClick={() => setAccountDrawerOpen(true)}
-                    className={`flex flex-col items-center justify-center px-6 py-2 rounded-4xl active:opacity-60 transition-all duration-150 cursor-pointer ${
+                    className={`flex flex-col items-center justify-center px-4 py-1.5 rounded-3xl active:opacity-60 transition-all duration-150 cursor-pointer ${
                       isActive ? 'bg-primary-50' : 'bg-transparent'
                     }`}
                   >
-                    <div className='relative'>
-                      <Icon
-                        className={`w-5 h-5 transition-all duration-150 ${isActive ? 'text-primary-500' : 'text-gray-400'}`}
-                        fill={isActive ? 'currentColor' : 'none'}
-                        strokeWidth={isActive ? 0 : 1.8}
-                      />
+                    <div className='relative flex items-center justify-center'>
+                      {item.isProfile ? (
+                        <div
+                          className={`w-5.5 h-5.5 rounded-full overflow-hidden border-1.5 transition-all ${
+                            isActive
+                              ? 'border-primary-500 ring-2 ring-primary-200'
+                              : 'border-gray-300'
+                          }`}
+                        >
+                          <UserAvatar
+                            name={user?.name}
+                            image={user?.image}
+                            size='sm'
+                            className='w-full h-full text-[9px]'
+                            fallbackClassName='bg-primary-500 text-white font-bold'
+                          />
+                        </div>
+                      ) : (
+                        <Icon
+                          className={`w-5 h-5 transition-all duration-150 ${
+                            isActive ? 'text-primary-500' : 'text-gray-400'
+                          }`}
+                          fill={isActive ? 'currentColor' : 'none'}
+                          strokeWidth={isActive ? 0 : 1.8}
+                        />
+                      )}
                     </div>
-                    <span className={`text-[9px] font-semibold transition-colors duration-150 ${isActive ? 'text-primary-500' : 'text-gray-400'}`}>
+                    <span
+                      className={`text-[9px] font-bold mt-0.5 transition-colors duration-150 ${
+                        isActive ? 'text-primary-600' : 'text-gray-400'
+                      }`}
+                    >
                       {item.name}
                     </span>
                   </button>
