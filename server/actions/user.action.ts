@@ -122,6 +122,9 @@ export async function getAllUsers(
       'email',
     ]);
 
+    // Exclude dummy review seed accounts from admin user management table
+    query.isSystemGenerated = { $ne: true };
+
     const totalCount = await User.countDocuments(query);
     const users = await User.find(query)
       .sort({ createdAt: -1 })

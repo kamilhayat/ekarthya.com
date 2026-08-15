@@ -6,6 +6,7 @@ import {
   getAllOrders,
   getOrderById,
   updateOrderStatus,
+  deleteOrder,
   hasUserPurchasedProduct,
   OrderFilterParams,
 } from '@/server/actions/order.action';
@@ -145,6 +146,23 @@ export function useUpdateOrderStatus() {
     },
     onError: (err: Error) => {
       toast.error(err.message || 'Failed to update order');
+    },
+  });
+}
+
+export function useDeleteOrder() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (orderId: string) => deleteOrder(orderId),
+    onSuccess: (res) => {
+      if (res?.success) {
+        toast.success(res.message || 'Order deleted successfully');
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+      }
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to delete order');
     },
   });
 }

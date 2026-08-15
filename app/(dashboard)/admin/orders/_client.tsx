@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import {
   ShoppingBag,
@@ -12,12 +13,14 @@ import {
   Truck,
   MessageSquare,
   Gift,
+  Trash2,
 } from 'lucide-react';
 import MasterTable, { Column } from '@/components/dashboard/table/MasterTable';
 import MasterFilter from '@/components/dashboard/table/MasterFilter';
 import HeadingBar from '@/components/dashboard/HeadingBar';
 import Select from '@/components/ui/select';
-import { useAdminOrders, OrderRecord } from '@/hooks/useOrders';
+import DeleteModal from '@/components/misc/DeleteModal';
+import { useAdminOrders, useDeleteOrder, OrderRecord } from '@/hooks/useOrders';
 import { useTableParams } from '@/hooks/useTableParams';
 import { formatCurrency } from '@/lib/utils';
 import { ORDER_STATUS_TONE } from '@/constants/orders';
@@ -49,6 +52,16 @@ export default function AdminOrdersClient() {
   const orders = data?.data || [];
   const totalCount = data?.totalCount || 0;
   const totalPages = data?.totalPages || 1;
+
+  const deleteOrderMutation = useDeleteOrder();
+  const [orderToDelete, setOrderToDelete] = useState<OrderRecord | null>(null);
+
+  const handleDeleteConfirm = () => {
+    if (!orderToDelete) return;
+    deleteOrderMutation.mutate(orderToDelete.id, {
+      onSuccess: () => setOrderToDelete(null),
+    });
+  };
 
   const columns: Column<OrderRecord>[] = [
     {
@@ -150,9 +163,8 @@ export default function AdminOrdersClient() {
       accessorKey: 'status',
       render: (row) => (
         <span
-          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${
-            ORDER_STATUS_TONE[row.status] || 'bg-gray-100 text-gray-700 border-gray-200'
-          }`}
+          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${ORDER_STATUS_TONE[row.status] || 'bg-gray-100 text-gray-700 border-gray-200'
+            }`}
         >
           {row.status === 'Out for Delivery' && (
             <Truck className='w-3 h-3 shrink-0' />
@@ -242,7 +254,6 @@ export default function AdminOrdersClient() {
         keyExtractor={(row) => row.id}
         isLoading={isLoading}
         emptyMessage='No orders found yet. Orders will appear here once customers place them.'
-        selectable
         serverPagination={{
           currentPage: page,
           totalPages,
@@ -252,14 +263,35 @@ export default function AdminOrdersClient() {
           onPageSizeChange: (newLimit) => setParam('limit', newLimit),
         }}
         actions={(row) => (
-          <Link
-            href={`/admin/orders/${row.id}`}
-            className='p-1.5 rounded-lg text-primary-700 bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer border border-gray-200/60 shadow-2xs inline-flex'
-            title='View Order Details'
-          >
-            <Eye className='w-3.5 h-3.5' />
-          </Link>
+          <div className='flex items-center gap-1.5'>
+            <Link
+              href={`/admin/orders/${row.id}`}
+              className='p-1.5 rounded-lg text-primary-700 bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer border border-gray-200/60 shadow-2xs inline-flex'
+              title='View Order Details'
+            >
+              <Eye className='w-3.5 h-3.5' />
+            </Link>
+
+            <button
+              type='button'
+              onClick={() => setOrderToDelete(row)}
+              className='p-1.5 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 transition-colors cursor-pointer shadow-2xs inline-flex'
+              title='Delete Order'
+            >
+              <Trash2 className='w-3.5 h-3.5' />
+            </button>
+          </div>
         )}
+      />
+
+      <DeleteModal
+        isOpen={!!orderToDelete}
+        onClose={() => setOrderToDelete(null)}
+        onConfirm={handleDeleteConfirm}
+        title='Delete Order Record'
+        description='Are you sure you want to delete this order? This action cannot be undone.'
+        itemName={orderToDelete ? `Order #${orderToDelete.orderNumber}` : undefined}
+        isLoading={deleteOrderMutation.isPending}
       />
     </div>
   );

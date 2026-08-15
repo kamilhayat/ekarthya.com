@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Inbox, CheckCircle2 } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import TablePagination from '@/components/dashboard/table/TablePagination';
 
 export interface Column<T> {
@@ -28,13 +28,11 @@ export interface MasterTableProps<T> {
   searchQuery?: string;
   searchKeys?: (keyof T)[];
   actions?: (row: T) => React.ReactNode;
-  bulkActions?: (selectedRows: T[]) => React.ReactNode;
   pageSizeOptions?: number[];
   defaultPageSize?: number;
   isLoading?: boolean;
   emptyMessage?: string;
-  selectable?: boolean;
-  onSelectionChange?: (selectedRows: T[]) => void;
+  showSerialNo?: boolean;
   serverPagination?: ServerPaginationProps;
 }
 
@@ -45,20 +43,15 @@ export default function MasterTable<T extends Record<string, any>>({
   searchQuery = '',
   searchKeys,
   actions,
-  bulkActions,
   pageSizeOptions = [5, 10, 25, 50],
   defaultPageSize = 10,
   isLoading = false,
   emptyMessage = 'No records found',
-  selectable = false,
-  onSelectionChange,
+  showSerialNo = true,
   serverPagination,
 }: MasterTableProps<T>) {
   const [clientPage, setClientPage] = useState(1);
   const [clientPageSize, setClientPageSize] = useState(defaultPageSize);
-  const [selectedIds, setSelectedIds] = useState<Set<string | number>>(
-    new Set(),
-  );
 
   // 1. Client-Side Search Filtering (used only if serverPagination is NOT provided)
   const filteredData = useMemo(() => {
@@ -93,81 +86,16 @@ export default function MasterTable<T extends Record<string, any>>({
     return filteredData.slice(start, start + clientPageSize);
   }, [data, filteredData, clientPage, clientPageSize, serverPagination]);
 
-  const selectedRowsList = useMemo(() => {
-    return data.filter((item) => selectedIds.has(keyExtractor(item)));
-  }, [data, selectedIds, keyExtractor]);
-
-  const toggleSelectAll = () => {
-    if (selectedIds.size === displayData.length) {
-      setSelectedIds(new Set());
-      onSelectionChange?.([]);
-    } else {
-      const newSet = new Set(displayData.map(keyExtractor));
-      setSelectedIds(newSet);
-      onSelectionChange?.(displayData);
-    }
-  };
-
-  const toggleSelectRow = (row: T) => {
-    const key = keyExtractor(row);
-    const newSet = new Set(selectedIds);
-    if (newSet.has(key)) {
-      newSet.delete(key);
-    } else {
-      newSet.add(key);
-    }
-    setSelectedIds(newSet);
-    const selectedRows = data.filter((item) => newSet.has(keyExtractor(item)));
-    onSelectionChange?.(selectedRows);
-  };
-
   return (
     <div className='bg-white rounded-2xl border border-gray-200/80 shadow-xs flex flex-col space-y-4 p-4 sm:p-5 relative z-10 overflow-hidden'>
-      {/* Selected Items Floating Bulk Action Bar */}
-      {selectable && selectedIds.size > 0 && (
-        <div className='flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#0F382C] text-white text-xs font-bold shadow-lg animate-in fade-in duration-200'>
-          <div className='flex items-center gap-2 text-[#D4AF37]'>
-            <CheckCircle2 className='w-4 h-4 text-[#D4AF37]' />
-            <span>
-              {selectedIds.size} {selectedIds.size === 1 ? 'item' : 'items'} selected
-            </span>
-          </div>
-
-          <div className='flex items-center gap-2'>
-            {bulkActions ? (
-              bulkActions(selectedRowsList)
-            ) : (
-              <button
-                type='button'
-                onClick={() => {
-                  setSelectedIds(new Set());
-                  onSelectionChange?.([]);
-                }}
-                className='px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-white text-xs font-semibold cursor-pointer'
-              >
-                Clear Selection
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Main Table Content */}
       <div className='overflow-x-auto custom-scrollbar -mx-4 sm:-mx-5 -mt-4 sm:-mt-5'>
         <table className='w-full text-left border-collapse'>
           <thead>
             <tr className='bg-gray-100/80 border-b border-gray-200/80 text-[11px] font-extrabold uppercase tracking-wider text-[#0F382C]'>
-              {selectable && (
-                <th className='p-4 w-12 text-center pl-6'>
-                  <input
-                    type='checkbox'
-                    checked={
-                      displayData.length > 0 &&
-                      selectedIds.size === displayData.length
-                    }
-                    onChange={toggleSelectAll}
-                    className='rounded border-gray-300 text-[#0F382C] focus:ring-[#D9777F] cursor-pointer'
-                  />
+              {showSerialNo && (
+                <th className='p-4 w-12 text-center pl-6 text-gray-500 font-extrabold'>
+                  S.N.
                 </th>
               )}
 
@@ -175,26 +103,22 @@ export default function MasterTable<T extends Record<string, any>>({
                 <th
                   key={idx}
                   style={{ width: col.width }}
-                  className={`p-4 whitespace-nowrap ${
-                    idx === 0 && !selectable ? 'pl-6' : ''
-                  } ${
-                    idx === columns.length - 1 && !actions ? 'pr-6' : ''
-                  } ${
-                    col.align === 'center'
+                  className={`p-4 whitespace-nowrap ${idx === 0 && !showSerialNo ? 'pl-6' : ''
+                    } ${idx === columns.length - 1 && !actions ? 'pr-6' : ''
+                    } ${col.align === 'center'
                       ? 'text-center'
                       : col.align === 'right'
-                      ? 'text-right'
-                      : 'text-left'
-                  }`}
+                        ? 'text-right'
+                        : 'text-left'
+                    }`}
                 >
                   <div
-                    className={`inline-flex items-center ${
-                      col.align === 'center'
+                    className={`inline-flex items-center ${col.align === 'center'
                         ? 'justify-center'
                         : col.align === 'right'
-                        ? 'justify-end'
-                        : 'justify-start'
-                    }`}
+                          ? 'justify-end'
+                          : 'justify-start'
+                      }`}
                   >
                     <span>{col.header}</span>
                   </div>
@@ -213,13 +137,16 @@ export default function MasterTable<T extends Record<string, any>>({
             {isLoading ? (
               Array.from({ length: 5 }).map((_, rIdx) => (
                 <tr key={rIdx} className='animate-pulse'>
-                  {selectable && (
+                  {showSerialNo && (
                     <td className='p-4 text-center pl-6'>
                       <div className='w-4 h-4 bg-gray-200 rounded mx-auto' />
                     </td>
                   )}
                   {columns.map((_, cIdx) => (
-                    <td key={cIdx} className={`p-4 ${cIdx === 0 && !selectable ? 'pl-6' : ''}`}>
+                    <td
+                      key={cIdx}
+                      className={`p-4 ${cIdx === 0 && !showSerialNo ? 'pl-6' : ''}`}
+                    >
                       <div className='h-4 bg-gray-200 rounded w-3/4' />
                     </td>
                   ))}
@@ -233,7 +160,11 @@ export default function MasterTable<T extends Record<string, any>>({
             ) : displayData.length === 0 ? (
               <tr>
                 <td
-                  colSpan={columns.length + (selectable ? 1 : 0) + (actions ? 1 : 0)}
+                  colSpan={
+                    columns.length +
+                    (showSerialNo ? 1 : 0) +
+                    (actions ? 1 : 0)
+                  }
                   className='p-12 text-center text-gray-400 space-y-2'
                 >
                   <Inbox className='w-8 h-8 text-gray-300 mx-auto' />
@@ -243,25 +174,20 @@ export default function MasterTable<T extends Record<string, any>>({
             ) : (
               displayData.map((row, rIdx) => {
                 const rowKey = keyExtractor(row);
-                const isSelected = selectedIds.has(rowKey);
+
+                // Compute 1-indexed serial number taking server or client pagination into account
+                const serialNumber = serverPagination
+                  ? (serverPagination.currentPage - 1) * serverPagination.pageSize + rIdx + 1
+                  : (clientPage - 1) * clientPageSize + rIdx + 1;
 
                 return (
                   <tr
                     key={rowKey}
-                    className={`transition-colors ${
-                      isSelected
-                        ? 'bg-pink-50/50'
-                        : 'hover:bg-gray-50/60 bg-white'
-                    }`}
+                    className='transition-colors hover:bg-gray-50/60 bg-white'
                   >
-                    {selectable && (
-                      <td className='p-4 text-center pl-6'>
-                        <input
-                          type='checkbox'
-                          checked={isSelected}
-                          onChange={() => toggleSelectRow(row)}
-                          className='rounded border-gray-300 text-[#0F382C] focus:ring-[#D9777F] cursor-pointer'
-                        />
+                    {showSerialNo && (
+                      <td className='p-4 text-center pl-6 text-xs font-semibold text-gray-400 font-mono select-none'>
+                        {serialNumber}
                       </td>
                     )}
 
@@ -269,25 +195,21 @@ export default function MasterTable<T extends Record<string, any>>({
                       <td
                         key={cIdx}
                         style={col.width ? { maxWidth: col.width, width: col.width } : undefined}
-                        className={`p-4 align-middle ${
-                          col.width ? 'overflow-hidden' : ''
-                        } ${
-                          cIdx === 0 && !selectable ? 'pl-6' : ''
-                        } ${
-                          cIdx === columns.length - 1 && !actions ? 'pr-6' : ''
-                        } ${
-                          col.align === 'center'
+                        className={`p-4 align-middle ${col.width ? 'overflow-hidden' : ''
+                          } ${cIdx === 0 && !showSerialNo ? 'pl-6' : ''
+                          } ${cIdx === columns.length - 1 && !actions ? 'pr-6' : ''
+                          } ${col.align === 'center'
                             ? 'text-center'
                             : col.align === 'right'
-                            ? 'text-right'
-                            : 'text-left'
-                        }`}
+                              ? 'text-right'
+                              : 'text-left'
+                          }`}
                       >
                         {col.render
                           ? col.render(row, rIdx)
                           : col.accessorKey
-                          ? String(row[col.accessorKey] ?? '')
-                          : null}
+                            ? String(row[col.accessorKey] ?? '')
+                            : null}
                       </td>
                     ))}
 

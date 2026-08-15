@@ -44,7 +44,7 @@ export function useUpdateUserRole() {
     },
     onSuccess: (updatedUser) => {
       toast.success(`Role updated for ${updatedUser.name} to ${updatedUser.role}`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users() });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to update role');
@@ -52,7 +52,7 @@ export function useUpdateUserRole() {
   });
 }
 
-export function useDeleteUser() {
+export function useDeleteUser() { 
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -61,7 +61,7 @@ export function useDeleteUser() {
     },
     onSuccess: (deletedUser) => {
       toast.success(`User ${deletedUser.name || deletedUser.email} deleted successfully`);
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users() });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to delete user');

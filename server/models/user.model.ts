@@ -24,6 +24,7 @@ export interface IUser extends Document {
   phone?: string;
   image?: string;
   role: UserRole;
+  isSystemGenerated?: boolean;
   addresses: IAddress[];
   createdAt: Date;
   updatedAt: Date;
@@ -94,6 +95,10 @@ const UserSchema = new Schema<IUser>(
       type: String,
       enum: ['customer', 'admin'],
       default: 'customer',
+    },
+    isSystemGenerated: {
+      type: Boolean,
+      default: false,
     },
     addresses: [AddressSchema],
   },

@@ -476,6 +476,9 @@ export async function getAllOrders(
       query.paymentMethod = filters.paymentMethod;
     }
 
+    // Exclude dummy review seed orders from admin orders management table
+    query.isSystemGenerated = { $ne: true };
+
     const totalCount = await Order.countDocuments(query);
     const orders = await Order.find(query)
       .populate('user', 'name email')
@@ -563,3 +566,37 @@ export async function hasUserPurchasedProduct(productId: string) {
     handleServerError(error, 'Failed to verify purchase');
   }
 }
+
+export async function deleteOrder(orderId: string) {
+  try {
+    await requireAdmin();
+    await connectToDatabase();
+
+    const order = await Order.findById(orderId);
+    if (!order) {
+      throw new AppError('Order not found', StatusCodes.NOT_FOUND);
+    }
+
+    // Restore stock if the order wasn't already cancelled or delivered
+    if (order.status !== 'Cancelled' && order.status !== 'Delivered') {
+      for (const item of order.items) {
+        if (item.product) {
+          await Product.findByIdAndUpdate(item.product, {
+            $inc: { stock: item.quantity },
+          });
+        }
+      }
+    }
+
+    await Order.findByIdAndDelete(orderId);
+
+    return {
+      success: true,
+      message: `Order #${order.orderNumber} deleted successfully`,
+      orderNumber: order.orderNumber,
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to delete order');
+  }
+}
+
