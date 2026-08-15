@@ -82,6 +82,10 @@ export default function CartView() {
   const [appliedDiscountAmount, setAppliedDiscountAmount] = useState<number>(0);
   const [appliedCouponCode, setAppliedCouponCode] = useState<string>('');
 
+  // Gift Wrap state (+₹25)
+  const [isGiftWrap, setIsGiftWrap] = useState<boolean>(false);
+  const giftWrapFee = isGiftWrap ? 25 : 0;
+
   const selectedAddr =
     addresses.find((a: any) => a.id === selectedAddressId) || addresses[0];
 
@@ -99,7 +103,10 @@ export default function CartView() {
   const shippingFee = isFreeShipping ? 0 : standardShippingFee;
 
   const discountAmount = appliedDiscountAmount;
-  const totalAmount = Math.max(0, rawSubtotal - discountAmount + shippingFee);
+  const totalAmount = Math.max(
+    0,
+    rawSubtotal - discountAmount + shippingFee + giftWrapFee,
+  );
 
   const handleCheckoutSubmit = async (data: CheckoutFormData) => {
     if (!selectedAddr) {
@@ -135,6 +142,9 @@ export default function CartView() {
         discountAmount,
         discountCode: appliedCouponCode,
         shippingFee,
+        giftWrap: isGiftWrap,
+        giftWrapFee,
+        customNote: data.customNote || '',
         totalAmount,
         deliveryDate: data.deliveryDate || '',
         paymentMethod: 'cod',
@@ -186,6 +196,9 @@ export default function CartView() {
         discountAmount,
         discountCode: appliedCouponCode,
         shippingFee,
+        giftWrap: isGiftWrap,
+        giftWrapFee,
+        customNote: data.customNote || '',
         totalAmount,
         deliveryDate: data.deliveryDate || '',
         paymentMethod: 'cod',
@@ -249,7 +262,7 @@ export default function CartView() {
       </div>
 
       {placedOrderNumber ? (
-        <div className='relative overflow-hidden rounded-[2rem] border border-emerald-100 bg-linear-to-br from-emerald-50/80 via-white to-[#FFF8F9] shadow-sm'>
+        <div className='relative overflow-hidden rounded-4xl border border-emerald-100 bg-linear-to-br from-emerald-50/80 via-white to-[#FFF8F9] shadow-sm'>
           <div className='pointer-events-none absolute -top-16 -right-10 h-56 w-56 rounded-full bg-emerald-200/30 blur-3xl' />
           <div className='pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-primary-200/20 blur-3xl' />
 
@@ -294,7 +307,7 @@ export default function CartView() {
           </div>
         </div>
       ) : cart.length === 0 ? (
-        <div className='relative overflow-hidden rounded-[2rem] border border-pink-100/80 bg-linear-to-br from-[#FFF8F9] via-white to-[#F4FAF7] shadow-sm'>
+        <div className='relative overflow-hidden rounded-4xl border border-pink-100/80 bg-linear-to-br from-[#FFF8F9] via-white to-[#F4FAF7] shadow-sm'>
           <div className='pointer-events-none absolute -top-16 -right-10 h-56 w-56 rounded-full bg-[#D9777F]/10 blur-3xl' />
           <div className='pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-[#0F382C]/8 blur-3xl' />
 
@@ -530,6 +543,51 @@ export default function CartView() {
                 }}
               />
 
+              {/* Gift Wrap Luxury Add-on Option */}
+              <div
+                onClick={() => setIsGiftWrap(!isGiftWrap)}
+                className={`p-4 rounded-2xl border transition-all cursor-pointer select-none flex items-start justify-between gap-3.5 ${
+                  isGiftWrap
+                    ? 'bg-pink-50/80 border-primary-300 ring-2 ring-primary-200/60 shadow-xs'
+                    : 'bg-white/60 border-pink-100 hover:border-pink-200 hover:bg-pink-50/30'
+                }`}
+              >
+                <div className='flex items-start gap-3 min-w-0'>
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      isGiftWrap
+                        ? 'bg-primary-500 text-white shadow-xs'
+                        : 'bg-primary-50 text-primary-500 border border-primary-100'
+                    }`}
+                  >
+                    <Gift className='w-5 h-5' />
+                  </div>
+                  <div className='space-y-0.5 min-w-0'>
+                    <div className='flex items-center gap-2'>
+                      <p className='text-xs sm:text-sm font-bold text-gray-900 leading-none'>
+                        Add Gift Wrapping
+                      </p>
+                      <span className='px-2 py-0.5 rounded-full bg-primary-100/70 text-primary-700 text-[10px] font-bold'>
+                        +₹25
+                      </span>
+                    </div>
+                    <p className='text-[11px] text-gray-500 leading-tight'>
+                      Signature luxury box packaging, satin ribbon & greeting seal.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${
+                    isGiftWrap
+                      ? 'bg-primary-500 border-primary-500 text-white'
+                      : 'border-gray-300 bg-white'
+                  }`}
+                >
+                  {isGiftWrap && <CheckCircle2 className='w-3.5 h-3.5' />}
+                </div>
+              </div>
+
               <div className='space-y-3 text-sm text-gray-600 pt-2 border-t border-gray-100'>
                 <div className='flex justify-between'>
                   <span>Items Subtotal ({totalItems})</span>
@@ -542,6 +600,16 @@ export default function CartView() {
                   <div className='flex justify-between text-emerald-700 font-semibold'>
                     <span>Promo Discount ({appliedCouponCode})</span>
                     <span>-{formatCurrency(discountAmount)}</span>
+                  </div>
+                )}
+
+                {/* Gift Wrap Row */}
+                {isGiftWrap && (
+                  <div className='flex justify-between text-primary-700 font-semibold'>
+                    <span className='flex items-center gap-1.5'>
+                      <Gift className='w-4 h-4 text-primary-500' /> Luxury Gift Wrap
+                    </span>
+                    <span>+{formatCurrency(25)}</span>
                   </div>
                 )}
 

@@ -43,6 +43,8 @@ export interface Order {
   discountAmount?: number;
   discountCode?: string;
   shippingFee?: number;
+  giftWrap?: boolean;
+  giftWrapFee?: number;
   totalAmount: number;
   paymentMethod: 'cod' | 'online';
   paymentStatus: 'pending' | 'paid' | 'failed';

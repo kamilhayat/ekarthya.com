@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Banknote,
   CreditCard,
+  MessageSquare,
 } from 'lucide-react';
 import PrimaryInput from '@/components/forms/PrimaryInput';
 import PrimaryTextarea from '@/components/forms/PrimaryTextarea';
@@ -64,6 +65,7 @@ export default function GuestCheckoutForm({
       label: 'Home',
       deliveryDate: new Date().toISOString().split('T')[0],
       paymentMethod: 'cod',
+      customNote: '',
     },
   });
 
@@ -164,7 +166,7 @@ export default function GuestCheckoutForm({
                 }`}
               >
                 <Icon
-                  className={`w-3.5 h-3.5 ${isSelected ? 'text-[#D4AF37]' : 'text-gray-400'}`}
+                  className={`w-3.5 h-3.5 ${isSelected ? 'text-secondary-500' : 'text-gray-400'}`}
                 />
                 <span>{opt.title}</span>
               </button>
@@ -184,6 +186,16 @@ export default function GuestCheckoutForm({
         label='Preferred Delivery Date'
         icon={Calendar}
         type='date'
+      />
+
+      <PrimaryTextarea
+        control={control}
+        name='customNote'
+        label='Order Notes & Delivery Instructions (Optional)'
+        icon={MessageSquare}
+        placeholder='e.g. write a custom card message...'
+        rows={2}
+        maxLength={500}
       />
 
       <div className='space-y-2'>

@@ -41,6 +41,9 @@ export interface IOrder extends Document {
   discountAmount: number;
   discountCode?: string;
   shippingFee: number;
+  giftWrap?: boolean;
+  giftWrapFee?: number;
+  customNote?: string;
   totalAmount: number;
   deliveryDate?: string;
   paymentMethod: PaymentMethod;
@@ -102,6 +105,9 @@ const OrderSchema = new Schema<IOrder>(
     discountAmount: { type: Number, default: 0, min: 0 },
     discountCode: { type: String, default: '' },
     shippingFee: { type: Number, default: 0, min: 0 },
+    giftWrap: { type: Boolean, default: false },
+    giftWrapFee: { type: Number, default: 0, min: 0 },
+    customNote: { type: String, default: '', maxlength: 500 },
     totalAmount: { type: Number, required: true, min: 0 },
     deliveryDate: { type: String, default: '' },
     paymentMethod: {

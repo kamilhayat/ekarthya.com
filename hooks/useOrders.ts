@@ -47,6 +47,9 @@ export interface OrderRecord {
   discountAmount: number;
   discountCode: string;
   shippingFee: number;
+  giftWrap?: boolean;
+  giftWrapFee?: number;
+  customNote?: string;
   totalAmount: number;
   deliveryDate: string;
   paymentMethod: 'cod' | 'online';

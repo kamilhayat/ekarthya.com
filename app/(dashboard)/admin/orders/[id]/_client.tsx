@@ -14,6 +14,7 @@ import {
   Package,
   Truck,
   Loader2,
+  MessageSquare,
 } from 'lucide-react';
 import Select from '@/components/ui/select';
 import { useOrder, useUpdateOrderStatus } from '@/hooks/useOrders';
@@ -234,6 +235,14 @@ export default function AdminOrderDetailClient({ orderId }: { orderId: string })
                 <span className='font-semibold'>-{formatCurrency(order.discountAmount)}</span>
               </div>
             )}
+            {order.giftWrap && (
+              <div className='flex justify-between text-primary-700'>
+                <span className='flex items-center gap-1.5'>
+                  <Package className='w-4 h-4' /> Gift Wrapping
+                </span>
+                <span className='font-semibold'>+{formatCurrency(order.giftWrapFee || 25)}</span>
+              </div>
+            )}
             <div className='flex justify-between text-gray-600'>
               <span className='flex items-center gap-1.5'>
                 <Truck className='w-4 h-4' /> Shipping
@@ -245,6 +254,17 @@ export default function AdminOrderDetailClient({ orderId }: { orderId: string })
               <span>{formatCurrency(order.totalAmount)}</span>
             </div>
           </div>
+
+          {order.customNote && (
+            <div className='rounded-2xl border border-primary-100 bg-primary-50/40 p-5 space-y-2 shadow-xs'>
+              <p className='text-[11px] font-bold uppercase tracking-wider text-primary-700 flex items-center gap-1.5'>
+                <MessageSquare className='w-4 h-4' /> Customer Order Note
+              </p>
+              <p className='text-xs sm:text-sm text-gray-700 leading-relaxed italic bg-white p-3 rounded-xl border border-primary-100'>
+                &ldquo;{order.customNote}&rdquo;
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

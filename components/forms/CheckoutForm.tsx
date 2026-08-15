@@ -4,8 +4,9 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { checkoutSchema, CheckoutFormData } from '@/server/schemas';
 import { formatCurrency } from '@/lib/utils';
-import { Calendar, ShieldCheck, Banknote, CreditCard } from 'lucide-react';
+import { Calendar, ShieldCheck, Banknote, CreditCard, MessageSquare } from 'lucide-react';
 import PrimaryInput from '@/components/forms/PrimaryInput';
+import PrimaryTextarea from '@/components/forms/PrimaryTextarea';
 import SubmitButton from '@/components/misc/SubmitButton';
 
 interface CheckoutFormProps {
@@ -29,6 +30,7 @@ export default function CheckoutForm({
     defaultValues: {
       deliveryDate: new Date().toISOString().split('T')[0],
       paymentMethod: 'cod',
+      customNote: '',
     },
   });
 
@@ -42,6 +44,16 @@ export default function CheckoutForm({
         label='Preferred Delivery Date'
         icon={Calendar}
         type='date'
+      />
+
+      <PrimaryTextarea
+        control={control}
+        name='customNote'
+        label='Order Notes & Delivery Instructions (Optional)'
+        icon={MessageSquare}
+        placeholder='e.g. write a custom card message...'
+        rows={2}
+        maxLength={500}
       />
 
       <div className='space-y-2'>
