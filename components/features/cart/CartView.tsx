@@ -159,7 +159,7 @@ export default function CartView() {
           origin: { y: 0.6 },
           colors: ['#D9777F', '#0F382C', '#D4AF37', '#FFF0F2'],
         });
-      } catch {}
+      } catch { }
 
       setPlacedOrderNumber(result?.data?.orderNumber || 'Confirmed');
     } catch {
@@ -221,7 +221,7 @@ export default function CartView() {
           origin: { y: 0.6 },
           colors: ['#D9777F', '#0F382C', '#D4AF37', '#FFF0F2'],
         });
-      } catch {}
+      } catch { }
 
       setPlacedOrderNumber(result?.data?.order.orderNumber || 'Confirmed');
     } catch {
@@ -231,7 +231,7 @@ export default function CartView() {
 
   const IconLabel =
     selectedAddr?.label.toLowerCase().includes('office') ||
-    selectedAddr?.label.toLowerCase().includes('work')
+      selectedAddr?.label.toLowerCase().includes('work')
       ? Briefcase
       : Home;
 
@@ -398,58 +398,100 @@ export default function CartView() {
           <div className='lg:col-span-7 space-y-6'>
             {/* Selected address banner for signed-in users */}
             {isAuthenticated && (
-            <div className='p-5 rounded-3xl bg-[#FFF0F2]/80 border border-pink-200/90 shadow-sm space-y-3'>
-              <div className='flex items-center justify-between'>
-                <span className='text-xs font-bold text-[#0F382C] uppercase tracking-wider flex items-center gap-1.5'>
-                  <MapPin className='w-4 h-4 text-[#D9777F]' /> Deliver To
-                </span>
-                <button
-                  type='button'
-                  onClick={() => setIsAddressModalOpen(true)}
-                  className='text-xs sm:text-sm font-bold text-[#D9777F] hover:underline flex items-center gap-1 cursor-pointer'
-                >
-                  <span>Change / Add Address</span>
-                  <ChevronRight className='w-4 h-4' />
-                </button>
-              </div>
-
-              {selectedAddr ? (
-                <div className='flex items-start gap-3.5 bg-white p-4 rounded-2xl border border-pink-100'>
-                  <div className='p-2.5 rounded-xl bg-[#0F382C] text-white shrink-0 mt-0.5'>
-                    <IconLabel className='w-4 h-4' />
-                  </div>
-                  <div className='text-sm space-y-1 min-w-0 flex-1'>
-                    <div className='flex items-center gap-2'>
-                      <span className='font-bold text-[#0F382C] text-base'>
-                        {selectedAddr.label}
-                      </span>
-                      <span className='text-gray-400'>•</span>
-                      <span className='font-semibold text-gray-900 truncate'>
-                        {selectedAddr.name}
-                      </span>
-                    </div>
-                    <p className='text-gray-700 leading-relaxed text-xs sm:text-sm line-clamp-1'>
-                      {selectedAddr.address}
-                    </p>
-                    <p className='text-gray-500 text-xs font-medium'>
-                      Phone: {selectedAddr.phone}
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className='text-sm text-gray-500 flex justify-between items-center'>
-                  <span>No address selected yet.</span>
+              <div className='p-5 rounded-3xl bg-[#FFF0F2]/80 border border-pink-200/90 shadow-sm space-y-3'>
+                <div className='flex items-center justify-between'>
+                  <span className='text-xs font-bold text-[#0F382C] uppercase tracking-wider flex items-center gap-1.5'>
+                    <MapPin className='w-4 h-4 text-[#D9777F]' /> Deliver To
+                  </span>
                   <button
                     type='button'
                     onClick={() => setIsAddressModalOpen(true)}
-                    className='text-sm font-bold text-[#D9777F] hover:underline'
+                    className='text-xs sm:text-sm font-bold text-[#D9777F] hover:underline flex items-center gap-1 cursor-pointer'
                   >
-                    + Add Address
+                    <span>Change / Add Address</span>
+                    <ChevronRight className='w-4 h-4' />
                   </button>
                 </div>
-              )}
-            </div>
+
+                {selectedAddr ? (
+                  <div className='flex items-start gap-3.5 bg-white p-4 rounded-2xl border border-pink-100'>
+                    <div className='p-2.5 rounded-xl bg-[#0F382C] text-white shrink-0 mt-0.5'>
+                      <IconLabel className='w-4 h-4' />
+                    </div>
+                    <div className='text-sm space-y-1 min-w-0 flex-1'>
+                      <div className='flex items-center gap-2'>
+                        <span className='font-bold text-[#0F382C] text-base'>
+                          {selectedAddr.label}
+                        </span>
+                        <span className='text-gray-400'>•</span>
+                        <span className='font-semibold text-gray-900 truncate'>
+                          {selectedAddr.name}
+                        </span>
+                      </div>
+                      <p className='text-gray-700 leading-relaxed text-xs sm:text-sm line-clamp-1'>
+                        {selectedAddr.address}
+                      </p>
+                      <p className='text-gray-500 text-xs font-medium'>
+                        Phone: {selectedAddr.phone}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className='text-sm text-gray-500 flex justify-between items-center'>
+                    <span>No address selected yet.</span>
+                    <button
+                      type='button'
+                      onClick={() => setIsAddressModalOpen(true)}
+                      className='text-sm font-bold text-[#D9777F] hover:underline'
+                    >
+                      + Add Address
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
+
+            {/* Dynamic Free Shipping Progress Bar */}
+            {(() => {
+              const remainingForFreeShipping = Math.max(0, freeShippingThreshold - rawSubtotal);
+              const progressPercentage = Math.min(100, Math.round((rawSubtotal / freeShippingThreshold) * 100));
+              const isUnlocked = rawSubtotal >= freeShippingThreshold;
+
+              return (
+                <div className='p-4 sm:p-5 rounded-2xl bg-white border border-pink-100/90 shadow-sm space-y-3'>
+                  <div className='flex items-center justify-between text-xs sm:text-sm font-bold'>
+                    <div className='flex items-center gap-2'>
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isUnlocked ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-pink-50 text-[#D9777F] border border-pink-100'}`}>
+                        <Truck className='w-4 h-4' />
+                      </div>
+                      {isUnlocked ? (
+                        <span className='text-emerald-700 font-extrabold'>
+                          🎉 You have unlocked <span className='underline decoration-emerald-400 decoration-2 underline-offset-2'>FREE Express Shipping</span>!
+                        </span>
+                      ) : (
+                        <span className='text-gray-800 font-semibold'>
+                          Add <span className='text-[#D9777F] font-bold'>{formatCurrency(remainingForFreeShipping)}</span> more for <span className='text-emerald-700 font-bold'>FREE Shipping</span>
+                        </span>
+                      )}
+                    </div>
+                    <span className={`font-mono text-xs font-extrabold px-2 py-0.5 rounded-full ${isUnlocked ? 'bg-emerald-50 text-emerald-700' : 'bg-pink-50 text-[#D9777F]'}`}>
+                      {progressPercentage}%
+                    </span>
+                  </div>
+
+                  {/* Progress Bar Track */}
+                  <div className='w-full h-2 bg-stone-100 rounded-full overflow-hidden'>
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${isUnlocked
+                          ? 'bg-linear-to-r from-emerald-400 to-emerald-600'
+                          : 'bg-linear-to-r from-[#F48FB1] via-[#D9777F] to-[#E55B6E]'
+                        }`}
+                      style={{ width: `${progressPercentage}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Products List */}
             <div className='space-y-3.5'>
@@ -546,19 +588,17 @@ export default function CartView() {
               {/* Gift Wrap Luxury Add-on Option */}
               <div
                 onClick={() => setIsGiftWrap(!isGiftWrap)}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer select-none flex items-start justify-between gap-3.5 ${
-                  isGiftWrap
-                    ? 'bg-pink-50/80 border-primary-300 ring-2 ring-primary-200/60 shadow-xs'
-                    : 'bg-white/60 border-pink-100 hover:border-pink-200 hover:bg-pink-50/30'
-                }`}
+                className={`p-4 rounded-2xl border transition-all cursor-pointer select-none flex items-start justify-between gap-3.5 ${isGiftWrap
+                  ? 'bg-pink-50/80 border-primary-300 ring-2 ring-primary-200/60 shadow-xs'
+                  : 'bg-white/60 border-pink-100 hover:border-pink-200 hover:bg-pink-50/30'
+                  }`}
               >
                 <div className='flex items-start gap-3 min-w-0'>
                   <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                      isGiftWrap
-                        ? 'bg-primary-500 text-white shadow-xs'
-                        : 'bg-primary-50 text-primary-500 border border-primary-100'
-                    }`}
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${isGiftWrap
+                      ? 'bg-primary-500 text-white shadow-xs'
+                      : 'bg-primary-50 text-primary-500 border border-primary-100'
+                      }`}
                   >
                     <Gift className='w-5 h-5' />
                   </div>
@@ -578,11 +618,10 @@ export default function CartView() {
                 </div>
 
                 <div
-                  className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${
-                    isGiftWrap
-                      ? 'bg-primary-500 border-primary-500 text-white'
-                      : 'border-gray-300 bg-white'
-                  }`}
+                  className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${isGiftWrap
+                    ? 'bg-primary-500 border-primary-500 text-white'
+                    : 'border-gray-300 bg-white'
+                    }`}
                 >
                   {isGiftWrap && <CheckCircle2 className='w-3.5 h-3.5' />}
                 </div>

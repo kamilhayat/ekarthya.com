@@ -22,8 +22,11 @@ import {
   Layers,
   Package,
   HeartHandshake,
+  MapPin,
   type LucideIcon,
 } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa';
+import { SITE_CONFIG } from '@/constants/site-config';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ProductRecord } from '@/hooks/useProducts';
 import { useCartStore } from '@/store/cartStore';
@@ -97,6 +100,43 @@ export default function ProductDetailClient({
   const [addedToCart, setAddedToCart] = useState(false);
   const [activeTab, setActiveTab] = useState('description');
   const [quantity, setQuantity] = useState(1);
+
+  // Pincode Delivery Estimator State
+  const [pincode, setPincode] = useState('');
+  const [pincodeStatus, setPincodeStatus] = useState<{
+    checked: boolean;
+    valid?: boolean;
+    message?: string;
+  }>({ checked: false });
+
+  const handleCheckPincode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanPin = pincode.trim();
+    if (!/^\d{6}$/.test(cleanPin)) {
+      setPincodeStatus({
+        checked: true,
+        valid: false,
+        message: 'Please enter a valid 6-digit Indian PIN code',
+      });
+      return;
+    }
+
+    // Deliverable estimation
+    const isDelhiNCR = /^(11|12|20)/.test(cleanPin);
+    const estDays = isDelhiNCR ? '1-2 business days' : '2-4 business days';
+    setPincodeStatus({
+      checked: true,
+      valid: true,
+      message: `⚡ Express Delivery available in ${estDays} to PIN ${cleanPin}! Free delivery on eligible orders.`,
+    });
+  };
+
+  const handleOrderOnWhatsApp = () => {
+    const rawPhone = SITE_CONFIG.contact.phone.replace(/[^0-9]/g, '');
+    const cleanPhone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
+    const msg = `Hi Ekarthya! 👋 I would like to order:\n\n🌸 Product: ${product.title}\n💵 Price: ₹${uiProduct.price}\n📦 Quantity: ${quantity}\n🔗 Link: ${SITE_CONFIG.domainUrl}/products/${product._id}\n\nPlease let me know the payment and delivery details!`;
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+  };
 
   const isLiked = wishlistItems.some((item) => {
     const id = (item as { _id: unknown })._id;
@@ -427,6 +467,69 @@ export default function ProductDetailClient({
                 title={product.title}
                 text={`Check out ${product.title} on Ekarthya — ${formatCurrency(uiProduct.price)}`}
               />
+            </div>
+
+            {/* Quick Order on WhatsApp Button */}
+            <button
+              type='button'
+              onClick={handleOrderOnWhatsApp}
+              className='w-full py-3 px-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/90 text-emerald-800 font-bold text-xs flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.99] shadow-2xs cursor-pointer'
+            >
+              <FaWhatsapp className='w-4 h-4 text-[#25D366]' />
+              <span>Order Directly on WhatsApp / Custom Inquiry</span>
+            </button>
+
+            {/* Pincode Delivery Estimator Checker */}
+            <div className='p-4 rounded-2xl bg-stone-50/90 border border-stone-200/70 space-y-2.5'>
+              <div className='flex items-center justify-between'>
+                <span className='text-xs font-bold text-gray-800 flex items-center gap-1.5'>
+                  <Truck className='w-4 h-4 text-primary-600' />
+                  Estimate Delivery Timeline
+                </span>
+                <span className='text-[10px] text-gray-500 font-medium'>
+                  All India Express
+                </span>
+              </div>
+
+              <form onSubmit={handleCheckPincode} className='flex gap-2'>
+                <div className='relative flex-1'>
+                  <MapPin className='w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2' />
+                  <input
+                    type='text'
+                    value={pincode}
+                    onChange={(e) => {
+                      setPincode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6));
+                      if (pincodeStatus.checked) setPincodeStatus({ checked: false });
+                    }}
+                    placeholder='Enter 6-digit Pincode (e.g. 110001)'
+                    maxLength={6}
+                    className='w-full pl-8 pr-3 py-2 text-xs bg-white rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500/40 text-gray-800'
+                  />
+                </div>
+                <button
+                  type='submit'
+                  className='px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold transition-colors shrink-0 shadow-2xs cursor-pointer'
+                >
+                  Check
+                </button>
+              </form>
+
+              {pincodeStatus.checked && (
+                <div
+                  className={`text-[11px] font-semibold p-2.5 rounded-xl flex items-start gap-2 ${
+                    pincodeStatus.valid
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      : 'bg-red-50 text-red-700 border border-red-200'
+                  }`}
+                >
+                  {pincodeStatus.valid ? (
+                    <Check className='w-4 h-4 text-emerald-600 shrink-0 mt-0.5' />
+                  ) : (
+                    <AlertCircle className='w-4 h-4 text-red-500 shrink-0 mt-0.5' />
+                  )}
+                  <span>{pincodeStatus.message}</span>
+                </div>
+              )}
             </div>
 
             {/* Gift Message */}

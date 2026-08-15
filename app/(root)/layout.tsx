@@ -3,6 +3,7 @@ import Footer from '@/components/layout/Footer';
 import CartToast from '@/components/features/cart/CartToast';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import MaintenanceMode from '@/components/misc/MaintenanceMode';
+import FloatingWhatsApp from '@/components/layout/FloatingWhatsApp';
 import { getStoreSettings } from '@/server/actions/settings.action';
 
 export default async function ShopLayout({
@@ -27,6 +28,7 @@ export default async function ShopLayout({
       <main className='flex-1'>{children}</main>
       <Footer />
       <CartToast />
+      <FloatingWhatsApp />
       <MobileBottomNav />
     </div>
   );
