@@ -82,8 +82,8 @@ export default async function StorefrontPage() {
           priority
         />
       </section>
-      <InstagramGallery />
-      <CustomerReviews reviews={featuredReviews} />
-    </>
-  );
-}
+        <InstagramGallery products={products} />
+        <CustomerReviews reviews={featuredReviews} />
+      </>
+    );
+  }
