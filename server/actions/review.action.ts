@@ -63,6 +63,7 @@ function formatReview(review: any) {
     orderId: review.order?.toString?.() || review.order,
     rating: review.rating,
     comment: review.comment,
+    images: Array.isArray(review.images) ? review.images : [],
     verified: true,
     createdAt:
       review.createdAt instanceof Date
@@ -160,6 +161,7 @@ export async function createReview(data: CreateReviewData) {
       order: deliveredOrder._id,
       rating: parsed.rating,
       comment: parsed.comment,
+      images: parsed.images || [],
     });
 
     const stats = await syncProductReviewStats(productObjectId);
@@ -201,6 +203,9 @@ export async function updateReview(reviewId: string, data: UpdateReviewData) {
 
     review.rating = parsed.rating;
     review.comment = parsed.comment;
+    if (parsed.images !== undefined) {
+      review.images = parsed.images;
+    }
     await review.save();
 
     const stats = await syncProductReviewStats(review.product.toString());

@@ -1,5 +1,6 @@
 import { getAllProducts } from '@/server/actions';
 import ProductShowcase from '@/components/features/storefront/ProductShowcase';
+import StorefrontPagination from '@/components/misc/StorefrontPagination';
 import { Metadata } from 'next';
 import { Sparkles, Layers, Search } from 'lucide-react';
 import Link from 'next/link';
@@ -21,23 +22,28 @@ export const metadata: Metadata = {
 };
 
 interface ProductsPageProps {
-  searchParams: Promise<{ search?: string; category?: string }>;
+  searchParams: Promise<{ search?: string; category?: string; page?: string }>;
 }
+
+const PRODUCTS_PER_PAGE = 24;
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
   const searchQuery = params.search?.trim() || '';
   const categoryFilter = params.category?.trim() || '';
+  const currentPage = Math.max(1, parseInt(params.page || '1', 10) || 1);
 
   const result = await getAllProducts({
-    page: 1,
-    limit: 50,
+    page: currentPage,
+    limit: PRODUCTS_PER_PAGE,
     search: searchQuery || undefined,
     category: categoryFilter || undefined,
     isActive: true,
   });
+
   const products = result?.data || [];
   const totalCount = result?.totalCount ?? products.length;
+  const totalPages = result?.totalPages ?? (Math.ceil(totalCount / PRODUCTS_PER_PAGE) || 1);
 
   const pageTitle = searchQuery
     ? `Results for "${searchQuery}"`
@@ -100,12 +106,13 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               <span className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200/80 text-xs font-mono font-bold text-gray-700'>
                 <Layers className='w-3.5 h-3.5 text-primary-500' />
                 {totalCount} {totalCount === 1 ? 'Product' : 'Products'}
+                {totalPages > 1 && ` · Page ${currentPage} of ${totalPages}`}
               </span>
 
               {searchQuery && (
                 <Link
                   href='/products'
-                  className='inline-flex text-xs font-bold text-primary-600 hover:text-primary-700 underline underline-offset-2'
+                  className='inline-flex text-xs font-bold text-primary-600 hover:text-primary-700 underline underline-offset-2 ml-2'
                 >
                   Clear search
                 </Link>
@@ -127,7 +134,20 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           </div>
         </div>
       </div>
+
+      {/* Products Grid */}
       <ProductShowcase products={products} />
+
+      {/* Pagination Controls */}
+      <StorefrontPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        limit={PRODUCTS_PER_PAGE}
+        search={searchQuery}
+        category={categoryFilter}
+        baseUrl='/products'
+      />
     </div>
   );
 }

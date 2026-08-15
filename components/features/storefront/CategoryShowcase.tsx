@@ -11,7 +11,9 @@ export default async function CategoryShowcase({
   categories: initialCategories,
 }: CategoryShowcaseProps) {
   const categories =
-    initialCategories ?? (await getAllCategories({ limit: 50 }))?.data ?? [];
+    initialCategories ??
+    (await getAllCategories({ limit: 100, isActive: true }))?.data ??
+    [];
 
   const activeCategories = categories.filter((cat) => cat.isActive !== false);
 

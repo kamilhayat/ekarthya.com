@@ -29,6 +29,7 @@ export interface ReviewRecord {
   orderId: string;
   rating: number;
   comment: string;
+  images?: string[];
   verified: boolean;
   createdAt: string;
   updatedAt: string;

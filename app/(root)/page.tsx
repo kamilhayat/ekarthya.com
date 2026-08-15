@@ -1,4 +1,4 @@
-import { getAllProducts, getFeaturedReviews } from '@/server/actions';
+import { getAllProducts, getFeaturedReviews, getAllCategories } from '@/server/actions';
 import Image from 'next/image';
 import HeroSection from '@/components/features/storefront/HeroSection';
 import CategoryShowcase from '@/components/features/storefront/CategoryShowcase';
@@ -45,11 +45,14 @@ export const metadata: Metadata = {
 };
 
 export default async function StorefrontPage() {
-  const [result, reviewsResult] = await Promise.all([
+  const [result, reviewsResult, categoriesResult] = await Promise.all([
     getAllProducts({ page: 1, limit: 30, isActive: true }),
     getFeaturedReviews(3),
+    getAllCategories({ limit: 100, isActive: true }),
   ]);
   const products = result?.data || [];
+  const totalProductsCount = result?.totalCount || products.length;
+  const categories = categoriesResult?.data || [];  
   const featuredReviews = (reviewsResult?.data || []).map((review: any) => ({
     id: review.id,
     author: review.author,
@@ -62,8 +65,12 @@ export default async function StorefrontPage() {
   return (
     <>
       <HeroSection />
-      <CategoryShowcase />
-      <ProductShowcase products={products} showHeader={true} />
+      <CategoryShowcase categories={categories} />
+      <ProductShowcase
+        products={products}
+        showHeader={true}
+        totalProductsCount={totalProductsCount}
+      />
       <StoreFeaturesRibbon />
       <section className='w-full overflow-hidden'>
         <Image

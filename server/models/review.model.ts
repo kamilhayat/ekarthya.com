@@ -6,6 +6,7 @@ export interface IReview extends Document {
   order: Types.ObjectId;
   rating: number;
   comment: string;
+  images?: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -40,6 +41,10 @@ const ReviewSchema = new Schema<IReview>(
       required: true,
       trim: true,
       maxlength: 1000,
+    },
+    images: {
+      type: [String],
+      default: [],
     },
   },
   { timestamps: true },

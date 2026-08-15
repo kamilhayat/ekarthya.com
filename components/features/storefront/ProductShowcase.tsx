@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Sparkles, Flower2, Layers, Truck, HeartHandshake, ShieldCheck, ShoppingBag, Check, Flame, Heart, Eye } from 'lucide-react';
+import { Sparkles, Flower2, Layers, Truck, HeartHandshake, ShieldCheck, ShoppingBag, Check, Flame, Heart, Eye, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { ProductRecord } from '@/hooks/useProducts';
 import { useCategories } from '@/hooks/useCategories';
@@ -14,6 +14,7 @@ import { Product } from '@/types';
 interface ProductShowcaseProps {
   products: ProductRecord[];
   showHeader?: boolean;
+  totalProductsCount?: number;
 }
 
 function ProductCardItem({ rec }: { rec: ProductRecord }) {
@@ -175,7 +176,13 @@ function ProductCardItem({ rec }: { rec: ProductRecord }) {
   );
 }
 
-export default function ProductShowcase({ products, showHeader = false }: ProductShowcaseProps) {
+export default function ProductShowcase({
+  products,
+  showHeader = false,
+  totalProductsCount = 0,
+}: ProductShowcaseProps) {
+  const showViewAllButton = totalProductsCount > products.length || products.length >= 30;
+
   return (
     <div className=''>
       <section
@@ -208,11 +215,28 @@ export default function ProductShowcase({ products, showHeader = false }: Produc
             </p>
           </div>
         ) : (
-          <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-6 pt-2'>
-            {products.map((rec) => (
-              <ProductCardItem key={rec._id} rec={rec} />
-            ))}
-          </div>
+          <>
+            <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-6 pt-2'>
+              {products.map((rec) => (
+                <ProductCardItem key={rec._id} rec={rec} />
+              ))}
+            </div>
+
+            {showViewAllButton && (
+              <div className='flex flex-col sm:flex-row items-center justify-center gap-3 pt-10 sm:pt-12'>
+                <Link
+                  href='/products'
+                  className='inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-gray-900 text-white hover:bg-primary-600 font-bold text-xs sm:text-sm tracking-wide uppercase shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group'
+                >
+                  <span>
+                    Explore Full Collection
+                    {totalProductsCount > 0 ? ` (${totalProductsCount}+ items)` : ''}
+                  </span>
+                  <ArrowRight className='w-4 h-4 text-primary-300 group-hover:translate-x-1 group-hover:text-white transition-all' />
+                </Link>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>

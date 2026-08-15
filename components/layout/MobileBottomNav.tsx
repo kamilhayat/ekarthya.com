@@ -143,7 +143,6 @@ export default function MobileBottomNav() {
             onClick={() => setAccountDrawerOpen(false)}
             className='fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity'
           />
-
           <div className='relative bg-white rounded-t-3xl shadow-2xl p-6 space-y-6 max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-300 z-10'>
             {/* Top Drag Indicator & Close */}
             <div className='flex items-center justify-between pb-2 border-b border-gray-100'>

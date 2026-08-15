@@ -8,6 +8,7 @@ export const createReviewSchema = z.object({
     .trim()
     .min(10, 'Review must be at least 10 characters')
     .max(1000, 'Review must be under 1000 characters'),
+  images: z.array(z.string().url()).max(5, 'Maximum 5 images allowed').optional(),
 });
 
 export const updateReviewSchema = z.object({
@@ -17,6 +18,7 @@ export const updateReviewSchema = z.object({
     .trim()
     .min(10, 'Review must be at least 10 characters')
     .max(1000, 'Review must be under 1000 characters'),
+  images: z.array(z.string().url()).max(5, 'Maximum 5 images allowed').optional(),
 });
 
 export type CreateReviewData = z.infer<typeof createReviewSchema>;

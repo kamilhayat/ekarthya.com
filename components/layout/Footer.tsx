@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Phone, Mail, MapPin, ArrowRight } from 'lucide-react';
+import { FaInstagram, FaFacebookF, FaPinterestP } from 'react-icons/fa6';
 import { FOOTER_NAV_LINKS, SITE_CONFIG } from '@/constants';
 import NewsletterCard from '@/components/layout/NewsletterCard';
 import { useCategories } from '@/hooks/useCategories';
@@ -39,6 +40,45 @@ export default function Footer() {
             <p className='text-xs sm:text-sm text-gray-600 leading-relaxed max-w-sm'>
               Crafting bespoke botanical arrangements, preserved floral cloches, and artisanal handmade DIY kits with love.
             </p>
+
+            {/* Social Media Links */}
+            <div className='flex items-center gap-2.5 pt-1'>
+              {SITE_CONFIG.socialLinks.instagram && (
+                <a
+                  href={SITE_CONFIG.socialLinks.instagram}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-label='Follow us on Instagram'
+                  className='w-8 h-8 rounded-full bg-white border border-pink-200/80 text-[#D9777F] flex items-center justify-center hover:bg-linear-to-tr hover:from-amber-500 hover:via-rose-500 hover:to-purple-600 hover:text-white hover:border-transparent transition-all duration-300 shadow-2xs hover:scale-110 active:scale-95'
+                >
+                  <FaInstagram className='w-4 h-4' />
+                </a>
+              )}
+
+              {SITE_CONFIG.socialLinks.facebook && (
+                <a
+                  href={SITE_CONFIG.socialLinks.facebook}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-label='Follow us on Facebook'
+                  className='w-8 h-8 rounded-full bg-white border border-pink-200/80 text-[#D9777F] flex items-center justify-center hover:bg-[#1877F2] hover:text-white hover:border-transparent transition-all duration-300 shadow-2xs hover:scale-110 active:scale-95'
+                >
+                  <FaFacebookF className='w-3.5 h-3.5' />
+                </a>
+              )}
+
+              {SITE_CONFIG.socialLinks.pinterest && (
+                <a
+                  href={SITE_CONFIG.socialLinks.pinterest}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-label='Follow us on Pinterest'
+                  className='w-8 h-8 rounded-full bg-white border border-pink-200/80 text-[#D9777F] flex items-center justify-center hover:bg-[#BD081C] hover:text-white hover:border-transparent transition-all duration-300 shadow-2xs hover:scale-110 active:scale-95'
+                >
+                  <FaPinterestP className='w-3.5 h-3.5' />
+                </a>
+              )}
+            </div>
 
             <div className='space-y-2 pt-1 text-xs text-gray-600 font-medium'>
               {SITE_CONFIG.contact.address && (

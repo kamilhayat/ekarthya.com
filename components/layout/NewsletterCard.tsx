@@ -48,7 +48,7 @@ export default function NewsletterCard() {
           <Sparkles className='w-3.5 h-3.5 text-secondary-500' /> Join The Botanical Club
         </span>
         <h3 className='font-serif text-2xl sm:text-3xl font-bold text-gray-900'>
-          Get 15% Off Your <span className='text-primary-400 italic'>First Order</span>
+          Get 5% Off Your <span className='text-primary-400 italic'>First Order</span>
         </h3>
         <p className='text-xs sm:text-sm text-gray-500 leading-relaxed max-w-md font-medium'>
           Subscribe for fresh bouquet releases, handmade DIY workshop invites, and private sale codes.

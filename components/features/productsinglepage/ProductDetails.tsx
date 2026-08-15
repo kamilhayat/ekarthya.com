@@ -731,6 +731,27 @@ export default function ProductDetailClient({
                             <p className='text-sm text-gray-700 leading-relaxed font-normal italic'>
                               &ldquo;{review.comment}&rdquo;
                             </p>
+
+                            {/* Review Photos Gallery */}
+                            {review.images && review.images.length > 0 && (
+                              <div className='flex items-center gap-2 pt-1 flex-wrap'>
+                                {review.images.map((img, i) => (
+                                  <a
+                                    key={i}
+                                    href={img}
+                                    target='_blank'
+                                    rel='noopener noreferrer'
+                                    className='relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border border-gray-200 hover:border-primary-400 shadow-2xs hover:shadow-md transition-all group/img shrink-0'
+                                  >
+                                    <img
+                                      src={img}
+                                      alt={`Review photo by ${review.author}`}
+                                      className='w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-300'
+                                    />
+                                  </a>
+                                ))}
+                              </div>
+                            )}
                           </motion.div>
                         ))}
                       </div>
