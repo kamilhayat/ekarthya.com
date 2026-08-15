@@ -4,13 +4,13 @@ import { RefreshCw, Clock, Camera, CheckCircle2, XCircle, Mail } from 'lucide-re
 import { SITE_CONFIG } from '@/constants/site-config';
 
 export const metadata: Metadata = {
-  title: `Refund & Cancellation Policy — ${SITE_CONFIG.siteName}`,
-  description: `Refund, replacement, and order cancellation policy for ${SITE_CONFIG.siteName} products.`,
+  title: `Exchange & Replacement Policy — ${SITE_CONFIG.siteName}`,
+  description: `Exchange, Replacement, and Policy for ${SITE_CONFIG.siteName} products.`,
   keywords: [
-    'Refund Policy',
-    'Order Cancellation Policy',
+    'Exchange Policy',
+    'Replacement Policy',
     'Ekarthya Return Policy',
-    '50 Percent Cancellation Refund',
+    'No Cancellation Policy',
   ],
   alternates: {
     canonical: `${SITE_CONFIG.domainUrl}/refund-policy`,
@@ -19,41 +19,42 @@ export const metadata: Metadata = {
 
 const SECTIONS = [
   {
-    icon: Clock,
-    title: '1. Strict Order Cancellation Policy',
-    content: `Once an order is placed, it immediately enters our production & crafting queue and cannot be freely cancelled.
-• Due to the custom, handcrafted nature of our floral arrangements and DIY kits, once an order is placed, cancellation is generally not permitted.
-• If an order is cancelled for any reason originating from the customer/end-user (e.g. change of mind, incorrect address, accidental order, or date change), a maximum refund of 50% of the total order value will be issued. The remaining 50% will be retained to cover non-recoverable material, floral preparation, and labor costs.
-• To request a cancellation, please email ${SITE_CONFIG.contact.email} or call ${SITE_CONFIG.contact.phone} immediately with your order number. Once an order has been dispatched, no cancellation or refund requests will be accepted.`,
+    icon: XCircle,
+    title: '1. No Order Cancellation Policy',
+    content: `Due to the customized, handmade, and perishable nature of our floral bouquets, preserved arrangements, and artisanal DIY craft kits:
+• Once an order is placed, cancellation is NOT permitted under any circumstances.
+• As soon as an order is confirmed, preparation of fresh flowers, custom card notes, and crafting begins immediately in our studio.
+• Please review all order details (recipient contact, delivery address, and date) carefully before placing your order.`,
   },
   {
     icon: RefreshCw,
-    title: '2. Damaged or Defective Items',
-    content: `We take extreme care in packaging preserved floral cloches, fresh arrangements, and craft kits. However, if your package arrives damaged or defective:
-• Report the damage within 24 hours of delivery by emailing ${SITE_CONFIG.contact.email}.
-• Please attach a clear photo or unboxing video showing the shipping label and damaged item.
-• Upon verification, we will immediately dispatch a free replacement or initiate a full refund.`,
+    title: '2. 100% Exchange & Free Replacement Guarantee',
+    content: `We prioritize delivering your handcrafted items in pristine condition. If your order arrives damaged, defective, or incorrect:
+• Report the issue within 24 hours of delivery by emailing ${SITE_CONFIG.contact.email} or calling ${SITE_CONFIG.contact.phone}.
+• Please share a short unboxing video or clear photos showing the package label and damaged/wrong product.
+• After a quick genuine review by our team, we will immediately dispatch a 100% FREE replacement or exchange item with express shipping.`,
   },
   {
     icon: Camera,
-    title: '3. Return & Replacement Conditions',
-    content: `Due to the perishable nature of fresh flowers and custom handcrafted items:
-• Returns based solely on personal preference changes are not accepted.
-• Eligible replacements or refunds apply for damaged goods, wrong items received, or missing items in DIY craft kits.
-• Approved refunds will be processed back to your original payment method or bank account within 5-7 business days.`,
+    title: '3. Exchange & Replacement Eligibility',
+    content: `Exchanges and replacements are applicable in the following scenarios:
+• Damaged during transit or broken glass cloches / preserved floral domes.
+• Incorrect product delivered compared to your ordered item.
+• Missing pieces or defective components in DIY craft kits.
+• Replacement or exchange items will be processed within 24-48 hours post verification.`,
   },
   {
     icon: CheckCircle2,
-    title: '4. Non-Refundable Scenarios',
-    content: `Refunds or replacements will NOT be provided in the following cases:
-• Incorrect delivery address or unreachable phone number provided during checkout.
-• Recipient refusing to accept the delivery.
-• Damage caused after successful delivery due to improper handling or care.`,
+    title: '4. Non-Exchangeable Scenarios',
+    content: `Replacements or exchanges are NOT provided in the following cases:
+• Incorrect delivery address or unreachable recipient phone number provided during checkout.
+• Delivery refused by the recipient upon arrival.
+• Damage caused after successful delivery due to improper handling, moisture, or direct sunlight on preserved florals.`,
   },
   {
     icon: Mail,
-    title: '5. Contact Support for Refunds',
-    content: `If you have any questions or require help with a return or refund, reach out to our dedicated support team at ${SITE_CONFIG.contact.email} or ${SITE_CONFIG.contact.phone}.`,
+    title: '5. Contact Support for Exchange / Replacement',
+    content: `If you have any questions or require an exchange/replacement, reach out to our team at ${SITE_CONFIG.contact.email} or call ${SITE_CONFIG.contact.phone}.`,
   },
 ];
 
@@ -68,10 +69,10 @@ export default function RefundPolicyPage() {
             <RefreshCw className='w-3.5 h-3.5 text-secondary-400' /> Customer Satisfaction
           </span>
           <h1 className='font-serif text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight'>
-            Refund & Cancellation Policy
+            Exchange & Replacement Policy
           </h1>
           <p className='text-xs sm:text-sm text-gray-500 font-medium max-w-xl mx-auto leading-relaxed'>
-            Learn how cancellations, replacements, and refunds are handled at {SITE_CONFIG.siteName}.
+            Learn about our free replacement & exchange guarantee at {SITE_CONFIG.siteName}.
           </p>
         </div>
 

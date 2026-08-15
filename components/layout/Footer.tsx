@@ -182,7 +182,7 @@ export default function Footer() {
             </Link>
             <span>•</span>
             <Link href='/refund-policy' className='hover:text-[#D9777F] transition-colors'>
-              Refund & Cancellation
+              Exchange & Replacement
             </Link>
           </div>
 

@@ -32,11 +32,11 @@ const SECTIONS = [
   },
   {
     icon: Truck,
-    title: '3. Pricing, Order Acceptance & Cancellation Policy',
+    title: '3. Pricing, No-Cancellation & Exchange/Replacement Policy',
     content: `All prices listed on ${SITE_CONFIG.siteName} are in Indian Rupees (₹) and inclusive of applicable taxes unless stated otherwise.
-• Once an order is placed, it cannot be freely cancelled as handcrafting and floral preparation begin immediately.
-• If an order is cancelled for any reason attributable to the customer (such as change of mind, incorrect address details, or date change), a maximum refund of 50% of the total order value will be refunded. The remaining 50% is retained to cover non-recoverable material, floral preparation, and processing costs.
-• Once dispatched, orders cannot be cancelled or refunded.`,
+• Due to the handcrafted, customized, and perishable nature of our floral creations, orders CANNOT be cancelled once confirmed.
+• As handcrafting, floral arrangement, and custom card preparation begin immediately upon order placement, no cancellations or cash refunds are accepted.
+• Exchange & 100% Free Replacement is available if your order arrives damaged, defective, or incorrect. Notify our support within 24 hours with photos/unboxing video, and a free replacement will be dispatched after a genuine review.`,
   },
   {
     icon: AlertCircle,
