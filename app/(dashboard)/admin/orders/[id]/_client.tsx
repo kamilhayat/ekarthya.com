@@ -15,6 +15,7 @@ import {
   Truck,
   Loader2,
   MessageSquare,
+  Gift,
 } from 'lucide-react';
 import Select from '@/components/ui/select';
 import { useOrder, useUpdateOrderStatus } from '@/hooks/useOrders';
@@ -93,9 +94,8 @@ export default function AdminOrderDetailClient({ orderId }: { orderId: string })
         </div>
 
         <span
-          className={`inline-flex items-center self-start px-3 py-1.5 rounded-full text-xs font-bold border ${
-            ORDER_STATUS_TONE[order.status] || 'bg-gray-100 text-gray-700 border-gray-200'
-          }`}
+          className={`inline-flex items-center self-start px-3 py-1.5 rounded-full text-xs font-bold border ${ORDER_STATUS_TONE[order.status] || 'bg-gray-100 text-gray-700 border-gray-200'
+            }`}
         >
           {order.status}
         </span>
@@ -236,11 +236,11 @@ export default function AdminOrderDetailClient({ orderId }: { orderId: string })
               </div>
             )}
             {order.giftWrap && (
-              <div className='flex justify-between text-primary-700'>
-                <span className='flex items-center gap-1.5'>
-                  <Package className='w-4 h-4' /> Gift Wrapping
+              <div className='flex justify-between items-center text-primary-700 bg-pink-50/80 p-2.5 rounded-xl border border-pink-200'>
+                <span className='flex items-center gap-1.5 font-bold text-xs'>
+                  <Gift className='w-4 h-4 text-primary-500' /> Luxury Gift Wrapping
                 </span>
-                <span className='font-semibold'>+{formatCurrency(order.giftWrapFee || 25)}</span>
+                <span className='font-bold text-xs'>+{formatCurrency(order.giftWrapFee || 25)}</span>
               </div>
             )}
             <div className='flex justify-between text-gray-600'>

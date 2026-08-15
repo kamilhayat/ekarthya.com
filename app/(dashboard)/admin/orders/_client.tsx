@@ -10,6 +10,8 @@ import {
   CreditCard,
   Package,
   Truck,
+  MessageSquare,
+  Gift,
 } from 'lucide-react';
 import MasterTable, { Column } from '@/components/dashboard/table/MasterTable';
 import MasterFilter from '@/components/dashboard/table/MasterFilter';
@@ -90,14 +92,30 @@ export default function AdminOrdersClient() {
     {
       header: 'Items',
       accessorKey: 'items',
-      align: 'center',
       render: (row) => {
         const count = row.items.reduce((sum, item) => sum + item.quantity, 0);
         return (
-          <span className='inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-sm font-semibold'>
-            <Package className='w-4 h-4 text-gray-400' />
-            {count}
-          </span>
+          <div className='space-y-1'>
+            <span className='inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-sm font-semibold'>
+              <Package className='w-4 h-4 text-gray-400' />
+              {count} {count === 1 ? 'item' : 'items'}
+            </span>
+            <div className='flex items-center gap-1 flex-wrap'>
+              {row.giftWrap && (
+                <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pink-50 text-primary-600 border border-primary-100 text-[10px] font-bold'>
+                  <Package className='w-3 h-3' /> Gift Wrap
+                </span>
+              )}
+              {row.customNote && (
+                <span
+                  title={row.customNote}
+                  className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold cursor-help'
+                >
+                  <MessageSquare className='w-3 h-3' /> Note
+                </span>
+              )}
+            </div>
+          </div>
         );
       },
     },
