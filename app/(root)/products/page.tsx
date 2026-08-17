@@ -5,6 +5,8 @@ import { Metadata } from 'next';
 import { Sparkles, Layers, Search } from 'lucide-react';
 import Link from 'next/link';
 
+export const revalidate = 300; // 5-minute safety revalidation + instant on-demand admin purge
+
 export const metadata: Metadata = {
   title: 'Collection | Ekarthya Handmade & DIY Crafts',
   description:

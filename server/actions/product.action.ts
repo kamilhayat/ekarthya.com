@@ -1,5 +1,6 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import slugify from 'slugify';
 import connectToDatabase from '@/server/mongoose';
 import Product from '@/server/models/product.model';
@@ -49,6 +50,10 @@ export async function createProduct(rawProductData: ProductFormData) {
       sku: validatedData.sku.toUpperCase(),
       slug,
     });
+
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath('/categories');
 
     return toPlainObject(newProduct);
   } catch (error) {
@@ -176,6 +181,13 @@ export async function updateProduct(
       throw new AppError('Product not found', StatusCodes.NOT_FOUND);
     }
 
+    revalidatePath('/');
+    revalidatePath('/products');
+    const catSlug = (updatedProduct.category as any)?.slug;
+    if (catSlug) {
+      revalidatePath(`/categories/${catSlug}`);
+    }
+
     return toPlainObject(updatedProduct);
   } catch (error) {
     handleServerError(error, 'Failed to update product');
@@ -186,10 +198,18 @@ export async function deleteProduct(id: string) {
   try {
     await requireAdmin();
     await connectToDatabase();
-    const deletedProduct = await Product.findByIdAndDelete(id);
+    const deletedProduct = await Product.findByIdAndDelete(id).populate('category', 'slug');
     if (!deletedProduct) {
       throw new AppError('Product not found', StatusCodes.NOT_FOUND);
     }
+
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath('/categories');
+    if (deletedProduct.slug) {
+      revalidatePath(`/products/${deletedProduct.slug}`);
+    }
+
     return toPlainObject(deletedProduct);
   } catch (error) {
     handleServerError(error, 'Failed to delete product');

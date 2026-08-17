@@ -9,6 +9,8 @@ import {
 } from '@/server/actions/review.action';
 import { ProductRecord } from '@/hooks/useProducts';
 
+export const revalidate = 300; // 5-minute safety revalidation + instant on-demand admin purge
+
 export async function generateMetadata({
   params,
 }: {

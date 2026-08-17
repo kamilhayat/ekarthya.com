@@ -196,7 +196,7 @@ export default function AddressForm({
                     : 'bg-white text-gray-700 border-gray-200 hover:border-[#D9777F]'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#D4AF37]' : 'text-gray-400'}`} />
+                <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-secondary-500' : 'text-gray-400'}`} />
                 <span>{opt.title}</span>
               </button>
             );

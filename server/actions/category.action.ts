@@ -1,5 +1,6 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import slugify from 'slugify';
 import connectToDatabase from '@/server/mongoose';
 import Category from '@/server/models/category.model';
@@ -46,6 +47,10 @@ export async function createCategory(rawCategoryData: CategoryFormData) {
       ...validatedData,
       slug,
     });
+
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath('/categories');
 
     return toPlainObject(newCategory);
   } catch (error) {
@@ -162,6 +167,11 @@ export async function updateCategory(
       throw new AppError('Category not found', StatusCodes.NOT_FOUND);
     }
 
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath('/categories');
+    revalidatePath(`/categories/${updatedCategory.slug || id}`);
+
     return toPlainObject(updatedCategory);
   } catch (error) {
     handleServerError(error, 'Failed to update category');
@@ -176,6 +186,10 @@ export async function deleteCategory(id: string) {
     if (!deletedCategory) {
       throw new AppError('Category not found', StatusCodes.NOT_FOUND);
     }
+
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath('/categories');
 
     // Optional cleanup or orphan product update
     return toPlainObject(deletedCategory);

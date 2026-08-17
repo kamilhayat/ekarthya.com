@@ -23,6 +23,8 @@ import {
   Package,
   HeartHandshake,
   MapPin,
+  RefreshCw,
+  ShieldAlert,
   type LucideIcon,
 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
@@ -530,6 +532,40 @@ export default function ProductDetailClient({
                   <span>{pincodeStatus.message}</span>
                 </div>
               )}
+            </div>
+
+            {/* No Cancellation & 100% Exchange / Replacement Guarantee Card */}
+            <div className='p-3.5 sm:p-4 rounded-2xl bg-linear-to-r from-amber-50/70 via-pink-50/40 to-emerald-50/60 border border-pink-100/90 shadow-2xs space-y-2'>
+              <div className='flex items-center justify-between'>
+                <span className='text-xs font-bold text-[#0F382C] flex items-center gap-1.5'>
+                  <RefreshCw className='w-3.5 h-3.5 text-secondary-500' />
+                  Exchange & Return Policy
+                </span>
+                <Link
+                  href='/refund-policy'
+                  className='text-[10px] font-bold text-primary-600 hover:underline'
+                >
+                  Read Policy
+                </Link>
+              </div>
+
+              <div className='grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5'>
+                <div className='flex items-start gap-2 p-2 rounded-xl bg-white/90 border border-amber-200/60'>
+                  <span className='w-2 h-2 rounded-full bg-amber-500 shrink-0 mt-1' />
+                  <div className='text-[11px] leading-tight'>
+                    <span className='font-bold text-gray-900 block'>No Order Cancellation</span>
+                    <span className='text-gray-500 font-medium text-[10px]'>Handcrafted custom pieces cannot be cancelled once placed.</span>
+                  </div>
+                </div>
+
+                <div className='flex items-start gap-2 p-2 rounded-xl bg-white/90 border border-emerald-200/60'>
+                  <span className='w-2 h-2 rounded-full bg-emerald-500 shrink-0 mt-1' />
+                  <div className='text-[11px] leading-tight'>
+                    <span className='font-bold text-emerald-900 block'>100% Free Replacement</span>
+                    <span className='text-emerald-700/80 font-medium text-[10px]'>Full exchange available if damaged or defective on arrival.</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Gift Message */}

@@ -8,6 +8,8 @@ import CustomerReviews from '@/components/features/storefront/CustomerReviews';
 import InstagramGallery from '@/components/features/storefront/InstagramGallery';
 import { Metadata } from 'next';
 
+export const revalidate = 300; // 5-minute safety revalidation + instant on-demand admin purge
+
 export const metadata: Metadata = {
   title: 'Ekarthya | Handmade & DIY Crafts | Aesthetic Flower Bouquets',
   description:
@@ -52,7 +54,7 @@ export default async function StorefrontPage() {
   ]);
   const products = result?.data || [];
   const totalProductsCount = result?.totalCount || products.length;
-  const categories = categoriesResult?.data || [];  
+  const categories = categoriesResult?.data || [];
   const featuredReviews = (reviewsResult?.data || []).map((review: any) => ({
     id: review.id,
     author: review.author,
@@ -82,8 +84,8 @@ export default async function StorefrontPage() {
           priority
         />
       </section>
-        <InstagramGallery products={products} />
-        <CustomerReviews reviews={featuredReviews} />
-      </>
-    );
-  }
+      <InstagramGallery products={products} />
+      <CustomerReviews reviews={featuredReviews} />
+    </>
+  );
+}
