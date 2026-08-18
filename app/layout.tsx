@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   title: 'Ekarthya | Handmade & DIY Crafts | Aesthetic Flower Bouquets',
   description:
     'Discover Ekarthya: Premium handcrafted floral bouquets, preserved botanical art, and artisanal handmade DIY craft kits.',
+  verification: {
+    google: '7uNxhsmlOtPGFAn-Qpab8sFiicXIZIMuacs7rTDUSZM',
+  },
 };
 
 export default function RootLayout({
