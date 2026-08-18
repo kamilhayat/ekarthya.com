@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Inter, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { Toaster } from 'sonner';
@@ -49,6 +50,20 @@ export default function RootLayout({
             />
           </QueryProvider>
         </AuthProvider>
+
+        {/* Google Analytics (gtag.js) */}
+        <Script
+          src='https://www.googletagmanager.com/gtag/js?id=G-86E3YY6LJY'
+          strategy='afterInteractive'
+        />
+        <Script id='google-analytics' strategy='afterInteractive'>
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-86E3YY6LJY');
+          `}
+        </Script>
       </body>
     </html>
   );
