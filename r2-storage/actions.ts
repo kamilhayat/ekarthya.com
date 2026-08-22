@@ -31,28 +31,10 @@ export async function uploadToR2(params: {
 
     await r2Client.send(command);
 
-    // Generate presigned read URL to bypass public bucket restriction (valid for 7 days)
-    let publicUrl = R2_PUBLIC_DOMAIN
+    // Generate permanent public URL using R2 Public Domain
+    const publicUrl = R2_PUBLIC_DOMAIN
       ? `${R2_PUBLIC_DOMAIN.replace(/\/$/, '')}/${key}`
       : `https://${R2_BUCKET_NAME}.r2.dev/${key}`;
-
-    try {
-      const getCommand = new GetObjectCommand({
-        Bucket: R2_BUCKET_NAME,
-        Key: key,
-      });
-      const signedReadUrl = await getSignedUrl(r2Client, getCommand, {
-        expiresIn: 604800, // 7 days (604,800 seconds)
-      });
-      if (signedReadUrl) {
-        publicUrl = signedReadUrl;
-      }
-    } catch (readErr) {
-      console.warn(
-        'Could not generate signed read URL, using fallback:',
-        readErr,
-      );
-    }
 
     return {
       success: true,
