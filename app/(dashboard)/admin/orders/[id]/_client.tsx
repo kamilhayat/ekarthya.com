@@ -153,8 +153,6 @@ export default function AdminOrderDetailClient({ orderId }: { orderId: string })
                       </p>
                       <div className='flex items-center gap-2 text-xs text-gray-500 flex-wrap'>
                         <span className='font-semibold text-gray-800'>Qty: {item.quantity}</span>
-                        <span>•</span>
-                        <span>Ribbon: {item.ribbon}</span>
                         {item.giftNote && (
                           <>
                             <span>•</span>

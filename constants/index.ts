@@ -17,28 +17,6 @@ export const FOOTER_NAV_LINKS: NavLink[] = [
   { name: 'Order Tracking Portal', href: '/sign-in' },
 ];
 
-export const FOOTER_CATEGORIES = [
-  'Fresh Rose & Peony Bouquets',
-  'Preserved Dried Flower Frames',
-  'DIY Macrame & Candle Kits',
-  'Custom Gift Baskets & Cards',
-];
-
-export const PRODUCT_CATEGORIES = [
-  'All Products',
-  'Fresh Bouquets',
-  'Handmade DIY Kits',
-  'Preserved Flora',
-] as const;
-
-export const RIBBON_OPTIONS = [
-  'Blush Pink',
-  'Champagne Gold',
-  'Emerald Velvet',
-  'Classic Red',
-  'Soft Lavender',
-  'Jute String',
-] as const;
 
 export const ORDER_STATUSES = [
   'Order Placed',

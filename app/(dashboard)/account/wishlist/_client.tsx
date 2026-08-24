@@ -76,12 +76,11 @@ export default function WishlistClient() {
       isBestseller: rec.isBestSeller || rec.isFeatured,
       image: images[0],
       description: rec.description || 'Handcrafted luxury floral arrangement.',
-      ribbonOptions: ['Crimson Red', 'Blush Pink', 'Gold Satin', 'Pure White'],
       includesCard: true,
       stock: rec.stock,
     };
 
-    addToCart(uiProduct, 'Blush Pink', '');
+    addToCart(uiProduct);
     setAddedMap((prev) => ({ ...prev, [rec._id]: true }));
     setTimeout(() => {
       setAddedMap((prev) => ({ ...prev, [rec._id]: false }));

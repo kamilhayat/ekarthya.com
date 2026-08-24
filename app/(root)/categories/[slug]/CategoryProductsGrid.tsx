@@ -69,12 +69,11 @@ function CategoryProductCard({
       isBestseller,
       image: mainImage,
       description: rec.description || 'Handcrafted luxury floral arrangement.',
-      ribbonOptions: ['Crimson Red', 'Blush Pink', 'Gold Satin', 'Pure White'],
       includesCard: true,
       stock: rec.stock,
     };
 
-    addToCart(uiProduct, 'Blush Pink', '');
+    addToCart(uiProduct);
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };

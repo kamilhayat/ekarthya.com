@@ -172,7 +172,6 @@ export default function ProductDetailClient({
       'Handcrafted luxury floral arrangement & botanical gift.',
     includesCard: true,
     stock: product.stock,
-    ribbonOptions: [],
   };
 
   const discountPct = uiProduct.originalPrice

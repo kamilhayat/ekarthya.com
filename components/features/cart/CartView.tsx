@@ -522,12 +522,6 @@ export default function CartView() {
                       </button>
                     </div>
 
-                    <p className='text-[11px] sm:text-xs text-[#D9777F] font-semibold'>
-                      Ribbon Color:{' '}
-                      <span className='text-gray-600 font-normal'>
-                        {item.ribbon}
-                      </span>
-                    </p>
 
                     {item.giftNote && (
                       <p className='text-[11px] text-gray-600 italic bg-pink-50/50 p-2 rounded-lg border border-pink-100/60 leading-relaxed truncate'>

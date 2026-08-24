@@ -15,7 +15,6 @@ export interface Product {
   isBestseller?: boolean;
   image: string;
   description: string;
-  ribbonOptions: string[];
   includesCard: boolean;
   stock: number;
 }

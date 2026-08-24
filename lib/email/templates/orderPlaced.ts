@@ -43,7 +43,7 @@ function renderOrderItems(items: OrderEmailItem[]): string {
         <tr>
           <td style="padding:12px 0;border-bottom:1px solid #f3f4f6;">
             <p style="margin:0;font-size:14px;font-weight:700;color:#111827;">${item.name}</p>
-            <p style="margin:4px 0 0;font-size:12px;color:#6b7280;">Qty: ${item.quantity}${item.ribbon ? ` · Ribbon: ${item.ribbon}` : ''}</p>
+            <p style="margin:4px 0 0;font-size:12px;color:#6b7280;">Qty: ${item.quantity}</p>
           </td>
           <td align="right" style="padding:12px 0;border-bottom:1px solid #f3f4f6;font-size:14px;font-weight:700;color:#0F382C;white-space:nowrap;">
             ${formatCurrency(item.price * item.quantity)}

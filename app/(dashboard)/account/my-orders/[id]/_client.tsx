@@ -215,7 +215,7 @@ export default function MyOrderDetailClient({ orderId }: { orderId: string }) {
                   <div className='flex-1 min-w-0'>
                     <p className='font-bold text-sm text-gray-900 truncate'>{item.name}</p>
                     <p className='text-xs text-gray-500'>
-                      Qty {item.quantity} · Ribbon: {item.ribbon}
+                      Qty {item.quantity}
                     </p>
                     {item.giftNote && (
                       <p className='text-xs text-gray-500 italic truncate'>
