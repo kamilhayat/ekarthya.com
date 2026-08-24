@@ -7,16 +7,27 @@ interface SendEmailOptions {
   html: string;
 }
 
-function getSmtpConfig() {
-  return {
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: process.env.SMTP_SECURE === 'true',
-    auth: {
-      user: process.env.SMTP_USER || 'your-email@gmail.com',
-      pass: process.env.SMTP_PASS || 'your-app-password',
-    },
-  };
+let cachedTransporter: nodemailer.Transporter | null = null;
+
+function getTransporter() {
+  if (!cachedTransporter) {
+    cachedTransporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      port: Number(process.env.SMTP_PORT || 587),
+      secure: process.env.SMTP_SECURE === 'true',
+      auth: {
+        user: process.env.SMTP_USER || '',
+        pass: process.env.SMTP_PASS || '',
+      },
+      pool: true,
+      maxConnections: 3,
+      maxMessages: 100,
+      connectionTimeout: 10000,
+      greetingTimeout: 7000,
+      socketTimeout: 15000,
+    });
+  }
+  return cachedTransporter;
 }
 
 function getFromAddress() {
@@ -27,7 +38,12 @@ function getFromAddress() {
 }
 
 export async function sendEmail({ to, subject, html }: SendEmailOptions) {
-  const transporter = nodemailer.createTransport(getSmtpConfig());
+  if (!to || !to.includes('@')) {
+    console.warn('[Email] Skipping email send - invalid recipient address:', to);
+    return;
+  }
+
+  const transporter = getTransporter();
 
   await transporter.sendMail({
     from: getFromAddress(),
@@ -40,9 +56,10 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions) {
 export async function sendEmailSafe(options: SendEmailOptions) {
   try {
     await sendEmail(options);
+    console.log(`[Email] Successfully sent email "${options.subject}" to ${options.to}`);
     return { sent: true as const };
   } catch (error) {
-    console.error('[Email] Failed to send email:', error);
+    console.error(`[Email] Failed to send email to ${options.to}:`, error);
     return { sent: false as const, error };
   }
 }

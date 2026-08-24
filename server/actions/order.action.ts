@@ -308,10 +308,15 @@ export async function createOrder(data: CreateOrderData) {
     const order = await persistOrder(userId, parsed);
     const formattedOrder = formatOrder(order.toObject());
 
-    const recipientEmail =
+    let recipientEmail =
       parsed.shippingAddress.email?.trim() ||
       session.user.email ||
       '';
+
+    if (!recipientEmail) {
+      const dbUser = await User.findById(userId).select('email').lean();
+      recipientEmail = dbUser?.email || '';
+    }
 
     if (recipientEmail) {
       await dispatchOrderEmails(recipientEmail, formattedOrder);
@@ -394,10 +399,15 @@ export async function verifyAndCreateOnlineOrder(data: VerifyOnlinePaymentData) 
 
     const formattedOrder = formatOrder(order.toObject());
 
-    const recipientEmail =
+    let recipientEmail =
       parsed.shippingAddress.email?.trim() ||
       session.user.email ||
       '';
+
+    if (!recipientEmail) {
+      const dbUser = await User.findById(userId).select('email').lean();
+      recipientEmail = dbUser?.email || '';
+    }
 
     if (recipientEmail) {
       await dispatchOrderEmails(recipientEmail, formattedOrder);
