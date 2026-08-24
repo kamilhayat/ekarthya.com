@@ -637,14 +637,23 @@ export async function getOrderById(orderId: string) {
     const role = (session.user as any).role;
     await connectToDatabase();
 
-    const order = await Order.findById(orderId)
+    // Support both Mongo ObjectId (_id) and Order Number (e.g. ORD-123456)
+    const isObjectId = /^[0-9a-fA-F]{24}$/.test(orderId);
+    const query = isObjectId ? { _id: orderId } : { orderNumber: orderId };
+
+    const order = await Order.findOne(query)
       .populate('user', 'name email')
       .lean();
     if (!order) {
       throw new AppError('Order not found', StatusCodes.NOT_FOUND);
     }
 
-    if (role !== 'admin' && order.user.toString() !== userId) {
+    const orderUserId =
+      (order.user as any)?._id?.toString?.() ||
+      (order.user as any)?.id ||
+      (order.user as any)?.toString?.();
+
+    if (role !== 'admin' && orderUserId !== userId) {
       throw new AppError('You do not have access to this order', StatusCodes.FORBIDDEN);
     }
 
