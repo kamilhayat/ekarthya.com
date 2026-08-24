@@ -81,6 +81,9 @@ export default function CartView() {
   useEffect(() => {
     if (!placedOrderNumber) return;
 
+    // Instantly scroll smoothly to top so the success screen is in full view
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
     setRedirectCountdown(3);
 
     const countdownInterval = setInterval(() => {
