@@ -68,7 +68,7 @@ export default function GuestCheckoutForm({
       state: '',
       label: 'Home',
       deliveryDate: new Date().toISOString().split('T')[0],
-      paymentMethod: 'cod',
+      paymentMethod: 'online',
       customNote: '',
     },
   });
@@ -275,6 +275,7 @@ export default function GuestCheckoutForm({
                   </div>
                 </label>
 
+                {/* 
                 <label
                   className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${
                     field.value === 'cod'
@@ -299,6 +300,7 @@ export default function GuestCheckoutForm({
                     <p className='text-xs text-gray-500'>Pay when your order arrives</p>
                   </div>
                 </label>
+                */}
               </div>
             )}
           />
@@ -315,7 +317,6 @@ export default function GuestCheckoutForm({
         />
       </form>
 
-    {/* Custom Note Popup Modal */}
     <AnimatePresence>
       {isNoteModalOpen && (
         <div className='fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs'>

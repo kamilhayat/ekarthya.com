@@ -33,7 +33,7 @@ export default function CheckoutForm({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       deliveryDate: new Date().toISOString().split('T')[0],
-      paymentMethod: 'cod',
+      paymentMethod: 'online',
       customNote: '',
     },
   });
@@ -129,7 +129,8 @@ export default function CheckoutForm({
                   </div>
                 </label>
 
-                <label
+                {/* COD Option commented out temporarily */}
+                {/* <label
                   className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${field.value === 'cod'
                       ? 'border-[#0F382C] bg-emerald-50/40 ring-1 ring-[#0F382C]/10 shadow-xs'
                       : 'border-gray-200 hover:border-gray-300 bg-white'
@@ -151,7 +152,7 @@ export default function CheckoutForm({
                     <p className='text-sm font-bold text-gray-900'>Cash on Delivery (COD)</p>
                     <p className='text-xs text-gray-500'>Pay in cash when your bouquet arrives</p>
                   </div>
-                </label>
+                </label> */}
               </div>
             )}
           />
@@ -161,7 +162,7 @@ export default function CheckoutForm({
           text={
             paymentMethod === 'online'
               ? `Pay Online Now (${formatCurrency(totalAmount)})`
-              : `Place COD Order (${formatCurrency(totalAmount)})`
+              : `Place Order (${formatCurrency(totalAmount)})`
           }
           isLoading={isSubmitting || isLoading}
           icon={ShieldCheck}
