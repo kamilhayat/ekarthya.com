@@ -158,7 +158,7 @@ export default function Sidebar() {
       {/* Desktop Sidebar */}
       <aside
         className={`hidden md:flex ${
-          isCollapsed ? 'w-19 p-2.5' : 'w-60 p-4'
+          isCollapsed ? 'w-19 p-2.5' : 'w-52 p-4'
         } bg-white border-r border-gray-100 flex-col justify-between h-screen sticky top-0 shrink-0 pb-0 space-y-4 shadow-sm z-30 overflow-hidden transition-all duration-300`}
       >
         <div className='flex items-center gap-3 pb-3 border-b border-gray-100 shrink-0'>

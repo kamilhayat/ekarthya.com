@@ -12,6 +12,7 @@ import {
   Star,
   Mail,
   MessageSquare,
+  CreditCard,
   LucideIcon,
 } from 'lucide-react';
 import { UserRole } from '@/types/user';
@@ -60,6 +61,12 @@ export const ADMIN_SIDEBAR_GROUPS: SidebarGroup[] = [
         name: 'Orders',
         href: '/admin/orders',
         icon: ShoppingBag,
+        role: 'admin',
+      },
+      {
+        name: 'Payments',
+        href: '/admin/payments',
+        icon: CreditCard,
         role: 'admin',
       },
       {

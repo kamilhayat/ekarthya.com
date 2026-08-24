@@ -35,6 +35,7 @@ import {
   sendOrderPlacedEmail,
 } from '@/lib/email/orderEmails';
 import { OrderPlacedEmailData } from '@/lib/email/templates';
+import { recordPaymentForOrder } from '@/server/actions/payment.action';
 import bcrypt from 'bcryptjs';
 
 export interface OrderFilterParams extends CommonFilterParams {
@@ -288,6 +289,22 @@ async function persistOrder(
     { user: userId, items: [] },
     { upsert: true },
   );
+
+  // Sync to dedicated Payment ledger
+  await recordPaymentForOrder({
+    orderId: order._id.toString(),
+    userId,
+    orderNumber: order.orderNumber,
+    customerName: parsed.shippingAddress.name,
+    customerEmail: parsed.shippingAddress.email,
+    customerPhone: parsed.shippingAddress.phone,
+    amount: parsed.totalAmount,
+    paymentMethod: parsed.paymentMethod,
+    paymentStatus: isOnline ? 'paid' : 'pending',
+    razorpayOrderId: razorpayMeta?.razorpayOrderId,
+    razorpayPaymentId: razorpayMeta?.razorpayPaymentId,
+    razorpaySignature: razorpayMeta?.razorpaySignature,
+  });
 
   return order;
 }
@@ -820,6 +837,125 @@ export async function deleteOrder(orderId: string) {
     };
   } catch (error) {
     handleServerError(error, 'Failed to delete order');
+  }
+}
+
+export async function getAdminPayments(filters?: {
+  search?: string;
+  paymentMethod?: string;
+  paymentStatus?: string;
+  dateRange?: string;
+  page?: number;
+  limit?: number;
+}) {
+  try {
+    await requireAdmin();
+    await connectToDatabase();
+
+    const { query, page, limit, skip } = buildMongoQuery(filters, ['orderNumber']);
+
+    if (filters?.search && filters.search.trim()) {
+      const searchRegex = new RegExp(filters.search.trim(), 'i');
+      query.$or = [
+        { orderNumber: searchRegex },
+        { razorpayPaymentId: searchRegex },
+        { razorpayOrderId: searchRegex },
+        { 'shippingAddress.name': searchRegex },
+        { 'shippingAddress.email': searchRegex },
+        { 'shippingAddress.phone': searchRegex },
+      ];
+    }
+
+    if (filters?.paymentMethod && filters.paymentMethod !== 'all') {
+      query.paymentMethod = filters.paymentMethod;
+    }
+
+    if (filters?.paymentStatus && filters.paymentStatus !== 'all') {
+      query.paymentStatus = filters.paymentStatus;
+    }
+
+    query.isSystemGenerated = { $ne: true };
+
+    const totalCount = await Order.countDocuments(query);
+    const orders = await Order.find(query)
+      .populate('user', 'name email')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    // Calculate live KPI metrics across all real orders
+    const allRealOrders = await Order.find({ isSystemGenerated: { $ne: true } })
+      .select('totalAmount paymentMethod paymentStatus')
+      .lean();
+
+    const kpis = {
+      totalCollected: 0,
+      onlineVolume: 0,
+      onlineCount: 0,
+      pendingCodAmount: 0,
+      pendingCodCount: 0,
+      failedCount: 0,
+    };
+
+    for (const ord of allRealOrders) {
+      if (ord.paymentStatus === 'paid') {
+        kpis.totalCollected += ord.totalAmount || 0;
+        if (ord.paymentMethod === 'online') {
+          kpis.onlineVolume += ord.totalAmount || 0;
+          kpis.onlineCount += 1;
+        }
+      }
+      if (ord.paymentMethod === 'cod' && ord.paymentStatus === 'pending') {
+        kpis.pendingCodAmount += ord.totalAmount || 0;
+        kpis.pendingCodCount += 1;
+      }
+      if (ord.paymentStatus === 'failed') {
+        kpis.failedCount += 1;
+      }
+    }
+
+    const totalPages = Math.ceil(totalCount / limit) || 1;
+
+    return {
+      data: orders.map(formatOrder),
+      kpis,
+      totalCount,
+      totalPages,
+      page,
+      limit,
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to fetch payments');
+  }
+}
+
+export async function updatePaymentStatus(
+  orderId: string,
+  paymentStatus: 'paid' | 'pending' | 'failed',
+) {
+  try {
+    await requireAdmin();
+    await connectToDatabase();
+
+    const order = await Order.findById(orderId);
+    if (!order) {
+      throw new AppError('Order not found', StatusCodes.NOT_FOUND);
+    }
+
+    order.paymentStatus = paymentStatus;
+    await order.save();
+
+    const populated = await Order.findById(orderId)
+      .populate('user', 'name email')
+      .lean();
+
+    return {
+      success: true,
+      data: formatOrder(populated),
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to update payment status');
   }
 }
 
