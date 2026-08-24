@@ -44,3 +44,21 @@ export const guestCheckoutSchema = createOrderSchema.extend({
 });
 
 export type GuestCheckoutData = z.infer<typeof guestCheckoutSchema>;
+
+export const verifyOnlinePaymentSchema = createOrderSchema.extend({
+  paymentMethod: z.literal('online'),
+  razorpayOrderId: z.string().min(1, 'Razorpay Order ID is required'),
+  razorpayPaymentId: z.string().min(1, 'Razorpay Payment ID is required'),
+  razorpaySignature: z.string().min(1, 'Razorpay Signature is required'),
+});
+
+export type VerifyOnlinePaymentData = z.infer<typeof verifyOnlinePaymentSchema>;
+
+export const verifyGuestOnlinePaymentSchema = guestCheckoutSchema.extend({
+  paymentMethod: z.literal('online'),
+  razorpayOrderId: z.string().min(1, 'Razorpay Order ID is required'),
+  razorpayPaymentId: z.string().min(1, 'Razorpay Payment ID is required'),
+  razorpaySignature: z.string().min(1, 'Razorpay Signature is required'),
+});
+
+export type VerifyGuestOnlinePaymentData = z.infer<typeof verifyGuestOnlinePaymentSchema>;

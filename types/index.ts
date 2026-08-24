@@ -47,6 +47,9 @@ export interface Order {
   totalAmount: number;
   paymentMethod: 'cod' | 'online';
   paymentStatus: 'pending' | 'paid' | 'failed';
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  razorpaySignature?: string;
   status:
     | 'Order Placed'
     | 'Arranging'

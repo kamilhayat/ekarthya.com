@@ -252,11 +252,28 @@ export default function AdminOrderDetailClient({ orderId }: { orderId: string })
                 {order.paymentMethod === 'cod' ? (
                   <Banknote className='w-4 h-4 text-emerald-600' />
                 ) : (
-                  <CreditCard className='w-4 h-4 text-blue-600' />
+                  <CreditCard className='w-4 h-4 text-emerald-600' />
                 )}
-                <span>{order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online'}</span>
+                <span>{order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online (Razorpay)'}</span>
               </span>
             </div>
+
+            {order.paymentMethod === 'online' && (order.razorpayPaymentId || order.razorpayOrderId) && (
+              <div className='bg-gray-50/90 rounded-xl p-3 border border-gray-100 space-y-1 text-xs font-mono text-gray-600'>
+                {order.razorpayPaymentId && (
+                  <p className='truncate'>
+                    <span className='font-sans font-bold text-gray-500'>Payment ID: </span>
+                    {order.razorpayPaymentId}
+                  </p>
+                )}
+                {order.razorpayOrderId && (
+                  <p className='truncate'>
+                    <span className='font-sans font-bold text-gray-500'>Razorpay Order ID: </span>
+                    {order.razorpayOrderId}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className='space-y-2.5 text-xs sm:text-sm text-gray-600'>
               <div className='flex justify-between'>

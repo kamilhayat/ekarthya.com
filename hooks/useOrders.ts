@@ -2,6 +2,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   createOrder,
   guestCheckout,
+  initiateRazorpayPayment,
+  verifyAndCreateOnlineOrder,
+  verifyAndGuestCheckoutOnlineOrder,
   getUserOrders,
   getAllOrders,
   getOrderById,
@@ -10,7 +13,12 @@ import {
   hasUserPurchasedProduct,
   OrderFilterParams,
 } from '@/server/actions/order.action';
-import { CreateOrderData, GuestCheckoutData } from '@/server/schemas/order.schema';
+import {
+  CreateOrderData,
+  GuestCheckoutData,
+  VerifyOnlinePaymentData,
+  VerifyGuestOnlinePaymentData,
+} from '@/server/schemas/order.schema';
 import { OrderStatus } from '@/server/models/order.model';
 import { QUERY_KEYS } from '@/providers/queryKeys';
 import { toast } from 'sonner';
@@ -55,6 +63,9 @@ export interface OrderRecord {
   deliveryDate: string;
   paymentMethod: 'cod' | 'online';
   paymentStatus: 'pending' | 'paid' | 'failed';
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  razorpaySignature?: string;
   status: string;
   createdAt: string;
   updatedAt: string;
@@ -122,6 +133,51 @@ export function useGuestCheckout() {
   });
 }
 
+export function useInitiateRazorpayPayment() {
+  return useMutation({
+    mutationFn: async (data: CreateOrderData) => initiateRazorpayPayment(data),
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to initiate payment gateway');
+    },
+  });
+}
+
+export function useVerifyAndCreateOnlineOrder() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: VerifyOnlinePaymentData) =>
+      verifyAndCreateOnlineOrder(data),
+    onSuccess: (res) => {
+      if (res?.success) {
+        toast.success(`Order ${res.data?.orderNumber} placed & paid successfully!`);
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+      }
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Payment verification failed');
+    },
+  });
+}
+
+export function useVerifyAndGuestOnlineOrder() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: VerifyGuestOnlinePaymentData) =>
+      verifyAndGuestCheckoutOnlineOrder(data),
+    onSuccess: (res) => {
+      if (res?.success) {
+        toast.success(`Order ${res.data?.order.orderNumber} placed & paid successfully!`);
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+      }
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Payment verification failed');
+    },
+  });
+}
+
 export function useUpdateOrderStatus() {
   const queryClient = useQueryClient();
 
@@ -177,3 +233,4 @@ export function useHasPurchasedProduct(productId: string) {
     enabled: Boolean(productId),
   });
 }
+

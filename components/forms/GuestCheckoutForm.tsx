@@ -240,62 +240,80 @@ export default function GuestCheckoutForm({
         <label className='text-xs font-bold text-gray-800 uppercase tracking-wider'>
           Payment Method
         </label>
-        <Controller
-          control={control}
-          name='paymentMethod'
-          render={({ field }) => (
-            <div className='space-y-2'>
-              <label
-                className={`flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
-                  field.value === 'cod'
-                    ? 'border-[#0F382C] bg-emerald-50/40'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
-              >
-                <input
-                  type='radio'
-                  value='cod'
-                  checked={field.value === 'cod'}
-                  onChange={() => field.onChange('cod')}
-                  className='sr-only'
-                />
-                <div className='p-2 rounded-lg bg-[#0F382C] text-white shrink-0'>
-                  <Banknote className='w-4 h-4' />
-                </div>
-                <div className='flex-1 min-w-0'>
-                  <p className='text-sm font-bold text-gray-900'>Cash on Delivery</p>
-                  <p className='text-xs text-gray-500'>Pay when your order arrives</p>
-                </div>
-              </label>
+          <Controller
+            control={control}
+            name='paymentMethod'
+            render={({ field }) => (
+              <div className='space-y-2.5'>
+                <label
+                  className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${
+                    field.value === 'online'
+                      ? 'border-[#0F382C] bg-emerald-50/40 ring-1 ring-[#0F382C]/10 shadow-xs'
+                      : 'border-gray-200 hover:border-gray-300 bg-white'
+                  }`}
+                >
+                  <input
+                    type='radio'
+                    value='online'
+                    checked={field.value === 'online'}
+                    onChange={() => field.onChange('online')}
+                    className='sr-only'
+                  />
+                  <div className={`p-2 rounded-xl shrink-0 transition-colors ${
+                    field.value === 'online' ? 'bg-[#0F382C] text-white' : 'bg-gray-100 text-gray-600'
+                  }`}>
+                    <CreditCard className='w-4 h-4' />
+                  </div>
+                  <div className='flex-1 min-w-0'>
+                    <div className='flex items-center gap-2'>
+                      <p className='text-sm font-bold text-gray-900'>Online Payment (Razorpay)</p>
+                      <span className='px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider'>
+                        Fast & Secure
+                      </span>
+                    </div>
+                    <p className='text-xs text-gray-500'>UPI (GPay, PhonePe, Paytm), Cards, NetBanking</p>
+                  </div>
+                </label>
 
-              <label
-                className='flex items-center gap-3 p-3.5 rounded-xl border-2 border-gray-200 bg-gray-50/80 opacity-70 cursor-not-allowed'
-                title='Online payment coming soon'
-              >
-                <input type='radio' value='online' disabled className='sr-only' />
-                <div className='p-2 rounded-lg bg-gray-300 text-white shrink-0'>
-                  <CreditCard className='w-4 h-4' />
-                </div>
-                <div className='flex-1 min-w-0'>
-                  <p className='text-sm font-bold text-gray-700'>Online Payment</p>
-                  <p className='text-xs text-gray-500'>Coming soon</p>
-                </div>
-              </label>
-            </div>
-          )}
+                <label
+                  className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${
+                    field.value === 'cod'
+                      ? 'border-[#0F382C] bg-emerald-50/40 ring-1 ring-[#0F382C]/10 shadow-xs'
+                      : 'border-gray-200 hover:border-gray-300 bg-white'
+                  }`}
+                >
+                  <input
+                    type='radio'
+                    value='cod'
+                    checked={field.value === 'cod'}
+                    onChange={() => field.onChange('cod')}
+                    className='sr-only'
+                  />
+                  <div className={`p-2 rounded-xl shrink-0 transition-colors ${
+                    field.value === 'cod' ? 'bg-[#0F382C] text-white' : 'bg-gray-100 text-gray-600'
+                  }`}>
+                    <Banknote className='w-4 h-4' />
+                  </div>
+                  <div className='flex-1 min-w-0'>
+                    <p className='text-sm font-bold text-gray-900'>Cash on Delivery (COD)</p>
+                    <p className='text-xs text-gray-500'>Pay when your order arrives</p>
+                  </div>
+                </label>
+              </div>
+            )}
+          />
+        </div>
+
+        <SubmitButton
+          text={
+            paymentMethod === 'online'
+              ? `Pay Online Now (${formatCurrency(totalAmount)})`
+              : `Place COD Order (${formatCurrency(totalAmount)})`
+          }
+          isLoading={isSubmitting || isLoading}
+          icon={ShieldCheck}
         />
-      </div>
-
-      <SubmitButton
-        text={
-          paymentMethod === 'cod'
-            ? `Place COD Order (${formatCurrency(totalAmount)})`
-            : `Place Order (${formatCurrency(totalAmount)})`
-        }
-        isLoading={isSubmitting || isLoading}
-        icon={ShieldCheck}
-      />
-    </form>
+      </form>
 
     {/* Custom Note Popup Modal */}
     <AnimatePresence>

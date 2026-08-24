@@ -178,14 +178,31 @@ export default function MyOrderDetailClient({ orderId }: { orderId: string }) {
                 {order.paymentMethod === 'cod' ? (
                   <Banknote className='w-4 h-4 text-emerald-600' />
                 ) : (
-                  <CreditCard className='w-4 h-4 text-blue-600' />
+                  <CreditCard className='w-4 h-4 text-emerald-600' />
                 )}
-                {order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online Payment'}
+                {order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online (Razorpay)'}
               </div>
-              <p className='text-xs text-gray-500 capitalize'>{order.paymentStatus}</p>
+              <div className='flex items-center gap-2'>
+                <span
+                  className={`text-xs px-2.5 py-0.5 rounded-full font-bold uppercase ${
+                    order.paymentStatus === 'paid'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : order.paymentStatus === 'failed'
+                        ? 'bg-red-100 text-red-700'
+                        : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {order.paymentStatus}
+                </span>
+              </div>
               {order.paymentMethod === 'cod' && order.paymentStatus === 'pending' && (
                 <p className='text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2'>
-                  Pay when your order is delivered.
+                  Pay in cash when your order arrives.
+                </p>
+              )}
+              {order.paymentMethod === 'online' && order.razorpayPaymentId && (
+                <p className='text-[11px] font-mono text-gray-500 bg-gray-50 border border-gray-100 rounded-lg px-2.5 py-1.5 truncate'>
+                  Payment ID: {order.razorpayPaymentId}
                 </p>
               )}
             </div>

@@ -13,9 +13,14 @@ import { calculateCouponDiscount } from '@/lib/couponUtils';
 import {
   createOrderSchema,
   guestCheckoutSchema,
+  verifyOnlinePaymentSchema,
+  verifyGuestOnlinePaymentSchema,
   CreateOrderData,
   GuestCheckoutData,
+  VerifyOnlinePaymentData,
+  VerifyGuestOnlinePaymentData,
 } from '@/server/schemas/order.schema';
+import { createRazorpayOrder, verifyRazorpaySignature } from '@/lib/razorpay';
 import { OrderStatus } from '@/server/models/order.model';
 import {
   handleServerError,
@@ -93,6 +98,9 @@ function formatOrder(order: any) {
     deliveryDate: order.deliveryDate || '',
     paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
+    razorpayOrderId: order.razorpayOrderId || '',
+    razorpayPaymentId: order.razorpayPaymentId || '',
+    razorpaySignature: order.razorpaySignature || '',
     status: order.status,
     createdAt:
       order.createdAt instanceof Date
@@ -164,13 +172,6 @@ async function dispatchOrderEmails(
 }
 
 async function validateOrderPayload(parsed: CreateOrderData) {
-  if (parsed.paymentMethod === 'online') {
-    throw new AppError(
-      'Online payment is coming soon. Please use Cash on Delivery for now.',
-      StatusCodes.BAD_REQUEST,
-    );
-  }
-
   for (const item of parsed.items) {
     const product = await Product.findById(item.productId);
     if (!product || !product.isActive) {
@@ -231,7 +232,17 @@ async function validateOrderPayload(parsed: CreateOrderData) {
   }
 }
 
-async function persistOrder(userId: string, parsed: CreateOrderData) {
+async function persistOrder(
+  userId: string,
+  parsed: CreateOrderData,
+  razorpayMeta?: {
+    razorpayOrderId?: string;
+    razorpayPaymentId?: string;
+    razorpaySignature?: string;
+  },
+) {
+  const isOnline = parsed.paymentMethod === 'online';
+
   const order = await Order.create({
     user: userId,
     orderNumber: generateOrderNumber(),
@@ -255,7 +266,10 @@ async function persistOrder(userId: string, parsed: CreateOrderData) {
     totalAmount: parsed.totalAmount,
     deliveryDate: parsed.deliveryDate,
     paymentMethod: parsed.paymentMethod,
-    paymentStatus: 'pending',
+    paymentStatus: isOnline ? 'paid' : 'pending',
+    razorpayOrderId: razorpayMeta?.razorpayOrderId || '',
+    razorpayPaymentId: razorpayMeta?.razorpayPaymentId || '',
+    razorpaySignature: razorpayMeta?.razorpaySignature || '',
     status: 'Order Placed',
   });
 
@@ -312,6 +326,199 @@ export async function createOrder(data: CreateOrderData) {
     };
   } catch (error) {
     handleServerError(error, 'Failed to place order');
+  }
+}
+
+export async function initiateRazorpayPayment(data: CreateOrderData) {
+  try {
+    const parsed = createOrderSchema.parse(data);
+
+    await connectToDatabase();
+    await validateOrderPayload(parsed);
+
+    const receipt = `rcpt_${Date.now().toString().slice(-8)}_${Math.floor(Math.random() * 900 + 100)}`;
+    const rzpOrder = await createRazorpayOrder({
+      amountInRupees: parsed.totalAmount,
+      receipt,
+      notes: {
+        customerName: parsed.shippingAddress.name || '',
+        customerPhone: parsed.shippingAddress.phone || '',
+        customerEmail: parsed.shippingAddress.email || '',
+      },
+    });
+
+    const keyId =process.env.RAZORPAY_KEY_ID;
+
+    return {
+      success: true,
+      data: {
+        orderId: rzpOrder.id,
+        amount: rzpOrder.amount,
+        currency: rzpOrder.currency,
+        keyId,
+      },
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to initiate Razorpay payment');
+  }
+}
+
+export async function verifyAndCreateOnlineOrder(data: VerifyOnlinePaymentData) {
+  try {
+    const session = await auth();
+    if (!session?.user) {
+      throw new AppError('Please sign in to complete payment', StatusCodes.UNAUTHORIZED);
+    }
+
+    const parsed = verifyOnlinePaymentSchema.parse(data);
+    const userId = (session.user as any).id;
+
+    const isValidSignature = verifyRazorpaySignature({
+      razorpayOrderId: parsed.razorpayOrderId,
+      razorpayPaymentId: parsed.razorpayPaymentId,
+      razorpaySignature: parsed.razorpaySignature,
+    });
+
+    if (!isValidSignature) {
+      throw new AppError(
+        'Payment signature verification failed. Please contact support.',
+        StatusCodes.BAD_REQUEST,
+      );
+    }
+
+    await connectToDatabase();
+    await validateOrderPayload(parsed);
+
+    const order = await persistOrder(userId, parsed, {
+      razorpayOrderId: parsed.razorpayOrderId,
+      razorpayPaymentId: parsed.razorpayPaymentId,
+      razorpaySignature: parsed.razorpaySignature,
+    });
+
+    const formattedOrder = formatOrder(order.toObject());
+
+    const recipientEmail =
+      parsed.shippingAddress.email?.trim() ||
+      session.user.email ||
+      '';
+
+    if (recipientEmail) {
+      await dispatchOrderEmails(recipientEmail, formattedOrder);
+    }
+
+    return {
+      success: true,
+      data: formattedOrder,
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to verify and place online order');
+  }
+}
+
+export async function verifyAndGuestCheckoutOnlineOrder(
+  data: VerifyGuestOnlinePaymentData,
+) {
+  try {
+    const session = await auth();
+    if (session?.user) {
+      throw new AppError(
+        'You are already signed in. Please continue with your saved checkout.',
+        StatusCodes.BAD_REQUEST,
+      );
+    }
+
+    const parsed = verifyGuestOnlinePaymentSchema.parse(data);
+    const emailLower = parsed.shippingAddress.email.toLowerCase().trim();
+
+    const isValidSignature = verifyRazorpaySignature({
+      razorpayOrderId: parsed.razorpayOrderId,
+      razorpayPaymentId: parsed.razorpayPaymentId,
+      razorpaySignature: parsed.razorpaySignature,
+    });
+
+    if (!isValidSignature) {
+      throw new AppError(
+        'Payment signature verification failed. Please contact support.',
+        StatusCodes.BAD_REQUEST,
+      );
+    }
+
+    await connectToDatabase();
+    await validateOrderPayload(parsed);
+
+    let targetUserId: string;
+    let temporaryPassword = '';
+    let isNewAccount = false;
+
+    const existingUser = await User.findOne({ email: emailLower }).select('+password');
+    if (existingUser) {
+      targetUserId = existingUser._id.toString();
+    } else {
+      temporaryPassword = generateTemporaryPassword();
+      const salt = await bcrypt.genSalt(12);
+      const hashedPassword = await bcrypt.hash(temporaryPassword, salt);
+
+      const newUser = await User.create({
+        name: parsed.shippingAddress.name,
+        email: emailLower,
+        password: hashedPassword,
+        phone: parsed.shippingAddress.phone,
+        role: 'customer',
+        addresses: [
+          {
+            label: parsed.shippingAddress.label as AddressLabel,
+            name: parsed.shippingAddress.name,
+            phone: parsed.shippingAddress.phone,
+            email: emailLower,
+            address: parsed.shippingAddress.address,
+            pincode: parsed.shippingAddress.pincode,
+            state: parsed.shippingAddress.state,
+          },
+        ],
+      });
+
+      if (!newUser?._id) {
+        throw new AppError('Failed to create user account', StatusCodes.INTERNAL_SERVER_ERROR);
+      }
+
+      targetUserId = newUser._id.toString();
+      isNewAccount = true;
+    }
+
+    const order = await persistOrder(targetUserId, parsed, {
+      razorpayOrderId: parsed.razorpayOrderId,
+      razorpayPaymentId: parsed.razorpayPaymentId,
+      razorpaySignature: parsed.razorpaySignature,
+    });
+
+    const formattedOrder = formatOrder(order.toObject());
+
+    await dispatchOrderEmails(
+      emailLower,
+      formattedOrder,
+      isNewAccount
+        ? {
+            customerName: parsed.shippingAddress.name,
+            temporaryPassword,
+          }
+        : undefined,
+    );
+
+    return {
+      success: true,
+      data: {
+        order: formattedOrder,
+        isNewAccount,
+        credentials: isNewAccount
+          ? {
+              email: emailLower,
+              password: temporaryPassword,
+            }
+          : undefined,
+      },
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to complete online guest checkout');
   }
 }
 

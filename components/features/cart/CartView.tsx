@@ -8,6 +8,7 @@ import { useCartStore } from '@/store/cartStore';
 import { useAddresses } from '@/hooks/useAddresses';
 import { useStoreSettings } from '@/hooks/useSettings';
 import { useCreateOrder, useGuestCheckout } from '@/hooks/useOrders';
+import { useRazorpayCheckout } from '@/hooks/useRazorpayCheckout';
 import { formatCurrency } from '@/lib/utils';
 import { CheckoutFormData, GuestCheckoutFormData } from '@/server/schemas';
 import { signIn } from 'next-auth/react';
@@ -45,6 +46,7 @@ export default function CartView() {
   const { data: storeSettings } = useStoreSettings();
   const createOrderMutation = useCreateOrder();
   const guestCheckoutMutation = useGuestCheckout();
+
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
     null,
   );
@@ -57,7 +59,24 @@ export default function CartView() {
   const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(
     null,
   );
+  const [placedPaymentMethod, setPlacedPaymentMethod] = useState<'cod' | 'online'>('cod');
   const [redirectCountdown, setRedirectCountdown] = useState(3);
+
+  const { processPayment, isProcessing: isProcessingRazorpay } = useRazorpayCheckout({
+    onSuccess: ({ orderNumber }) => {
+      clearCart();
+      try {
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ['#D9777F', '#0F382C', '#D4AF37', '#FFF0F2'],
+        });
+      } catch { }
+      setPlacedPaymentMethod('online');
+      setPlacedOrderNumber(orderNumber);
+    },
+  });
 
   useEffect(() => {
     if (!placedOrderNumber) return;
@@ -114,39 +133,50 @@ export default function CartView() {
       return;
     }
 
+    const orderPayload = {
+      items: cart.map((item) => ({
+        productId: item.id,
+        name: item.name,
+        price: item.price,
+        image: item.image || '',
+        ribbon: item.ribbon,
+        giftNote: item.giftNote || '',
+        quantity: item.quantity,
+      })),
+      shippingAddress: {
+        label: selectedAddr.label,
+        name: selectedAddr.name,
+        phone: selectedAddr.phone,
+        email: selectedAddr.email || '',
+        address: selectedAddr.address,
+        pincode: selectedAddr.pincode || '',
+        state: selectedAddr.state || '',
+      },
+      subtotal: rawSubtotal,
+      discountAmount,
+      discountCode: appliedCouponCode,
+      shippingFee,
+      giftWrap: isGiftWrap,
+      giftWrapFee,
+      customNote: data.customNote || '',
+      totalAmount,
+      deliveryDate: data.deliveryDate || '',
+    };
+
     if (data.paymentMethod === 'online') {
+      await processPayment(
+        {
+          ...orderPayload,
+          paymentMethod: 'online',
+        },
+        false,
+      );
       return;
     }
 
     try {
       const result = await createOrderMutation.mutateAsync({
-        items: cart.map((item) => ({
-          productId: item.id,
-          name: item.name,
-          price: item.price,
-          image: item.image || '',
-          ribbon: item.ribbon,
-          giftNote: item.giftNote || '',
-          quantity: item.quantity,
-        })),
-        shippingAddress: {
-          label: selectedAddr.label,
-          name: selectedAddr.name,
-          phone: selectedAddr.phone,
-          email: selectedAddr.email || '',
-          address: selectedAddr.address,
-          pincode: selectedAddr.pincode || '',
-          state: selectedAddr.state || '',
-        },
-        subtotal: rawSubtotal,
-        discountAmount,
-        discountCode: appliedCouponCode,
-        shippingFee,
-        giftWrap: isGiftWrap,
-        giftWrapFee,
-        customNote: data.customNote || '',
-        totalAmount,
-        deliveryDate: data.deliveryDate || '',
+        ...orderPayload,
         paymentMethod: 'cod',
       });
 
@@ -161,6 +191,7 @@ export default function CartView() {
         });
       } catch { }
 
+      setPlacedPaymentMethod('cod');
       setPlacedOrderNumber(result?.data?.orderNumber || 'Confirmed');
     } catch {
       // Error toast handled by mutation
@@ -168,39 +199,50 @@ export default function CartView() {
   };
 
   const handleGuestCheckoutSubmit = async (data: GuestCheckoutFormData) => {
+    const guestOrderPayload = {
+      items: cart.map((item) => ({
+        productId: item.id,
+        name: item.name,
+        price: item.price,
+        image: item.image || '',
+        ribbon: item.ribbon,
+        giftNote: item.giftNote || '',
+        quantity: item.quantity,
+      })),
+      shippingAddress: {
+        label: data.label,
+        name: data.name,
+        phone: data.phone,
+        email: data.email,
+        address: data.address,
+        pincode: data.pincode,
+        state: data.state,
+      },
+      subtotal: rawSubtotal,
+      discountAmount,
+      discountCode: appliedCouponCode,
+      shippingFee,
+      giftWrap: isGiftWrap,
+      giftWrapFee,
+      customNote: data.customNote || '',
+      totalAmount,
+      deliveryDate: data.deliveryDate || '',
+    };
+
     if (data.paymentMethod === 'online') {
+      await processPayment(
+        {
+          ...guestOrderPayload,
+          paymentMethod: 'online',
+        },
+        true,
+      );
       return;
     }
 
     try {
       const result = await guestCheckoutMutation.mutateAsync({
-        items: cart.map((item) => ({
-          productId: item.id,
-          name: item.name,
-          price: item.price,
-          image: item.image || '',
-          ribbon: item.ribbon,
-          giftNote: item.giftNote || '',
-          quantity: item.quantity,
-        })),
-        shippingAddress: {
-          label: data.label,
-          name: data.name,
-          phone: data.phone,
-          email: data.email,
-          address: data.address,
-          pincode: data.pincode,
-          state: data.state,
-        },
-        subtotal: rawSubtotal,
-        discountAmount,
-        discountCode: appliedCouponCode,
-        shippingFee,
-        giftWrap: isGiftWrap,
-        giftWrapFee,
-        customNote: data.customNote || '',
-        totalAmount,
-        deliveryDate: data.deliveryDate || '',
+        ...guestOrderPayload,
         paymentMethod: 'cod',
       });
 
@@ -223,6 +265,7 @@ export default function CartView() {
         });
       } catch { }
 
+      setPlacedPaymentMethod('cod');
       setPlacedOrderNumber(result?.data?.order.orderNumber || 'Confirmed');
     } catch {
       // Error toast handled by mutation
@@ -273,7 +316,7 @@ export default function CartView() {
 
             <div className='space-y-2'>
               <span className='inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-700'>
-                Order placed
+                {placedPaymentMethod === 'online' ? 'Payment Verified & Order Confirmed' : 'Order Placed'}
               </span>
               <h2 className='font-serif text-3xl font-bold text-[#0F382C]'>
                 Thank you for your order!
@@ -282,8 +325,9 @@ export default function CartView() {
                 Order #{placedOrderNumber}
               </p>
               <p className='text-sm text-gray-600 leading-relaxed pt-1'>
-                Your handcrafted arrangement will be prepared with care. Cash on
-                delivery — pay when it arrives.
+                {placedPaymentMethod === 'online'
+                  ? 'Your payment via Razorpay has been received & verified. Your handcrafted botanical arrangement is being prepared with care.'
+                  : 'Your handcrafted arrangement will be prepared with care. Cash on delivery — pay when it arrives.'}
               </p>
             </div>
 
@@ -673,13 +717,17 @@ export default function CartView() {
                 <CheckoutForm
                   totalAmount={totalAmount}
                   onSubmit={handleCheckoutSubmit}
-                  isLoading={createOrderMutation.isPending}
+                  isLoading={
+                    createOrderMutation.isPending || isProcessingRazorpay
+                  }
                 />
               ) : (
                 <GuestCheckoutForm
                   totalAmount={totalAmount}
                   onSubmit={handleGuestCheckoutSubmit}
-                  isLoading={guestCheckoutMutation.isPending}
+                  isLoading={
+                    guestCheckoutMutation.isPending || isProcessingRazorpay
+                  }
                 />
               )}
             </div>

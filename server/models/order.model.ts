@@ -49,6 +49,9 @@ export interface IOrder extends Document {
   deliveryDate?: string;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  razorpaySignature?: string;
   status: OrderStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -122,6 +125,9 @@ const OrderSchema = new Schema<IOrder>(
       enum: ['pending', 'paid', 'failed'],
       default: 'pending',
     },
+    razorpayOrderId: { type: String, default: '' },
+    razorpayPaymentId: { type: String, default: '' },
+    razorpaySignature: { type: String, default: '' },
     status: {
       type: String,
       enum: [
