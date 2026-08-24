@@ -39,7 +39,7 @@ export default function SignInPageClient({
                 Every Flower Tells A Story.
               </h2>
               <p className='text-xs sm:text-sm text-primary-100/80 leading-relaxed font-light'>
-                Sign in to access your saved botanical bouquets, customized satin ribbon preferences, and live order tracking.
+                Sign in to access your saved botanical bouquets, exclusive promotions, and live order tracking.
               </p>
             </div>
 
@@ -60,7 +60,7 @@ export default function SignInPageClient({
                 <div className='p-1.5 rounded-lg bg-white/10 text-secondary-300'>
                   <Gift className='w-4 h-4' />
                 </div>
-                <span>Free Custom Satin Ribbon Wrapping</span>
+                <span>Eco Luxury Gift Box Packaging</span>
               </div>
             </div>
           </div>

@@ -39,7 +39,6 @@ export interface OrderRecord {
     name: string;
     price: number;
     image: string;
-    ribbon: string;
     giftNote: string;
     quantity: number;
   }[];

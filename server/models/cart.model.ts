@@ -5,7 +5,6 @@ export interface ICartItem {
   name: string;
   price: number;
   image: string;
-  ribbon?: string;
   giftNote?: string;
   quantity: number;
 }
@@ -26,7 +25,6 @@ const CartItemSchema = new Schema<ICartItem>({
   name: { type: String, required: true },
   price: { type: Number, required: true },
   image: { type: String, required: true },
-  ribbon: { type: String, default: 'Blush Pink' },
   giftNote: { type: String, default: '' },
   quantity: { type: Number, required: true, default: 1 },
 });

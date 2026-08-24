@@ -10,7 +10,7 @@ interface CartState {
   isToastOpen: boolean;
   lastAddedItem: OrderItem | null;
   fetchUserCart: () => Promise<void>;
-  addToCart: (product: Product, ribbon?: string, giftNote?: string) => void;
+  addToCart: (product: Product, giftNote?: string) => void;
   removeFromCart: (index: number) => void;
   updateQuantity: (index: number, delta: number) => void;
   clearCart: () => void;
@@ -39,10 +39,10 @@ export const useCartStore = create<CartState>()(
         }
       },
 
-      addToCart: (product: Product, ribbon = 'Blush Pink', giftNote = '') => {
+      addToCart: (product: Product, giftNote = '') => {
         const currentCart = get().cart;
         const existingIndex = currentCart.findIndex(
-          (item) => item.id === product.id && item.ribbon === ribbon,
+          (item) => item.id === product.id,
         );
 
         let newItem: OrderItem;
@@ -59,7 +59,6 @@ export const useCartStore = create<CartState>()(
             name: product.name,
             price: product.price,
             image: product.image,
-            ribbon,
             giftNote,
             quantity: 1,
           };

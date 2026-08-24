@@ -5,7 +5,6 @@ export const orderItemSchema = z.object({
   name: z.string().min(1),
   price: z.number().min(0),
   image: z.string().optional().default(''),
-  ribbon: z.string().optional().default('Blush Pink'),
   giftNote: z.string().optional().default(''),
   quantity: z.number().int().min(1),
 });

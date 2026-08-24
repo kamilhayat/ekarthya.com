@@ -5,7 +5,6 @@ export interface OrderEmailItem {
   name: string;
   quantity: number;
   price: number;
-  ribbon?: string;
 }
 
 export interface OrderPlacedEmailData {

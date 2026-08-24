@@ -25,7 +25,6 @@ export interface OrderItem {
   price: number;
   image?: string;
   quantity: number;
-  ribbon: string;
   giftNote?: string;
 }
 

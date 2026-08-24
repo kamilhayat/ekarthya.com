@@ -184,7 +184,7 @@ export default function ProductDetailClient({
 
   const handleAddToCart = () => {
     for (let i = 0; i < quantity; i++) {
-      addToCart(uiProduct, '', giftNote);
+      addToCart(uiProduct, giftNote);
     }
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2500);

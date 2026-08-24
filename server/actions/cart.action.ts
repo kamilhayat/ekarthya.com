@@ -26,7 +26,6 @@ export async function getUserCart() {
       name: item.name,
       price: item.price,
       image: item.image,
-      ribbon: item.ribbon || 'Blush Pink',
       giftNote: item.giftNote || '',
       quantity: item.quantity,
     }));
@@ -52,7 +51,6 @@ export async function syncUserCart(items: any[]) {
       name: item.name,
       price: item.price,
       image: item.image,
-      ribbon: item.ribbon || 'Blush Pink',
       giftNote: item.giftNote || '',
       quantity: item.quantity,
     }));
