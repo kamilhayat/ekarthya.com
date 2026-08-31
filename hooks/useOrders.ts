@@ -11,6 +11,7 @@ import {
   updateOrderStatus,
   deleteOrder,
   hasUserPurchasedProduct,
+  createAdminManualOrder,
   OrderFilterParams,
 } from '@/server/actions/order.action';
 import {
@@ -18,6 +19,7 @@ import {
   GuestCheckoutData,
   VerifyOnlinePaymentData,
   VerifyGuestOnlinePaymentData,
+  CreateAdminManualOrderData,
 } from '@/server/schemas/order.schema';
 import { OrderStatus } from '@/server/models/order.model';
 import { QUERY_KEYS } from '@/providers/queryKeys';
@@ -232,4 +234,24 @@ export function useHasPurchasedProduct(productId: string) {
     enabled: Boolean(productId),
   });
 }
+
+export function useCreateAdminManualOrder() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: CreateAdminManualOrderData) =>
+      createAdminManualOrder(data),
+    onSuccess: (res) => {
+      if (res?.success) {
+        toast.success(`Manual Order #${res.data?.orderNumber} created successfully!`);
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+        queryClient.invalidateQueries({ queryKey: ['reviews'] });
+      }
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to create manual order');
+    },
+  });
+}
+
 

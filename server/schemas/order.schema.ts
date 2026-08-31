@@ -61,3 +61,24 @@ export const verifyGuestOnlinePaymentSchema = guestCheckoutSchema.extend({
 });
 
 export type VerifyGuestOnlinePaymentData = z.infer<typeof verifyGuestOnlinePaymentSchema>;
+
+export const createAdminManualOrderSchema = z.object({
+  userId: z.string().min(1, 'Please select a registered user'),
+  customerName: z.string().optional().default(''),
+  customerEmail: z.string().optional().default(''),
+  customerPhone: z.string().optional().default(''),
+  address: z.string().optional().default(''),
+  pincode: z.string().optional().default(''),
+  state: z.string().optional().default(''),
+  items: z.array(orderItemSchema).min(1, 'Please select at least 1 product'),
+  subtotal: z.number().min(0),
+  discountAmount: z.number().min(0).default(0),
+  shippingFee: z.number().min(0).default(0),
+  totalAmount: z.number().min(0),
+  status: z.enum(['Delivered', 'Order Placed', 'Arranging', 'Quality Inspected', 'Out for Delivery']).default('Delivered'),
+  paymentMethod: z.enum(['cod', 'online']).default('online'),
+  paymentStatus: z.enum(['paid', 'pending']).default('paid'),
+  customNote: z.string().optional().default('Instagram / Offline Order'),
+});
+
+export type CreateAdminManualOrderData = z.infer<typeof createAdminManualOrderSchema>;

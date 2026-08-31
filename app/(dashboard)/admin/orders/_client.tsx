@@ -14,18 +14,21 @@ import {
   MessageSquare,
   Gift,
   Trash2,
+  Plus,
 } from 'lucide-react';
 import MasterTable, { Column } from '@/components/dashboard/table/MasterTable';
 import MasterFilter from '@/components/dashboard/table/MasterFilter';
 import HeadingBar from '@/components/dashboard/HeadingBar';
 import Select from '@/components/ui/select';
 import DeleteModal from '@/components/misc/DeleteModal';
+import CreateManualOrderModal from '@/components/dashboard/orders/CreateManualOrderModal';
 import { useAdminOrders, useDeleteOrder, OrderRecord } from '@/hooks/useOrders';
 import { useTableParams } from '@/hooks/useTableParams';
 import { formatCurrency } from '@/lib/utils';
 import { ORDER_STATUS_TONE } from '@/constants/orders';
 
 export default function AdminOrdersClient() {
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const {
     searchQuery,
     dateFilter,
@@ -242,10 +245,23 @@ export default function AdminOrdersClient() {
                   ]}
                   onChange={(val) => setParam('dateRange', val)}
                 />
+                <button
+                  type='button'
+                  onClick={() => setIsCreateModalOpen(true)}
+                  className='h-10 px-3.5 rounded-xl bg-linear-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0'
+                >
+                  <Plus className='w-4 h-4' />
+                  <span>+ Manual / Insta Order</span>
+                </button>
               </>
             }
           />
         }
+      />
+
+      <CreateManualOrderModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
       />
 
       <MasterTable<OrderRecord>

@@ -19,6 +19,8 @@ import {
   GuestCheckoutData,
   VerifyOnlinePaymentData,
   VerifyGuestOnlinePaymentData,
+  createAdminManualOrderSchema,
+  CreateAdminManualOrderData,
 } from '@/server/schemas/order.schema';
 import { createRazorpayOrder, verifyRazorpaySignature } from '@/lib/razorpay';
 import { OrderStatus } from '@/server/models/order.model';
@@ -958,4 +960,68 @@ export async function updatePaymentStatus(
     handleServerError(error, 'Failed to update payment status');
   }
 }
+
+export async function createAdminManualOrder(data: CreateAdminManualOrderData) {
+  try {
+    await requireAdmin();
+    const parsed = createAdminManualOrderSchema.parse(data);
+
+    await connectToDatabase();
+
+    const user = await User.findById(parsed.userId);
+    if (!user) {
+      throw new AppError('Selected user does not exist in database', StatusCodes.NOT_FOUND);
+    }
+
+    const defaultAddress = user.addresses?.[0];
+    const customerName = parsed.customerName || user.name || 'Customer';
+    const customerEmail = parsed.customerEmail || user.email || '';
+    const customerPhone = parsed.customerPhone || user.phone || defaultAddress?.phone || '';
+    const shippingAddress = parsed.address || defaultAddress?.address || 'Direct Order Address';
+    const pincode = parsed.pincode || defaultAddress?.pincode || '';
+    const state = parsed.state || defaultAddress?.state || '';
+
+    const order = await Order.create({
+      user: user._id,
+      orderNumber: generateOrderNumber(),
+      items: parsed.items.map((item) => ({
+        product: item.productId,
+        name: item.name,
+        price: item.price,
+        image: item.image || '',
+        giftNote: item.giftNote || '',
+        quantity: item.quantity,
+      })),
+      shippingAddress: {
+        label: defaultAddress?.label || 'Home',
+        name: customerName,
+        phone: customerPhone,
+        email: customerEmail,
+        address: shippingAddress,
+        pincode,
+        state,
+      },
+      subtotal: parsed.subtotal,
+      discountAmount: parsed.discountAmount || 0,
+      shippingFee: parsed.shippingFee || 0,
+      customNote: parsed.customNote || 'Manual / Instagram Order',
+      totalAmount: parsed.totalAmount,
+      paymentMethod: parsed.paymentMethod,
+      paymentStatus: parsed.paymentStatus,
+      status: parsed.status,
+    });
+
+    const populated = await Order.findById(order._id)
+      .populate('user', 'name email')
+      .lean();
+
+    return {
+      success: true,
+      data: formatOrder(populated),
+    };
+  } catch (error) {
+    handleServerError(error, 'Failed to create manual order');
+  }
+}
+
 
