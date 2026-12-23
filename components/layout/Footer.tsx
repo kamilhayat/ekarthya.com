@@ -189,7 +189,7 @@ export default function Footer() {
           <p className='flex items-center gap-1 font-medium text-xs text-gray-600'>
             <span>Designed & Developed by</span>
             <a
-              href='https://www.kamilhayat.info/'
+              href='https://kamilhayat.com/'
               target='_blank'
               rel='noreferrer'
               className='font-bold text-[#0F382C] hover:text-[#D9777F] hover:underline transition-colors flex items-center gap-1'
